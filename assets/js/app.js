@@ -1,0 +1,284 @@
+/* ============================================================
+   الأساس المشترك: الأرقام العربية، التخزين، الهيدر، واتساب
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CFG = window.KHORS_CONFIG;
+  var DATA = window.KHORS_DATA;
+
+  /* ---------- أدوات ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var AR_D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return ar(m) + ':' + (s < 10 ? '٠' : '') + ar(s);
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+
+  /* ---------- تخزين ---------- */
+  var K = {
+    students: 'khors.students.v1',
+    grades: 'khors.grades.v1',
+    opens: 'khors.opens.v1',
+    session: 'khors.session.v1',
+    admin: 'khors.admin.v1'
+  };
+  function read(key, dflt) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : dflt;
+    } catch (e) { return dflt; }
+  }
+  function write(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { toast('مساحة التخزين على الجهاز اتملّت — جرّب صورة أصغر'); return false; }
+  }
+
+  var store = {
+    students: function () { return read(K.students, []); },
+    addStudent: function (st) {
+      var all = store.students();
+      all.push(st);
+      write(K.students, all);
+      return st;
+    },
+    updateStudent: function (code, patch) {
+      var all = store.students();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].code === code) { for (var k in patch) all[i][k] = patch[k]; }
+      }
+      write(K.students, all);
+    },
+    byCode: function (code) {
+      if (!code) return null;
+      var all = store.students();
+      for (var i = 0; i < all.length; i++) if (all[i].code === code) return all[i];
+      return null;
+    },
+    session: function () { return read(K.session, null); },
+    setSession: function (code) { write(K.session, code || null); },
+    grades: function () { return read(K.grades, []); },
+    gradeOf: function (code, hymnId) {
+      var g = store.grades();
+      for (var i = 0; i < g.length; i++) if (g[i].code === code && g[i].hymn === hymnId) return g[i];
+      return null;
+    },
+    setGrade: function (code, hymnId, grade, comment) {
+      var g = store.grades(), found = false;
+      for (var i = 0; i < g.length; i++) {
+        if (g[i].code === code && g[i].hymn === hymnId) {
+          g[i].grade = grade; g[i].comment = comment; g[i].at = Date.now(); found = true;
+        }
+      }
+      if (!found) g.push({ code: code, hymn: hymnId, grade: grade, comment: comment, at: Date.now() });
+      write(K.grades, g);
+    },
+    opens: function () { return read(K.opens, []); },
+    markOpen: function (code, hymnId) {
+      if (!code) return;
+      var o = store.opens(), hit = false;
+      for (var i = 0; i < o.length; i++) if (o[i].code === code && o[i].hymn === hymnId) hit = true;
+      if (!hit) { o.push({ code: code, hymn: hymnId, at: Date.now() }); write(K.opens, o); }
+    },
+    openedBy: function (code) {
+      var o = store.opens(), out = {};
+      for (var i = 0; i < o.length; i++) if (o[i].code === code) out[o[i].hymn] = true;
+      return out;
+    },
+    admin: function () { return sessionStorage.getItem(K.admin) === '1'; },
+    setAdmin: function (on) { sessionStorage.setItem(K.admin, on ? '1' : '0'); }
+  };
+
+  /* ---------- كتالوج الألحان ----------
+     المصدر: الشيت (تاب hymns) لو شغال، أو اللي المعلم ضافه من لوحة المعلم.
+     بنخزنه على الجهاز كذاكرة، وبنقرا منه على طول عشان الصفحات تفتح بسرعة. */
+  var CAT = 'khors.hymns.v1';
+  var WHO = { m: 'المعلم', c: 'الخورس', a: 'الكل' };
+
+  function ytId(v) {
+    v = String(v || '').trim();
+    var m = v.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : '';
+  }
+  function merge(a, b) {
+    var o = {}, k;
+    for (k in a) o[k] = a[k];
+    for (k in b) if (b[k] !== undefined) o[k] = b[k];
+    return o;
+  }
+  function sortHymns(list) {
+    return list.slice().sort(function (a, b) {
+      var oa = Number(a.ord) || 0, ob = Number(b.ord) || 0;
+      if (oa !== ob) return oa - ob;
+      return String(a.t || '').localeCompare(String(b.t || ''), 'ar');
+    });
+  }
+  function cleanHymn(h) {
+    return {
+      id: h.id || ('x' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100)),
+      t: String(h.t || '').trim(),
+      tr: h.tr || 'ashiya',
+      yt: ytId(h.yt),
+      who: (h.who === 'm' || h.who === 'c') ? h.who : 'a',
+      ord: Number(h.ord) || 0,
+      d: Number(h.d) || 0,
+      lines: Array.isArray(h.lines) ? h.lines : []
+    };
+  }
+
+  var catalog = {
+    list: function () { return sortHymns(read(CAT, [])); },
+    save: function (list) {
+      write(CAT, list);
+      DATA.HYMNS = sortHymns(list);
+      document.dispatchEvent(new CustomEvent('khors:catalog'));
+    },
+    add: function (h) {
+      var item = cleanHymn(h);
+      if (!item.t) return null;
+      var list = catalog.list();
+      list.push(item);
+      catalog.save(list);
+      if (window.KHSheet) window.KHSheet.send('hymn-save', item);
+      return item;
+    },
+    update: function (id, patch) {
+      var list = catalog.list(), item = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) { item = cleanHymn(merge(list[i], merge(patch, { id: id }))); list[i] = item; }
+      }
+      catalog.save(list);
+      if (item && window.KHSheet) window.KHSheet.send('hymn-save', item);
+      return item;
+    },
+    remove: function (id) {
+      catalog.save(catalog.list().filter(function (h) { return h.id !== id; }));
+      if (window.KHSheet) window.KHSheet.send('hymn-delete', { id: id });
+    },
+    /* بيقرا من الشيت لو مفعّل، وبيحدّث الصفحة لما البيانات توصل */
+    reload: function () {
+      DATA.HYMNS = catalog.list();
+      if (window.KHSheet && window.KHSheet.on()) {
+        window.KHSheet.hymns().then(function (rows) {
+          if (!rows || !rows.length) return;
+          write(CAT, rows);
+          DATA.HYMNS = sortHymns(rows);
+          document.dispatchEvent(new CustomEvent('khors:catalog'));
+        });
+      }
+    }
+  };
+
+  // أول ما الصفحة تفتح، بنحط اللي عندنا قبل أي رسم
+  DATA.HYMNS = catalog.list();
+
+  /* ---------- اللحن ---------- */
+  function hymn(id) {
+    for (var i = 0; i < DATA.HYMNS.length; i++) if (DATA.HYMNS[i].id === id) return DATA.HYMNS[i];
+    return null;
+  }
+  function track(id) {
+    for (var i = 0; i < DATA.TRACKS.length; i++) if (DATA.TRACKS[i].id === id) return DATA.TRACKS[i];
+    return null;
+  }
+  function linesOf(h) {
+    return (h.lines && h.lines.length ? h.lines : []);
+  }
+  function indexOf(h) {
+    for (var i = 0; i < DATA.HYMNS.length; i++) if (DATA.HYMNS[i].id === h.id) return i;
+    return 0;
+  }
+
+  /* ---------- كود الطالب ---------- */
+  var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newCode() {
+    var out = '';
+    for (var i = 0; i < 6; i++) out += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+    return store.byCode(out) ? newCode() : out;
+  }
+
+  /* ---------- واتساب ---------- */
+  function waNumber() {
+    var n = String(CFG.teacherWhatsApp || '').replace(/[^0-9]/g, '');
+    return n.length >= 8 ? n : '';
+  }
+  function smaaMessage(st, h) {
+    return 'السلام ونعمة. أنا ' + st.name + '، ' + st.stage + '، سن ' + st.age +
+      '، موبايلي ' + st.phone + '.\nسمّعت لحن: ' + h.t + '.';
+  }
+
+  /* ---------- الهيدر والفوتر ---------- */
+  var PAGES = [
+    { id: 'courses', href: 'index.html', label: 'الكورسات' },
+    { id: 'student', href: 'student.html', label: 'صفحتي' },
+    { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' },
+    { id: 'admin', href: 'admin.html', label: 'لوحة المعلم', ghost: true }
+  ];
+  function renderShell() {
+    var active = document.body.getAttribute('data-page') || 'course';
+    var head = document.createElement('header');
+    head.className = 'site-head';
+    head.innerHTML =
+      '<div class="wrap in">' +
+        '<a class="brand" href="index.html">' +
+          '<img class="mark" src="assets/img/logo-176.png" alt="" width="44" height="44" sizes="44px" ' +
+            'srcset="assets/img/logo-176.png 1x, assets/img/logo-352.png 2x, assets/img/logo-528.png 3x" ' +
+            'decoding="async">' +
+          '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
+        '</a>' +
+        '<nav class="nav">' + PAGES.map(function (p) {
+          return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a>';
+        }).join('') + '</nav>' +
+      '</div>';
+    document.body.insertBefore(head, document.body.firstChild);
+
+    var foot = document.createElement('footer');
+    foot.innerHTML =
+      '<div class="wrap">' + esc(CFG.choirName) + ' · ' + esc(CFG.churchLine) +
+      '<br>لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</div>';
+    document.body.appendChild(foot);
+  }
+
+  /* ---------- جلسة الطالب ---------- */
+  function me() { return store.byCode(store.session()); }
+  function requireMe() {
+    var s = me();
+    if (!s) { location.replace('student.html'); return null; }
+    return s;
+  }
+
+  /* ---------- تصدير ---------- */
+  window.KH = {
+    cfg: CFG, data: DATA, $: $, $$: $$, ar: ar, esc: esc, fmtTime: fmtTime, toast: toast,
+    store: store, hymn: hymn, track: track, linesOf: linesOf, indexOf: indexOf,
+    catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns,
+    newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
+    me: me, requireMe: requireMe, sync: window.KHSheet || null
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderShell();
+    // لو جوجل شيت مفعّل: بيجيب الألحان منه ويحدّث الصفحة لما توصل
+    catalog.reload();
+  });
+})();

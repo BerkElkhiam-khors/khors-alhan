@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f7f2e8">
+<title>تسجيل أول مرة — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="course">
+
+<main class="wrap">
+  <a class="back" href="course.html">→ رجوع للكورس</a>
+
+  <section class="hero" style="padding-bottom:0">
+    <div class="eyebrow">تسجيل أول مرة</div>
+    <h1>اسمك ومرحلتك وصورتك، وخلاص</h1>
+    <p class="lead">بتسجّل مرة واحدة بس. بعد كده بتدخل بكود من ٦ حروف، وتشوف درجاتك وتعليقات المعلم
+      في صفحتك انت لوحدك.</p>
+  </section>
+
+  <div class="banner" id="already" style="display:none">
+    <span>✓</span>
+    <div><b>انت مسجّل بالفعل.</b> <span id="already-txt"></span></div>
+  </div>
+
+  <form class="form" id="form" novalidate>
+    <div class="field" id="f-name">
+      <label for="name">الاسم زي ما هو في البيت</label>
+      <input id="name" name="name" type="text" autocomplete="name" placeholder="مثال: مينا مجدي">
+      <div class="errmsg">اكتب الاسم كامل (٣ حروف على الأقل).</div>
+    </div>
+
+    <div class="two">
+      <div class="field" id="f-stage">
+        <label for="stage">المرحلة</label>
+        <select id="stage" name="stage">
+          <option value="">اختار المرحلة</option>
+        </select>
+        <div class="errmsg">اختار مرحلتك من القايمة.</div>
+      </div>
+      <div class="field" id="f-age">
+        <label for="age">السن</label>
+        <input id="age" name="age" type="number" inputmode="numeric" min="4" max="80" placeholder="١٥">
+        <div class="errmsg">اكتب سنك بالأرقام (٤ لـ ٨٠).</div>
+      </div>
+    </div>
+
+    <div class="field" id="f-phone">
+      <label for="phone">رقم الموبايل</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+      <div class="hint">عشان المعلم يرد عليك على واتساب لو محتاج.</div>
+      <div class="errmsg">اكتب رقم موبايل صحيح (١١ رقم بيبدأ بـ ٠١).</div>
+    </div>
+
+    <div class="field" id="f-photo">
+      <label for="photo">صورة شخصية</label>
+      <div class="photo-row">
+        <div class="photo-prev" id="prev">مفيش<br>صورة</div>
+        <div style="flex:1">
+          <input id="photo" name="photo" type="file" accept="image/*">
+          <div class="hint">الموبايل بيصغّرها لوحده قبل الرفع. بتظهر للمعلم والخادم بس.</div>
+          <div class="errmsg">اختار صورة شخصية.</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary" type="submit" id="submit" style="width:100%">سجّل وخلّص</button>
+    <div class="note">بالتسجيل انت موافق إن اسمك ومرحلتك وسنك ورقمك وصورتك يظهروا للمعلم جرجس والخادم
+      المسؤول عن الكورس بس. مش بيظهروا لأي طالب تاني، ومش بيظهروا في أي مكان عام.</div>
+  </form>
+
+  <div class="code-box" id="done" style="display:none">
+    <div class="lbl">كود الدخول بتاعك</div>
+    <div class="code" id="done-code">…</div>
+    <div class="lbl">صوّره أو اكتبه في مكان — بيه بتفتح صفحتك بعد كده</div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <a class="btn primary" id="done-go" href="student.html">افتح صفحتي</a>
+      <button class="btn ghost" id="done-copy" type="button">انسخ الكود</button>
+    </div>
+    <div class="note">الكود ده ليك انت بس. لو ضاع، اطلب من المعلم يديك واحد جديد.</div>
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/sheet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var me = KH.me();
+  if (me) {
+    KH.$('#already').style.display = 'flex';
+    KH.$('#already-txt').innerHTML = KH.esc(me.name) + ' · كودك: <b style="direction:ltr;display:inline-block">' +
+      KH.esc(me.code) + '</b> — <a href="student.html" style="text-decoration:underline">افتح صفحتي</a>';
+    KH.$('#form').style.display = 'none';
+  }
+
+  var sel = KH.$('#stage');
+  KH.data.STAGES.forEach(function (s) {
+    var o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o);
+  });
+
+  /* صورة: تصغير على الجهاز قبل التخزين */
+  var photoData = '';
+  KH.$('#photo').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 320, w = img.width, hh = img.height;
+        var sc = Math.min(1, max / Math.max(w, hh));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(w * sc); cv.height = Math.round(hh * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        photoData = cv.toDataURL('image/jpeg', 0.8);
+        KH.$('#prev').innerHTML = '<img src="' + photoData + '" alt="">';
+        KH.$('#f-photo').classList.remove('err');
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+
+  function bad(id, on) { KH.$('#' + id).classList.toggle('err', !!on); }
+
+  KH.$('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = KH.$('#name').value.trim();
+    var stage = sel.value;
+    var age = parseInt(KH.$('#age').value, 10);
+    var phone = KH.$('#phone').value.replace(/[^\d]/g, '');
+
+    var ok = true;
+    if (name.length < 3) { bad('f-name', true); ok = false; } else bad('f-name', false);
+    if (!stage) { bad('f-stage', true); ok = false; } else bad('f-stage', false);
+    if (!age || age < 4 || age > 80) { bad('f-age', true); ok = false; } else bad('f-age', false);
+    if (!/^01\d{9}$/.test(phone)) { bad('f-phone', true); ok = false; } else bad('f-phone', false);
+    if (!photoData) { bad('f-photo', true); ok = false; } else bad('f-photo', false);
+    if (!ok) {
+      var first = KH.$('.field.err');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    var st = {
+      code: KH.newCode(), name: name, stage: stage, age: age, phone: phone,
+      photo: photoData, at: Date.now()
+    };
+    KH.store.addStudent(st);
+    KH.store.setSession(st.code);
+    KH.sync.send('register', { code: st.code, name: st.name, stage: st.stage, age: st.age, phone: st.phone, photo: st.photo });
+
+    KH.$('#form').style.display = 'none';
+    KH.$('#done').style.display = 'block';
+    KH.$('#done-code').textContent = st.code;
+    KH.$('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  KH.$('#done-copy').addEventListener('click', function () {
+    var c = KH.$('#done-code').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { KH.toast('الكود اتنستخ'); });
+  });
+});
+</script>
+</body>
+</html>
