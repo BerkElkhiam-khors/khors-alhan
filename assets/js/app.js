@@ -11,10 +11,8 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
-  var AR_D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  function ar(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return AR_D[+d]; });
-  }
+  /* كل الأرقام على الموقع إنجليزية (0-9) */
+  function ar(n) { return String(n); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -23,7 +21,7 @@
   function fmtTime(sec) {
     sec = Math.max(0, Math.round(sec || 0));
     var m = Math.floor(sec / 60), s = sec % 60;
-    return ar(m) + ':' + (s < 10 ? '٠' : '') + ar(s);
+    return ar(m) + ':' + (s < 10 ? '0' : '') + ar(s);
   }
   function toast(msg) {
     var t = $('#toast');
@@ -303,7 +301,7 @@
   window.__khCount = DATA.HYMNS.length;
 
   /* لو الجهاز كان محتفظ بنسخة قديمة، الألحان بتوصل من السيرفر بعد الرسم.
-     بنعيد الرسم مرة واحدة بس عشان الأرقام (١ من ٥ مثلاً) تبقى مظبوطة. */
+     بنعيد الرسم مرة واحدة بس عشان الأرقام (1 من 5 مثلاً) تبقى مظبوطة. */
   var repainted = false;
   document.addEventListener('khors:catalog', function () {
     if (repainted) return;
