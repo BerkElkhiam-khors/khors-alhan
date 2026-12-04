@@ -40,7 +40,8 @@
     grades: 'khors.grades.v1',
     opens: 'khors.opens.v1',
     session: 'khors.session.v1',
-    admin: 'khors.admin.v1'
+    admin: 'khors.admin.v1',
+    me: 'khors.me.v1'
   };
   function read(key, dflt) {
     try {
@@ -53,37 +54,103 @@
     catch (e) { toast('مساحة التخزين على الجهاز اتملّت — جرّب صورة أصغر'); return false; }
   }
 
+  /* ---------- تخزين ----------
+     المصدر الحقيقي بقى السيرفر (Supabase). اللي على الجهاز بقى نسخة
+     للسرعة وللعرض أول ما الصفحة تفتح. */
+  var SC = { me: read(K.me, null), all: null };
+  var CLOUD = !!(window.KHCloud && window.KHCloud.on());
+
+  function stuOf(d) {
+    if (!d) return null;
+    var s = d.student || d;
+    return {
+      code: s.code, name: s.name, stage: s.stage, age: s.age, phone: s.phone,
+      blocked: !!s.blocked, photo: d.photo || s.photo || '',
+      at: s.created_at ? (Date.parse(s.created_at) || 0) : (typeof s.at === 'number' ? s.at : 0)
+    };
+  }
+  function hKey(x) { return typeof x === 'string' ? x : ((x && (x.hymn || x.id)) || ''); }
+  function hAt(x) { return (x && x.at) ? (Date.parse(x.at) || 0) : 0; }
+  function flat(kind) {
+    var out = [];
+    function push(code, arr) {
+      (arr || []).forEach(function (x) {
+        if (kind === 'g') out.push({ code: code, hymn: hKey(x), grade: x.grade, comment: x.comment || '', at: hAt(x) });
+        else out.push({ code: code, hymn: hKey(x), at: hAt(x) });
+      });
+    }
+    if (SC.me) push(SC.me.student.code, SC.me[kind === 'g' ? 'grades' : 'opens']);
+    if (SC.all) SC.all.forEach(function (s) { push(s.code, s[kind === 'g' ? 'grades' : 'opens']); });
+    return out;
+  }
+  function putIn(arr, key, obj) {
+    if (!arr) return;
+    for (var i = 0; i < arr.length; i++) {
+      if (hKey(arr[i]) === key) {
+        if (typeof arr[i] === 'string') arr[i] = { hymn: key };
+        for (var k in obj) arr[i][k] = obj[k];
+        return;
+      }
+    }
+    arr.push(obj);
+  }
+
   var store = {
-    students: function () { return read(K.students, []); },
+    applyMe: function (d) {
+      SC.me = d || null; SC.all = null;
+      if (d && d.student) {
+        write(K.session, d.student.code);
+        write(K.me, { student: d.student, grades: d.grades || [], opens: d.opens || [] });
+      }
+    },
+    applyAll: function (rows) { SC.all = Array.isArray(rows) ? rows : []; SC.me = null; },
+    clear: function () { SC.me = null; SC.all = null; write(K.me, null); write(K.session, null); },
+
+    students: function () {
+      if (SC.all) return SC.all.map(stuOf);
+      if (SC.me) return [stuOf(SC.me)];
+      return read(K.students, []);
+    },
     addStudent: function (st) {
-      var all = store.students();
+      var all = read(K.students, []);
       all.push(st);
       write(K.students, all);
       return st;
     },
     updateStudent: function (code, patch) {
-      var all = store.students();
-      for (var i = 0; i < all.length; i++) {
-        if (all[i].code === code) { for (var k in patch) all[i][k] = patch[k]; }
-      }
+      var all = read(K.students, []);
+      for (var i = 0; i < all.length; i++) if (all[i].code === code) { for (var k in patch) all[i][k] = patch[k]; }
       write(K.students, all);
+      var t = store.byCode(code);
+      if (t && patch) for (var k2 in patch) t[k2] = patch[k2];
+      if (SC.all) SC.all.forEach(function (s) { if (s.code === code && patch) for (var k3 in patch) s[k3] = patch[k3]; });
+      if (CLOUD && patch && patch.blocked !== undefined) return window.KHCloud.block(code, !!patch.blocked);
     },
     byCode: function (code) {
       if (!code) return null;
-      var all = store.students();
-      for (var i = 0; i < all.length; i++) if (all[i].code === code) return all[i];
+      code = String(code).toUpperCase();
+      if (SC.me && SC.me.student && String(SC.me.student.code).toUpperCase() === code) return stuOf(SC.me);
+      if (SC.all) {
+        for (var j = 0; j < SC.all.length; j++) if (String(SC.all[j].code).toUpperCase() === code) return stuOf(SC.all[j]);
+        return null;
+      }
+      var all = read(K.students, []);
+      for (var i = 0; i < all.length; i++) if (String(all[i].code).toUpperCase() === code) return all[i];
       return null;
     },
     session: function () { return read(K.session, null); },
     setSession: function (code) { write(K.session, code || null); },
-    grades: function () { return read(K.grades, []); },
+    grades: function () {
+      if (SC.me || SC.all) return flat('g');
+      return read(K.grades, []);
+    },
     gradeOf: function (code, hymnId) {
       var g = store.grades();
       for (var i = 0; i < g.length; i++) if (g[i].code === code && g[i].hymn === hymnId) return g[i];
       return null;
     },
     setGrade: function (code, hymnId, grade, comment) {
-      var g = store.grades(), found = false;
+      var g = read(K.grades, []), found = false;
       for (var i = 0; i < g.length; i++) {
         if (g[i].code === code && g[i].hymn === hymnId) {
           g[i].grade = grade; g[i].comment = comment; g[i].at = Date.now(); found = true;
@@ -91,13 +158,26 @@
       }
       if (!found) g.push({ code: code, hymn: hymnId, grade: grade, comment: comment, at: Date.now() });
       write(K.grades, g);
+
+      var val = (grade === '' || grade == null) ? null : Number(grade);
+      var at = new Date().toISOString();
+      if (SC.me) putIn(SC.me.grades, hymnId, { hymn: hymnId, grade: val, comment: comment || '', at: at });
+      if (SC.all) SC.all.forEach(function (s) {
+        if (s.code === code) putIn(s.grades, hymnId, { hymn: hymnId, grade: val, comment: comment || '', at: at });
+      });
+      if (CLOUD) return window.KHCloud.grade(code, hymnId, val, comment || '');
     },
-    opens: function () { return read(K.opens, []); },
+    opens: function () {
+      if (SC.me || SC.all) return flat('o');
+      return read(K.opens, []);
+    },
     markOpen: function (code, hymnId) {
       if (!code) return;
-      var o = store.opens(), hit = false;
+      var o = read(K.opens, []), hit = false;
       for (var i = 0; i < o.length; i++) if (o[i].code === code && o[i].hymn === hymnId) hit = true;
       if (!hit) { o.push({ code: code, hymn: hymnId, at: Date.now() }); write(K.opens, o); }
+      if (SC.me) putIn(SC.me.opens, hymnId, { hymn: hymnId, at: new Date().toISOString() });
+      if (CLOUD) return window.KHCloud.markOpen(code, hymnId);
     },
     openedBy: function (code) {
       var o = store.opens(), out = {};
