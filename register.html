@@ -162,19 +162,41 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    /* الكود بييجي من السيرفر، عشان يشتغل من أي جهاز */
-    if (window.KHCloud && window.KHCloud.on()) {
-      if (btn) { btn.disabled = true; btn.setAttribute('data-t', btn.textContent); btn.textContent = 'بيتم التسجيل…'; }
+    function doReg() {
       window.KHCloud.reg(st).then(function (code) {
         if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-t') || 'سجّل'; }
         if (!code) { KH.toast('التسجيل ماحصلش — اتأكد من النت وجرّب تاني'); return; }
         if (KH.sync && KH.sync.send) KH.sync.send('register', { code: code, name: st.name, stage: st.stage, age: st.age, phone: st.phone });
         finish(code);
       });
+    }
+
+    /* الكود بييجي من السيرفر، عشان يشتغل من أي جهاز */
+    if (window.KHCloud && window.KHCloud.on()) {
+      if (btn) { btn.disabled = true; btn.setAttribute('data-t', btn.textContent); btn.textContent = 'بيتم التسجيل…'; }
+      /* منع التكرار: نفس الاسم + نفس الموبايل = عنده حساب بالفعل */
+      if (window.__dupSkip) { window.__dupSkip = false; doReg(); return; }
+      window.KHCloud.findStudent(name, phone).then(function (dup) {
+        if (dup === true) {
+          if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-t') || 'سجّل'; }
+          KH.$('#dup').style.display = 'flex';
+          KH.$('#dup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        KH.$('#dup').style.display = 'none';
+        doReg();
+      });
       return;
     }
     if (KH.sync && KH.sync.send) KH.sync.send('register', { code: st.code || '', name: st.name, stage: st.stage, age: st.age, phone: st.phone });
     finish(KH.newCode());
+  });
+
+  KH.$('#dup-notme').addEventListener('click', function () {
+    KH.$('#dup').style.display = 'none';
+    window.__dupSkip = true;
+    if (KH.$('#form').requestSubmit) KH.$('#form').requestSubmit();
+    else KH.$('#form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 
   KH.$('#done-copy').addEventListener('click', function () {
