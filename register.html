@@ -76,7 +76,7 @@
   <div class="code-box" id="done" style="display:none">
     <div class="lbl">كود الدخول بتاعك</div>
     <div class="code" id="done-code">…</div>
-    <div class="lbl">صوّره أو اكتبه في مكان — بيه بتفتح صفحتك بعد كده</div>
+    <div class="lbl">انسخ الكود وحطّه في «صفحتي» واضغط تسجيل — دي أول وآخر مرة هيتطلب منك فيها</div>
     <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <a class="btn primary" id="done-go" href="student.html">افتح صفحتي</a>
       <button class="btn ghost" id="done-copy" type="button">انسخ الكود</button>
@@ -154,7 +154,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function finish(code) {
       st.code = code;
       KH.store.addStudent(st);
-      KH.store.setSession(code);
+      /* ممنوع الدخول التلقائي: الطالب بياخد الكود وبيحطّه في «صفحتي» بنفسه
+         أول مرة، وبعدها الجهاز بيفتكره للأبد */
       KH.$('#form').style.display = 'none';
       KH.$('#done').style.display = 'block';
       KH.$('#done-code').textContent = code;
