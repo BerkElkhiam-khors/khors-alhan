@@ -18,7 +18,7 @@
     <div class="hero" style="padding-bottom:0">
       <div class="eyebrow">صفحتي</div>
       <h1>ادخل بكودك</h1>
-      <p class="lead">الكود ٦ حروف، واخدته وقت التسجيل. لو ضاع، اطلب من المعلم يديك واحد جديد.</p>
+      <p class="lead">الكود 6 حروف، واخدته وقت التسجيل. لو ضاع، اطلب من المعلم يديك واحد جديد.</p>
     </div>
     <form class="form" id="login-form" novalidate>
       <div class="field" id="f-code">
@@ -43,11 +43,11 @@
     </div>
 
     <div class="cards">
-      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">٠</b><small>٪</small></div>
+      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">0</b><small>٪</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-progress" style="width:0%"></i></div></div>
-      <div class="card k"><div class="k">ألحان فتحتها</div><div class="v"><b id="v-opened">٠</b><small>من ٣٦</small></div>
+      <div class="card k"><div class="k">ألحان فتحتها</div><div class="v"><b id="v-opened">0</b><small id="v-total">من 0</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-opened" style="width:0%"></i></div></div>
-      <div class="card k"><div class="k">متوسط درجاتك</div><div class="v"><b id="v-avg">—</b><small>من ١٠</small></div>
+      <div class="card k"><div class="k">متوسط درجاتك</div><div class="v"><b id="v-avg">—</b><small>من 10</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-avg" style="width:0%"></i></div></div>
     </div>
 
@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#v-progress').textContent = KH.ar(pct);
     KH.$('#b-progress').style.width = pct + '%';
     KH.$('#v-opened').textContent = KH.ar(nOpened);
+    KH.$('#v-total').textContent = 'من ' + KH.ar(total);
     KH.$('#b-opened').style.width = pct + '%';
     KH.$('#v-avg').textContent = (avg == null ? '—' : KH.ar(avg.toFixed(1)));
     KH.$('#b-avg').style.width = (avg == null ? 0 : avg * 10) + '%';
@@ -116,9 +117,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     var badges = [
       { on: nOpened >= 1, t: 'أول لحن' },
-      { on: nOpened >= 5, t: '٥ ألحان' },
+      { on: nOpened >= 5, t: '5 ألحان' },
       { on: fullTrack, t: 'مسار كامل' },
-      { on: total > 0 && nOpened >= total, t: '١٠٠٪' }
+      { on: total > 0 && nOpened >= total, t: '100٪' }
     ];
     KH.$('#badges').innerHTML = badges.map(function (b) {
       return '<div class="badge ' + (b.on ? 'on' : '') + '"><span class="dot">' + (b.on ? '✓' : '') + '</span>' + b.t + '</div>';
@@ -139,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var rows = grades.slice().sort(function (a, b) { return b.at - a.at; }).map(function (g) {
       var h = KH.hymn(g.hymn);
       return '<div class="grow"><div>' + KH.esc(h ? h.t : g.hymn) + '</div>' +
-        '<div class="g">' + KH.ar(g.grade) + ' / ١٠</div>' +
+        '<div class="g">' + KH.ar(g.grade) + ' / 10</div>' +
         '<div class="cm">' + KH.esc(g.comment || '') + '</div></div>';
     }).join('');
     if (!rows) {
