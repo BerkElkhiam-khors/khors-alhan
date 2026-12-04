@@ -130,6 +130,10 @@
   function deleteStudent(code) {
     return rpc('delete_student', { p_tcode: getCode(), p_code: code });
   }
+  /* في حساب بنفس الاسم ورقم الموبايل؟ (منع التسجيل المكرر) */
+  function findStudent(name, phone) {
+    return rpc('find_student', { p_name: String(name || ''), p_phone: String(phone || '') });
+  }
 
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
@@ -137,7 +141,7 @@
   window.KHCloud = {
     on: on, list: list, check: check, save: save, remove: remove,
     getCode: getCode, setCode: setCode,
-    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent,
+    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
