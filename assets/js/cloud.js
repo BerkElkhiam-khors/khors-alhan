@@ -87,12 +87,31 @@
       }).then(function (r) { return r.ok; }).catch(function () { return false; });
     });
   }
+  /* ---------------- الطلبة والدرجات ----------------
+     الجداول نفسها مقفولة (RLS + revoke)، فمفيش حد يقدر يقراها مباشرة.
+     كل حاجة بتعدّي من الدوال دي، والسيرفر هو اللي بيتأكد مين بيطلب. */
+  function reg(p) {
+    return rpc('register_student', {
+      p_name: p.name, p_stage: p.stage, p_age: p.age, p_phone: p.phone, p_photo: p.photo
+    });
+  }
+  function me(code) { return rpc('student_me', { p_code: String(code || '') }); }
+  function markOpen(code, hymn) { return rpc('mark_open', { p_code: code, p_hymn: hymn }); }
+  function students() { return rpc('admin_students', { p_tcode: getCode() }); }
+  function grade(code, hymn, g, cm) {
+    return rpc('save_grade', { p_tcode: getCode(), p_code: code, p_hymn: hymn, p_grade: g, p_comment: cm });
+  }
+  function block(code, b) {
+    return rpc('admin_block', { p_tcode: getCode(), p_code: code, p_blocked: !!b });
+  }
+
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
 
   window.KHCloud = {
     on: on, list: list, check: check, save: save, remove: remove,
     getCode: getCode, setCode: setCode,
+    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
