@@ -146,6 +146,18 @@
     };
   }
 
+  /* بعد أي تغيير: لو السيرفر رفض أو مش متاح، نقول للمعلم ونرجّع اللي على السيرفر */
+  function cloudDo(p) {
+    if (!p || !window.KHCloud || !window.KHCloud.on()) return;
+    p.then(function (ok) {
+      if (ok !== true) {
+        toast(ok === false ? 'الكود مش مقبول، التعديل ماتحفظش. اطلع وادخل تاني' : 'مفيش نت، التعديل ماتحفظش على السيرفر');
+      }
+      catalog.reload();
+    });
+  }
+  function cloudSave(item) { cloudDo(window.KHCloud && window.KHCloud.save(item)); }
+
   var catalog = {
     list: function () { return sortHymns(read(CAT, [])); },
     save: function (list) {
@@ -159,7 +171,7 @@
       var list = catalog.list();
       list.push(item);
       catalog.save(list);
-      if (window.KHSheet) window.KHSheet.send('hymn-save', item);
+      cloudSave(item);
       return item;
     },
     update: function (id, patch) {
@@ -168,22 +180,28 @@
         if (list[i].id === id) { item = cleanHymn(merge(list[i], merge(patch, { id: id }))); list[i] = item; }
       }
       catalog.save(list);
-      if (item && window.KHSheet) window.KHSheet.send('hymn-save', item);
+      if (item) cloudSave(item);
       return item;
     },
     remove: function (id) {
       catalog.save(catalog.list().filter(function (h) { return h.id !== id; }));
-      if (window.KHSheet) window.KHSheet.send('hymn-delete', { id: id });
+      cloudDo(window.KHCloud && window.KHCloud.remove(id));
     },
     /* بيقرا من الشيت لو مفعّل، وبيحدّث الصفحة لما البيانات توصل */
     reload: function () {
       DATA.HYMNS = catalog.list();
-      if (window.KHSheet && window.KHSheet.on()) {
+      function apply(rows) {
+        write(CAT, rows);
+        DATA.HYMNS = sortHymns(rows);
+        document.dispatchEvent(new CustomEvent('khors:catalog'));
+      }
+      if (window.KHCloud && window.KHCloud.on()) {
+        // السيرفر هو المصدر: حتى لو القايمة فاضية (بعد حذف) بنطبّقها
+        window.KHCloud.list().then(function (rows) { if (rows) apply(rows); });
+      } else if (window.KHSheet && window.KHSheet.on()) {
         window.KHSheet.hymns().then(function (rows) {
           if (!rows || !rows.length) return;
-          write(CAT, rows);
-          DATA.HYMNS = sortHymns(rows);
-          document.dispatchEvent(new CustomEvent('khors:catalog'));
+          apply(rows);
         });
       }
     }
@@ -275,6 +293,10 @@
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
     me: me, requireMe: requireMe, sync: window.KHSheet || null
   };
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) catalog.reload();
+  });
 
   document.addEventListener('DOMContentLoaded', function () {
     renderShell();
