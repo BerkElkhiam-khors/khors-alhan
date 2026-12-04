@@ -8,13 +8,36 @@
   'use strict';
   var C = (window.KHORS_CONFIG || {}).cloud || {};
   var CODE_KEY = 'khors.admincode.v1';
+  /* جلسة المعلم: ساعتين من وقت كتابة الكود، وبعدين لازم يكتبه تاني.
+     القفل ده على الجهاز نفسه، والسيرفر كمان بيرفض أي طلب من غير الكود الصح. */
+  var CODE_TTL = 2 * 60 * 60 * 1000;
 
   function on() { return !!(C.url && C.key); }
   function hdr() {
     return { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' };
   }
-  function getCode() { try { return sessionStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } }
-  function setCode(c) { try { if (c) sessionStorage.setItem(CODE_KEY, c); else sessionStorage.removeItem(CODE_KEY); } catch (e) {} }
+  function getCode() {
+    try {
+      var raw = sessionStorage.getItem(CODE_KEY);
+      if (!raw) return '';
+      var o = JSON.parse(raw);
+      if (!o || !o.v || !o.exp || Date.now() > o.exp) {
+        sessionStorage.removeItem(CODE_KEY);
+        return '';
+      }
+      return String(o.v);
+    } catch (e) {
+      /* أي قيمة قديمة (من غير ميعاد) بتتشال ويطلب الكود من الأول */
+      try { sessionStorage.removeItem(CODE_KEY); } catch (e2) {}
+      return '';
+    }
+  }
+  function setCode(c) {
+    try {
+      if (c) sessionStorage.setItem(CODE_KEY, JSON.stringify({ v: String(c), exp: Date.now() + CODE_TTL }));
+      else sessionStorage.removeItem(CODE_KEY);
+    } catch (e) {}
+  }
 
   function rpc(name, body) {
     if (!on()) return Promise.resolve(null);
