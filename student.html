@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#grades').innerHTML = rows;
 
     // مزامنة اختيارية مع الشيت
-    KH.sync.pull().then(function (res) {
+    if (KH.sync && KH.sync.pull) KH.sync.pull().then(function (res) {
       if (!res || !res.ok) return;
       (res.grades || []).forEach(function (g) {
         if (g.code === st.code) KH.store.setGrade(g.code, g.hymn, g.grade, g.comment);
@@ -157,12 +157,36 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  var st = KH.me();
-  if (st) paint(st); else showLogin();
+  var CLOUD = !!(window.KHCloud && window.KHCloud.on());
+
+  function enter(d) {
+    KH.store.applyMe(d);
+    paint(KH.store.byCode(d.student.code));
+  }
+
+  var scode = KH.store.session();
+  if (CLOUD && scode) {
+    /* الجهاز ده ممكن يكون جديد: بنجيب بياناته من السيرفر */
+    window.KHCloud.me(scode).then(function (d) {
+      if (d) enter(d); else { KH.store.clear(); showLogin(); }
+    });
+  } else {
+    var st = KH.me();
+    if (st) paint(st); else showLogin();
+  }
 
   KH.$('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var code = KH.$('#code').value.trim().toUpperCase();
+    if (CLOUD) {
+      window.KHCloud.me(code).then(function (d) {
+        if (!d) { KH.$('#f-code').classList.add('err'); return; }
+        KH.$('#f-code').classList.remove('err');
+        KH.store.setSession(code);
+        enter(d);
+      });
+      return;
+    }
     var found = KH.store.byCode(code);
     if (!found) { KH.$('#f-code').classList.add('err'); return; }
     KH.$('#f-code').classList.remove('err');
@@ -171,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   KH.$('#logout').addEventListener('click', function () {
-    KH.store.setSession(null);
+    KH.store.clear();
     location.href = "course.html";
   });
 });
