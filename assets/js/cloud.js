@@ -127,6 +127,9 @@
   function block(code, b) {
     return rpc('admin_block', { p_tcode: getCode(), p_code: code, p_blocked: !!b });
   }
+  function deleteStudent(code) {
+    return rpc('delete_student', { p_tcode: getCode(), p_code: code });
+  }
 
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
@@ -134,7 +137,7 @@
   window.KHCloud = {
     on: on, list: list, check: check, save: save, remove: remove,
     getCode: getCode, setCode: setCode,
-    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block,
+    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
