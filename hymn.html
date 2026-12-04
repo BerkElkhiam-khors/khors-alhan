@@ -93,7 +93,16 @@
 document.addEventListener('DOMContentLoaded', function () {
   var C = KH.cfg;
   /* البوابة: صفحة اللحن كمان مش بتفتح غير بعد التسجيل */
-  if (!KH.me() && !KH.store.admin()) { location.replace('student.html'); return; }
+  var khcode = KH.store.session();
+  if (!KH.me() && !KH.store.admin() && !khcode) { location.replace('student.html'); return; }
+  if (!KH.me() && khcode && window.KHCloud && window.KHCloud.on()) {
+    window.KHCloud.me(khcode).then(function (d) {
+      if (!d) { KH.store.clear(); location.replace('student.html'); return; }
+      KH.store.applyMe(d);
+      location.reload();
+    });
+    return;
+  }
   var id = new URLSearchParams(location.search).get('h');
   var h = KH.hymn(id);
 
