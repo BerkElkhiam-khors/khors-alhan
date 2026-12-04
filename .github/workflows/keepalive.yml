@@ -1,0 +1,14 @@
+# بيكلّم قاعدة الألحان مرة كل يومين عشان Supabase المجاني ماينامش لو محدش فتح الموقع أسبوع
+name: keepalive
+on:
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping hymns table
+        run: |
+          curl -fsS "https://eauyqlywglpqyamcspdf.supabase.co/rest/v1/hymns?select=id&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhdXlxbHl3Z2xwcXlhbWNzcGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk4MjMsImV4cCI6MjExMTk0NTgyM30.BDQdUxqjvzqiNp2kH32e7JX1UpbAHOka1_ts8P52wV4" || true
