@@ -599,7 +599,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#scrim').classList.add('on');
     KH.$('#drawer').classList.add('on');
   }
-  /* حظر / فك حظر — بيتنفذ على السيرفر، فالطالب يتقفل من أي جهاز */
+  /* حذف الحساب نهائياً — بيمسح الطالب ودرجاته وتسميعاته من السيرفر */
   function blockBtn(s) {
     var b = KH.$('#d-block');
     if (!b) {
@@ -610,17 +610,18 @@ document.addEventListener('DOMContentLoaded', function () {
       var a = KH.$('#d-copy');
       (a && a.parentNode ? a.parentNode : KH.$('#d-rows')).appendChild(b);
     }
-    b.textContent = s.blocked ? 'فك الحظر' : 'حظر الحساب';
+    b.textContent = 'حذف الحساب';
     b.onclick = function (e) {
       e.stopPropagation();
-      var on = !s.blocked;
-      if (on && !window.confirm('تحظر ' + s.name + '؟ مش هيقدر يفتح صفحته ولا الكورس.')) return;
-      KH.store.updateStudent(s.code, { blocked: on });
-      s.blocked = on;
-      b.textContent = on ? 'فك الحظر' : 'حظر الحساب';
-      KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
-      closeDrawer();
-      loadStudents();
+      if (!window.confirm('حذف حساب ' + s.name + ' نهائياً؟\n\nهيتمسح من السيرفر:\n— بياناته وكود دخوله\n— كل درجاته وتعليقاتك عليها\n— كل تسميعاته\n\nمفيش تراجع بعد الحذف.')) return;
+      b.disabled = true; b.textContent = 'بيتحذف…';
+      window.KHCloud.deleteStudent(s.code).then(function (ok) {
+        b.disabled = false; b.textContent = 'حذف الحساب';
+        if (ok !== true) { KH.toast('الحذف ماحصلش — اتأكد من النت وجرّب تاني'); return; }
+        KH.toast('اتحذف حساب ' + s.name + ' نهائياً');
+        closeDrawer();
+        loadStudents();
+      });
     };
   }
 
