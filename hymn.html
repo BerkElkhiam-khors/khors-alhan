@@ -31,11 +31,11 @@
           <div class="yt-shield top"></div>
           <div class="yt-shield br"></div>
         </div>
+        <div class="vmissing" id="yterr" style="display:none"><div><b id="yterr-t"></b><span id="yterr-s"></span></div></div>
         <div class="vmissing" id="vmissing" style="display:none">
           <div>
             <b>الفيديو لسه ما اترفعش</b>
-            <span>بيتحط كود يوتيوب اللحن في <code>assets/js/data.js</code><br>
-              في السطر اللي اسمه <code>yt</code>.</span>
+            <span>المعلم هيضيفه قريب. تقدر تذاكر النص تحت في الوقت ده.</span>
           </div>
         </div>
       </div>
@@ -93,6 +93,28 @@ document.addEventListener('DOMContentLoaded', function () {
   var id = new URLSearchParams(location.search).get('h');
   var h = KH.hymn(id);
 
+  /* جهاز جديد: الألحان لسه جاية من السيرفر. نستنى بدل ما نقول «مش موجود». */
+  var retryKey = 'khors.retry.' + id;
+  if (!h && id && window.KHCloud && window.KHCloud.on() && !sessionStorage.getItem(retryKey)) {
+    document.querySelector('main').innerHTML =
+      '<a class="back" href="course.html">→ رجوع للكورس</a>' +
+      '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن...</b></div>';
+    var gaveUp = setTimeout(function () {
+      document.querySelector('main').innerHTML =
+        '<a class="back" href="course.html">→ رجوع للكورس</a>' +
+        '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
+        '<b>اللحن مش راضي يفتح</b><span>اتأكد من النت وجرّب تاني، أو ارجع للكورس واختار اللحن من اللستة.</span></div>';
+    }, 9000);
+    document.addEventListener('khors:catalog', function once() {
+      if (!KH.hymn(id)) return;
+      document.removeEventListener('khors:catalog', once);
+      clearTimeout(gaveUp);
+      sessionStorage.setItem(retryKey, '1');
+      location.reload();
+    });
+    return;
+  }
+
   if (!h) {
     document.querySelector('main').innerHTML =
       '<a class="back" href="course.html">→ رجوع للكورس</a>' +
@@ -136,6 +158,25 @@ document.addEventListener('DOMContentLoaded', function () {
   function vSeek(t) { if (player && player.seekTo) player.seekTo(t, true); }
   function vTime() { return (player && player.getCurrentTime) ? (player.getCurrentTime() || 0) : 0; }
 
+  var slowT = null;
+  function vError(code) {
+    var t = 'الفيديو مش راضي يشتغل', d = 'بلّغ المعلم، وفي الوقت ده ذاكر من النص تحت.';
+    if (code === 101 || code === 150 || code === 152 || code === 153) {
+      t = 'صاحب الفيديو مانع تشغيله جوه المواقع';
+    } else if (code === 100) {
+      t = 'الفيديو ده اتشال أو بقى خاص';
+    } else if (code === 2) {
+      t = 'كود الفيديو مش صح';
+    } else if (code === 'slow') {
+      t = 'الفيديو بيتأخر في التحميل';
+      d = 'اتأكد من النت وحدّث الصفحة. لو فضل كده بلّغ المعلم.';
+    }
+    KH.$('#yterr-t').textContent = t;
+    KH.$('#yterr-s').textContent = d;
+    KH.$('#yterr').style.display = 'grid';
+    if (code !== 'slow') KH.$('#ytbox').style.display = 'none';
+  }
+
   if (ytId) {
     KH.$('#vmissing').style.display = 'none';
     KH.$('#ytbox').style.display = 'block';
@@ -148,11 +189,15 @@ document.addEventListener('DOMContentLoaded', function () {
         videoId: ytId,
         host: 'https://www.youtube-nocookie.com',
         playerVars: opts,
-        events: { onReady: function () { playerReady = true; } }
+        events: {
+          onReady: function () { playerReady = true; clearTimeout(slowT); KH.$('#yterr').style.display = 'none'; },
+          onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
+        }
       });
     }
 
     window.onYouTubeIframeAPIReady = bootPlayer;
+    slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
     var api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(api);
