@@ -140,6 +140,15 @@
     },
     session: function () { return read(K.session, null); },
     setSession: function (code) { write(K.session, code || null); },
+    /* يمسح أي أثر محلي لطالب السيرفر بيقول إنه مش موجود:
+       من القوائم القديمة على الجهاز ومن نسخة الجلسة */
+    purgeLocal: function (code) {
+      if (!code) return;
+      code = String(code).toUpperCase();
+      write(K.students, read(K.students, []).filter(function (s) { return String(s.code || '').toUpperCase() !== code; }));
+      write(K.grades, read(K.grades, []).filter(function (g) { return String(g.code || '').toUpperCase() !== code; }));
+      write(K.opens, read(K.opens, []).filter(function (o) { return String(o.code || '').toUpperCase() !== code; }));
+    },
     grades: function () {
       if (SC.me || SC.all) return flat('g');
       return read(K.grades, []);
@@ -355,7 +364,7 @@
           '<img class="mark" src="assets/img/logo-176.png" alt="" width="44" height="44" sizes="44px" ' +
             'srcset="assets/img/logo-176.png 1x, assets/img/logo-352.png 2x, assets/img/logo-528.png 3x" ' +
             'decoding="async">' +
-          '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
+          '<span class="t"><b>' + esc(CFG.choirName) + '</b></span>' +
         '</a>' +
         '<nav class="nav">' + PAGES.map(function (p) {
           return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a>';
@@ -395,5 +404,17 @@
     renderShell();
     // لو جوجل شيت مفعّل: بيجيب الألحان منه ويحدّث الصفحة لما توصل
     catalog.reload();
+
+    /* تحقق أمني: لو الجهاز فاكر طالب والسيرفر بيقول إنه مش موجود
+       (اتحذف أو كان كود تجريبي)، نمسح أثره من الجهاز ونعيد تحميل الصفحة نضيفة.
+       صفحة «صفحتي» بتعمل نفس التحقق بنفسها. */
+    if (CLOUD && (document.body.getAttribute('data-page') || '') !== 'student') {
+      var sc0 = store.session();
+      if (sc0) {
+        window.KHCloud.me(sc0).then(function (d) {
+          if (!d) { store.purgeLocal(sc0); store.clear(); location.reload(); }
+        });
+      }
+    }
   });
 })();
