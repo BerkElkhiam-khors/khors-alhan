@@ -76,10 +76,20 @@
 document.addEventListener('DOMContentLoaded', function () {
   var D = KH.data, C = KH.cfg;
   var me = KH.me();
+  var khcode = KH.store.session();
   /* البوابة: مفيش دخول للكورس غير بعد التسجيل */
-  if (!me && !KH.store.admin()) { location.replace('student.html'); return; }
+  if (!me && !KH.store.admin() && !khcode) { location.replace('student.html'); return; }
+  /* جهاز جديد: الجلسة موجودة بس البيانات لسه — بنجيبها من السيرفر */
+  if (!me && khcode && window.KHCloud && window.KHCloud.on()) {
+    window.KHCloud.me(khcode).then(function (d) {
+      if (!d) { KH.store.clear(); location.replace('student.html'); return; }
+      KH.store.applyMe(d);
+      location.reload();
+    });
+    return;
+  }
 
-  if (!KH.sync.on()) KH.$('#banner-sheet').style.display = 'flex';
+  if (!(KH.sync && KH.sync.on && KH.sync.on())) KH.$('#banner-sheet').style.display = 'flex';
 
   if (me) {
     KH.$('#cta-reg').textContent = 'صفحتي';
