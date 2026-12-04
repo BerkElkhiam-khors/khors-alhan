@@ -16,7 +16,7 @@ window.KHORS_CONFIG = {
   /* كود دخول لوحة المعلم (أي كلمة تختارها انت والمعلم)
      سايبه فاضي عن قصد: لحد ما تحطه، اللوحة بتفتح بوضع التجربة
      وبتبيّن تنبيه إنها مفتوحة. */
-  adminCode: 'KHORS2027',
+  adminCode: '',  // الكود بقى على السيرفر مش هنا
 
   /* الفيديوهات بقت على يوتيوب وبتشتغل جوه الصفحة.
      كود الفيديو لكل لحن بيتحط في data.js في السطر yt.
@@ -29,9 +29,19 @@ window.KHORS_CONFIG = {
        url: 'https://script.google.com/macros/s/XXXX/exec'
        secret: 'نفس الكلمة اللي في Code.gs'
      لحد ساعتها الموقع بيخزن على الموبايل نفسه (localStorage). */
+  /* المخزن المشترك (Supabase) — بيخلّي الألحان تظهر لكل الطلبة على أي جهاز */
+  cloud: {
+    url: 'https://eauyqlywglpqyamcspdf.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhdXlxbHl3Z2xwcXlhbWNzcGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk4MjMsImV4cCI6MjExMTk0NTgyM30.BDQdUxqjvzqiNp2kH32e7JX1UpbAHOka1_ts8P52wV4'
+  },
+
   sheet: {
     enabled: false,
     url: '',
     secret: ''
   }
 };
+
+/* تحميل المخزن المشترك (cloud.js) في كل الصفحات من غير ما نعدّل كل صفحة.
+   لازم يتحمّل هنا، قبل app.js، عشان الألحان تتقرا من السيرفر أول ما الصفحة تفتح. */
+document.write('<script src="assets/js/cloud.js"><\/script>');
