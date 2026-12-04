@@ -599,29 +599,56 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#scrim').classList.add('on');
     KH.$('#drawer').classList.add('on');
   }
-  /* حذف الحساب نهائياً — بيمسح الطالب ودرجاته وتسميعاته من السيرفر */
+  /* حظر/فك حظر وحذف نهائي — الاتنين بيتنفذوا على السيرفر */
   function blockBtn(s) {
-    var b = KH.$('#d-block');
-    if (!b) {
-      b = document.createElement('button');
-      b.id = 'd-block'; b.type = 'button';
-      b.className = 'btn small ghost';
-      b.style.cssText = 'margin-top:10px;font-size:12px';
+    var wrap = KH.$('#d-actions');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'd-actions';
+      wrap.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
       var a = KH.$('#d-copy');
-      (a && a.parentNode ? a.parentNode : KH.$('#d-rows')).appendChild(b);
+      (a && a.parentNode ? a.parentNode : KH.$('#d-rows')).appendChild(wrap);
     }
-    b.textContent = 'حذف الحساب';
-    b.onclick = function (e) {
+    var del = KH.$('#d-delete');
+    if (!del) {
+      del = document.createElement('button');
+      del.id = 'd-delete'; del.type = 'button';
+      del.className = 'btn small ghost';
+      del.style.fontSize = '12px';
+      wrap.appendChild(del);
+    }
+    del.textContent = 'حذف الحساب';
+    del.onclick = function (e) {
       e.stopPropagation();
       if (!window.confirm('حذف حساب ' + s.name + ' نهائياً؟\n\nهيتمسح من السيرفر:\n— بياناته وكود دخوله\n— كل درجاته وتعليقاتك عليها\n— كل تسميعاته\n\nمفيش تراجع بعد الحذف.')) return;
-      b.disabled = true; b.textContent = 'بيتحذف…';
+      del.disabled = true; del.textContent = 'بيتحذف…';
       window.KHCloud.deleteStudent(s.code).then(function (ok) {
-        b.disabled = false; b.textContent = 'حذف الحساب';
+        del.disabled = false; del.textContent = 'حذف الحساب';
         if (ok !== true) { KH.toast('الحذف ماحصلش — اتأكد من النت وجرّب تاني'); return; }
         KH.toast('اتحذف حساب ' + s.name + ' نهائياً');
         closeDrawer();
         loadStudents();
       });
+    };
+    var blk = KH.$('#d-block');
+    if (!blk) {
+      blk = document.createElement('button');
+      blk.id = 'd-block'; blk.type = 'button';
+      blk.className = 'btn small ghost';
+      blk.style.fontSize = '12px';
+      wrap.appendChild(blk);
+    }
+    blk.textContent = s.blocked ? 'فك الحظر' : 'حظر الحساب';
+    blk.onclick = function (e) {
+      e.stopPropagation();
+      var on = !s.blocked;
+      if (on && !window.confirm('تحظر ' + s.name + '؟ مش هيقدر يفتح صفحته ولا الكورس.')) return;
+      KH.store.updateStudent(s.code, { blocked: on });
+      s.blocked = on;
+      blk.textContent = on ? 'فك الحظر' : 'حظر الحساب';
+      KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
+      closeDrawer();
+      loadStudents();
     };
   }
 
