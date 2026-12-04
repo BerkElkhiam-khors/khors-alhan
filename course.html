@@ -89,7 +89,8 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
-  if (!(KH.sync && KH.sync.on && KH.sync.on())) KH.$('#banner-sheet').style.display = 'flex';
+  /* تنبيه «وضع التجربة» بيظهر بس لو مفيش أي تخزين سيرفر شغال */
+  if (!(KH.sync && KH.sync.on && KH.sync.on()) && !(window.KHCloud && window.KHCloud.on())) KH.$('#banner-sheet').style.display = 'flex';
 
   if (me) {
     KH.$('#cta-reg').textContent = 'صفحتي';
