@@ -261,7 +261,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#hm-save').addEventListener('click', function () {
     var name = KH.$('#hm-name').value.trim();
-    if (!name) { KH.$('#hm-err').style.display = 'block'; return; }
+    var errEl = KH.$('#hm-err');
+    if (!name) { errEl.textContent = 'اكتب اسم اللحن الأول.'; errEl.style.display = 'block'; return; }
+    var ytRaw = KH.$('#hm-yt').value.trim();
+    if (ytRaw && !KH.ytId(ytRaw)) {
+      errEl.textContent = 'لينك اليوتيوب مش مفهوم. الصق لينك فيديو واحد (youtu.be أو watch?v= أو shorts)، مش لينك قايمة تشغيل ولا قناة.';
+      errEl.style.display = 'block'; return;
+    }
     var payload = {
       t: name,
       tr: KH.$('#hm-track').value,
