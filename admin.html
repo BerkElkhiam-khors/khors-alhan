@@ -123,7 +123,7 @@
         <i id="hm-bari" style="display:block;height:100%;width:0;background:#3f6b46;transition:width .2s"></i></div>
       <div class="hint" id="hm-ustate" style="font-size:11.5px;color:#6d6457"></div>
     </div>
-    <div class="field"><label for="hm-who">مين بيغني</label>
+    <div class="field"><label for="hm-who">مين بيقوله</label>
       <select id="hm-who">
         <option value="a">الكل</option>
         <option value="m">المعلم</option>
@@ -154,9 +154,21 @@ document.addEventListener('DOMContentLoaded', function () {
   function openPanel() {
     gate.style.display = 'none';
     panel.style.display = 'block';
-    paint();
+    loadStudents();
     paintHymns();
     refreshSpace();
+  }
+
+  /* الطلبة من السيرفر — مش من الموبايل، عشان تبان من أي جهاز */
+  function loadStudents() {
+    if (!(window.KHCloud && window.KHCloud.on())) { paint(); return; }
+    var tb = KH.$('#table');
+    if (tb) tb.innerHTML = '<div class="arow"><div></div><div class="nm"><b>بيحمّل الطلبة…</b></div><div></div></div>';
+    window.KHCloud.students().then(function (rows) {
+      if (!Array.isArray(rows)) { KH.toast('مش قادر يجيب الطلبة — اتأكد من النت'); paint(); return; }
+      KH.store.applyAll(rows);
+      paint();
+    });
   }
 
   var CLOUD = !!(window.KHCloud && window.KHCloud.on());
@@ -314,14 +326,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var box = KH.$('#hymns-table');
     if (!D.HYMNS.length) {
       box.innerHTML = '<div class="hrow"><div class="ord">♪</div><div class="nm"><b>لسه مفيش ألحان</b>' +
-        '<small>اضغط «إضافة لحن» وابدأ بأول لحن — الاسم واللينك ومين بيغني، وخلاص.</small></div></div>';
+        '<small>اضغط «إضافة لحن» وابدأ بأول لحن — الاسم واللينك ومين بيقوله، وخلاص.</small></div></div>';
       return;
     }
     box.innerHTML = D.HYMNS.map(function (h, i) {
       var t = KH.track(h.tr);
       var bits = [t ? t.title : ''];
       bits.push(h.yt ? 'يوتيوب ✓' : (h.vid ? 'فيديو مرفوع ✓' : 'من غير فيديو'));
-      bits.push('بيغني: ' + (KH.whoLabel[h.who] || 'الكل'));
+      bits.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
       if (h.lines && h.lines.length) bits.push('فيه نص');
       return '<div class="hrow">' +
         '<div class="ord">' + KH.ar(i + 1) + '</div>' +
@@ -556,6 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#d-sub').textContent = current.stage + ' · سن ' + KH.ar(current.age) + ' · ' + current.phone;
     KH.$('#d-code').textContent = current.code;
     KH.$('#d-copy').setAttribute('data-copy', current.code);
+    blockBtn(current);
 
     var opened = KH.store.openedBy(code);
     var graded = {};
@@ -586,6 +599,31 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#scrim').classList.add('on');
     KH.$('#drawer').classList.add('on');
   }
+  /* حظر / فك حظر — بيتنفذ على السيرفر، فالطالب يتقفل من أي جهاز */
+  function blockBtn(s) {
+    var b = KH.$('#d-block');
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'd-block'; b.type = 'button';
+      b.className = 'btn small ghost';
+      b.style.cssText = 'margin-top:10px;font-size:12px';
+      var a = KH.$('#d-copy');
+      (a && a.parentNode ? a.parentNode : KH.$('#d-rows')).appendChild(b);
+    }
+    b.textContent = s.blocked ? 'فك الحظر' : 'حظر الحساب';
+    b.onclick = function (e) {
+      e.stopPropagation();
+      var on = !s.blocked;
+      if (on && !window.confirm('تحظر ' + s.name + '؟ مش هيقدر يفتح صفحته ولا الكورس.')) return;
+      KH.store.updateStudent(s.code, { blocked: on });
+      s.blocked = on;
+      b.textContent = on ? 'فك الحظر' : 'حظر الحساب';
+      KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
+      closeDrawer();
+      loadStudents();
+    };
+  }
+
   function closeDrawer() {
     KH.$('#scrim').classList.remove('on');
     KH.$('#drawer').classList.remove('on');
@@ -597,19 +635,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#d-save').addEventListener('click', function () {
     if (!current) return;
-    var n = 0;
+    var n = 0, jobs = [];
     KH.$$('#d-rows .g').forEach(function (inp) {
       var hid = inp.getAttribute('data-h');
       var val = inp.value === '' ? null : Math.max(0, Math.min(10, parseFloat(inp.value)));
       var cm = KH.$('#d-rows textarea[data-h="' + hid + '"]').value.trim();
       if (val == null && !cm) return;
-      KH.store.setGrade(current.code, hid, val == null ? '' : val, cm);
-      KH.sync.send('grade', { code: current.code, hymn: hid, grade: val, comment: cm });
+      var p = KH.store.setGrade(current.code, hid, val == null ? '' : val, cm);
+      if (p && p.then) jobs.push(p);
+      if (KH.sync && KH.sync.send) KH.sync.send('grade', { code: current.code, hymn: hid, grade: val, comment: cm });
       n++;
     });
-    KH.toast(n ? ('اتحفظت ' + KH.ar(n) + ' درجة') : 'مفيش حاجة جديدة');
+    if (!n) { KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
     closeDrawer();
-    paint();
+    Promise.all(jobs).then(function (res) {
+      var bad = res.filter(function (x) { return x !== true; }).length;
+      KH.toast(bad ? ('اتحفظ ' + KH.ar(n - bad) + ' من ' + KH.ar(n) + ' — الباقي ماحصلش') : ('اتحفظت ' + KH.ar(n) + ' درجة'));
+      loadStudents();
+    });
   });
 });
 </script>
