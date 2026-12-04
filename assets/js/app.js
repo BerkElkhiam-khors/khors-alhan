@@ -291,6 +291,17 @@
 
   // أول ما الصفحة تفتح، بنحط اللي عندنا قبل أي رسم
   DATA.HYMNS = catalog.list();
+  window.__khCount = DATA.HYMNS.length;
+
+  /* لو الجهاز كان محتفظ بنسخة قديمة، الألحان بتوصل من السيرفر بعد الرسم.
+     بنعيد الرسم مرة واحدة بس عشان الأرقام (١ من ٥ مثلاً) تبقى مظبوطة. */
+  var repainted = false;
+  document.addEventListener('khors:catalog', function () {
+    if (repainted) return;
+    if (DATA.HYMNS.length === window.__khCount) return;
+    repainted = true;
+    location.reload();
+  });
 
   /* ---------- اللحن ---------- */
   function hymn(id) {
