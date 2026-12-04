@@ -27,12 +27,12 @@
         <img src="assets/img/nativity-1200.jpg"
           srcset="assets/img/nativity-1200.jpg 1200w, assets/img/nativity-2400.jpg 2400w"
           sizes="(max-width: 720px) 100vw, 1200px"
-          width="2400" height="1350" alt="عيد الميلاد المجيد ٢٠٢٧" decoding="async">
+          width="2400" height="1350" alt="عيد الميلاد المجيد 2027" decoding="async">
       </picture>
     </div>
-    <div class="eyebrow">كورس ألحان قداس عيد الميلاد ٢٠٢٧</div>
+    <div class="eyebrow">كورس ألحان قداس عيد الميلاد 2027</div>
     <h1>كل لحن بصوت المعلم جرجس،<br>وكل سطر عارف مين بيقوله</h1>
-    <p class="lead">ألحان قداس عيد الميلاد على ٣ مسارات. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
+    <p class="lead">ألحان قداس عيد الميلاد على 3 مسارات. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
       ووضع التمرين بيقولك إمتى دورك، والتسميع على واتساب، والدرجة والتعليق من المعلم.</p>
     <div class="chips">
       <span class="chip gold" id="chip-count">…</span>
@@ -43,7 +43,7 @@
     <div class="cta-row">
       <a class="btn primary" id="cta-start" href="#hymns">ابدأ الكورس</a>
       <a class="btn ghost" id="cta-reg" href="register.html">تسجيل أول مرة</a>
-      <span class="hint" id="cta-hint">بتسجّل مرة واحدة بس، وبعد كده بتدخل بكود ٦ حروف.</span>
+      <span class="hint" id="cta-hint">بتسجّل مرة واحدة بس، وبعد كده بتدخل بكود 6 حروف.</span>
     </div>
 
     <div class="banner wine" id="banner-sheet" style="display:none">
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     KH.$('#list').innerHTML = list.map(function (h) {
       var g = me ? KH.store.gradeOf(me.code, h.id) : null;
-      var tag = g ? '<span class="tag grade">' + KH.ar(g.grade) + ' / ١٠</span>'
+      var tag = g ? '<span class="tag grade">' + KH.ar(g.grade) + ' / 10</span>'
         : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>');
       var tr2 = KH.track(h.tr);
       var sub = (tr2 ? tr2.title : '') +
