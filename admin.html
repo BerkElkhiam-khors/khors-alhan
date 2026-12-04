@@ -141,10 +141,12 @@ document.addEventListener('DOMContentLoaded', function () {
     paintHymns();
   }
 
-  if (KH.store.admin()) openPanel();
+  var CLOUD = !!(window.KHCloud && window.KHCloud.on());
+
+  if (KH.store.admin() && (!CLOUD || window.KHCloud.getCode())) openPanel();
   else {
     gate.style.display = 'block';
-    if (!C.adminCode) {
+    if (!CLOUD && !C.adminCode) {
       KH.$('#demo-note').style.display = 'flex';
       KH.$('#demo-row').style.display = 'flex';
     }
@@ -155,16 +157,30 @@ document.addEventListener('DOMContentLoaded', function () {
   KH.$('#gate-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = KH.$('#gate-code').value;
+    var errEl = KH.$('#f-gate .errmsg');
+    function bad(msg) { errEl.textContent = msg || 'الكود غلط.'; KH.$('#f-gate').classList.add('err'); }
+    if (CLOUD) {
+      // السيرفر هو اللي بيتأكد من الكود
+      window.KHCloud.check(v).then(function (ok) {
+        if (ok === true) {
+          window.KHCloud.setCode(v);
+          KH.$('#f-gate').classList.remove('err');
+          KH.store.setAdmin(true); openPanel();
+        } else if (ok === false) bad('الكود غلط.');
+        else bad('مفيش اتصال بالسيرفر، جرّب تاني.');
+      });
+      return;
+    }
     if (C.adminCode && v === C.adminCode) {
       KH.$('#f-gate').classList.remove('err');
       KH.store.setAdmin(true); openPanel();
     } else {
-      KH.$('#f-gate').classList.add('err');
+      bad();
     }
   });
 
   KH.$('#logout').addEventListener('click', function () {
-    KH.store.setAdmin(false); location.reload();
+    KH.store.setAdmin(false); if (window.KHCloud) window.KHCloud.setCode(''); location.reload();
   });
 
   /* ---------------- إدارة الألحان ---------------- */
