@@ -148,18 +148,32 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    var st = {
-      code: KH.newCode(), name: name, stage: stage, age: age, phone: phone,
-      photo: photoData, at: Date.now()
-    };
-    KH.store.addStudent(st);
-    KH.store.setSession(st.code);
-    KH.sync.send('register', { code: st.code, name: st.name, stage: st.stage, age: st.age, phone: st.phone, photo: st.photo });
+    var st = { name: name, stage: stage, age: age, phone: phone, photo: photoData, at: Date.now() };
+    var btn = KH.$('#form button[type="submit"]');
 
-    KH.$('#form').style.display = 'none';
-    KH.$('#done').style.display = 'block';
-    KH.$('#done-code').textContent = st.code;
-    KH.$('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function finish(code) {
+      st.code = code;
+      KH.store.addStudent(st);
+      KH.store.setSession(code);
+      KH.$('#form').style.display = 'none';
+      KH.$('#done').style.display = 'block';
+      KH.$('#done-code').textContent = code;
+      KH.$('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* الكود بييجي من السيرفر، عشان يشتغل من أي جهاز */
+    if (window.KHCloud && window.KHCloud.on()) {
+      if (btn) { btn.disabled = true; btn.setAttribute('data-t', btn.textContent); btn.textContent = 'بيتم التسجيل…'; }
+      window.KHCloud.reg(st).then(function (code) {
+        if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-t') || 'سجّل'; }
+        if (!code) { KH.toast('التسجيل ماحصلش — اتأكد من النت وجرّب تاني'); return; }
+        if (KH.sync && KH.sync.send) KH.sync.send('register', { code: code, name: st.name, stage: st.stage, age: st.age, phone: st.phone });
+        finish(code);
+      });
+      return;
+    }
+    if (KH.sync && KH.sync.send) KH.sync.send('register', { code: st.code || '', name: st.name, stage: st.stage, age: st.age, phone: st.phone });
+    finish(KH.newCode());
   });
 
   KH.$('#done-copy').addEventListener('click', function () {
