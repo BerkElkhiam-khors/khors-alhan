@@ -27,7 +27,7 @@
                placeholder="ABC123" style="direction:ltr;text-align:center;font-size:22px;letter-spacing:6px;font-weight:800">
         <div class="errmsg">الكود غلط أو مش موجود على الجهاز ده.</div>
       </div>
-      <button class="btn primary" type="submit" style="width:100%">افتح صفحتي</button>
+      <button class="btn primary" type="submit" style="width:100%">تسجيل</button>
       <div class="note">لسه ما سجّلتش؟ <a href="register.html" style="text-decoration:underline">سجّل أول مرة</a>.</div>
     </form>
   </section>
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (CLOUD && scode) {
     /* الجهاز ده ممكن يكون جديد: بنجيب بياناته من السيرفر */
     window.KHCloud.me(scode).then(function (d) {
-      if (d) enter(d); else { KH.store.clear(); showLogin(); }
+      if (d) enter(d); else { KH.store.purgeLocal(scode); KH.store.clear(); showLogin(); }
     });
   } else {
     var st = KH.me();
