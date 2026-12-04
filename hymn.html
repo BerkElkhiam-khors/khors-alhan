@@ -15,7 +15,21 @@
 <main class="wrap">
   <a class="back" href="course.html">→ رجوع للكورس</a>
 
-  <div class="hp-head">
+  <!-- بوابة أول مرة: مفيش سماع من غير تسجيل -->
+  <section id="firstgate" style="display:none">
+    <div class="hero" style="padding-bottom:0">
+      <div class="eyebrow">أول مرة هنا</div>
+      <h1>سجل الدخول لأول مرة</h1>
+      <p class="lead">عشان تسمع أي لحن، سجّل اسمك مرة واحدة وخد كودك، وبعدين حطّه في «صفحتي».
+        بعد كده الموقع بيفتح لك على طول، من غير ما يسألك عن الكود تاني أبد.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <a class="btn primary" href="register.html">سجّل أول مرة</a>
+      <a class="btn ghost" href="student.html">معايا كود — افتح «صفحتي»</a>
+    </div>
+  </section>
+
+  <div class="hp-head" id="hp-main-head">
     <div>
       <div class="hp-title" id="title">…</div>
       <div class="chips" id="meta"></div>
@@ -92,15 +106,26 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var C = KH.cfg;
-  /* البوابة: صفحة اللحن كمان مش بتفتح غير بعد التسجيل */
+  /* البوابة: مفيش سماع لأي لحن من غير تسجيل. أول مرة بتظهر شاشة
+     «سجل الدخول لأول مرة». بعد ما الطالب يسجّل ويدخل من «صفحتي»،
+     الصفحة بتفتح على طول ومن غير أي سؤال تاني. */
+  function showFirstGate() {
+    KH.$('#firstgate').style.display = 'block';
+    var back = KH.$('.back'); if (back) back.style.display = 'none';
+    var hd = KH.$('.hp-head'); if (hd) hd.style.display = 'none';
+    var gr = KH.$('.hp-grid'); if (gr) gr.style.display = 'none';
+  }
   var khcode = KH.store.session();
-  if (!KH.me() && !KH.store.admin() && !khcode) { location.replace('student.html'); return; }
-  if (!KH.me() && khcode && window.KHCloud && window.KHCloud.on()) {
-    window.KHCloud.me(khcode).then(function (d) {
-      if (!d) { KH.store.clear(); location.replace('student.html'); return; }
-      KH.store.applyMe(d);
-      location.reload();
-    });
+  if (!KH.me()) {
+    if (khcode && window.KHCloud && window.KHCloud.on()) {
+      window.KHCloud.me(khcode).then(function (d) {
+        if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); showFirstGate(); return; }
+        KH.store.applyMe(d);
+        location.reload();
+      });
+      return;
+    }
+    showFirstGate();
     return;
   }
   var id = new URLSearchParams(location.search).get('h');
