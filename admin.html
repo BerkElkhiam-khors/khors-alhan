@@ -47,7 +47,10 @@
         <h2>لوحة المعلم</h2>
         <div class="sub" style="font-size:12px;color:#6d6457">المعلم جرجس · كيرلس عاطف — الاتنين بس اللي بيدخلوا هنا</div>
       </div>
-      <div class="chips"><span class="chip wine">صور الطلبة هنا بس — مش في أي مكان عام</span></div>
+      <div class="chips">
+        <span class="chip wine">صور الطلبة هنا بس — مش في أي مكان عام</span>
+        <button class="btn small ghost" id="export-csv" type="button" style="font-size:12px">تصدير نسخة (Excel)</button>
+      </div>
     </div>
 
     <div class="stats">
@@ -183,6 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   KH.$('#demo-enter').addEventListener('click', function () { KH.store.setAdmin(true); openPanel(); });
+  KH.$('#export-csv').addEventListener('click', exportCsv);
 
   KH.$('#gate-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -650,6 +654,80 @@ document.addEventListener('DOMContentLoaded', function () {
       closeDrawer();
       loadStudents();
     };
+  }
+
+  /* ---------------- تصدير نسخة Excel/CSV ---------------- */
+  function csvCell(v) {
+    var s = (v == null ? '' : String(v));
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDT(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function buildCsv() {
+    var students = KH.store.students();
+    var grades = KH.store.grades();
+    var opens = KH.store.opens();
+    var hymns = (D.HYMNS || []).slice();
+    var head = ['الاسم', 'الموبايل', 'المرحلة', 'السن', 'كود الدخول',
+      'عدد الألحان المفتوحة', 'آخر فتح', 'آخر لحن', 'المتوسط'];
+    hymns.forEach(function (h) {
+      head.push('درجة: ' + h.t);
+      head.push('تعليق: ' + h.t);
+    });
+    var rows = [head];
+    students.forEach(function (s) {
+      var mine = grades.filter(function (g) { return g.code === s.code; });
+      var myOpens = opens.filter(function (o) { return o.code === s.code; });
+      var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
+      var lastAt = null, lastH = null;
+      myOpens.forEach(function (o) {
+        if (o.at && (lastAt === null || o.at > lastAt)) { lastAt = o.at; lastH = o.hymn; }
+      });
+      var lastTitle = '';
+      if (lastH) { for (var i = 0; i < hymns.length; i++) { if (hymns[i].id === lastH) { lastTitle = hymns[i].t; break; } } }
+      var row = [s.name, s.phone, s.stage, s.age, s.code, String(myOpens.length),
+        lastAt ? fmtDT(lastAt) : '', lastTitle, avg == null ? '' : avg.toFixed(1)];
+      hymns.forEach(function (h) {
+        var g = null;
+        for (var i = 0; i < mine.length; i++) { if (mine[i].hymn === h.id) { g = mine[i]; break; } }
+        row.push(g && g.grade != null ? String(g.grade) : '');
+        row.push(g && g.comment ? g.comment : '');
+      });
+      rows.push(row);
+    });
+    return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportCsv() {
+    var btn = KH.$('#export-csv');
+    function doIt() {
+      var csv = buildCsv();
+      if (csv.split('\r\n').length < 2) { KH.toast('مفيش طلبة بعد'); return; }
+      var d = new Date();
+      var name = 'khors-students-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.csv';
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 2000);
+      KH.toast('الملف اتنزّل: ' + name);
+    }
+    /* بنجيب آخر نسخة من السيرفر الأول، عشان الملف يطلع محدث */
+    if (window.KHCloud && window.KHCloud.on()) {
+      if (btn) btn.disabled = true;
+      window.KHCloud.students().then(function (rows) {
+        if (btn) btn.disabled = false;
+        if (Array.isArray(rows)) KH.store.applyAll(rows);
+        doIt();
+      });
+      return;
+    }
+    doIt();
   }
 
   function closeDrawer() {
