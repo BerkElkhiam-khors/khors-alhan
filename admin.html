@@ -541,7 +541,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div>فتح / المتوسط</div></div>' +
+    KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div class="sc">فتح</div><div class="sc">المتوسط</div></div>' +
       students.map(function (s) {
         var mine = grades.filter(function (g) { return g.code === s.code; });
         var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
@@ -553,7 +553,8 @@ document.addEventListener('DOMContentLoaded', function () {
           (last ? ' · آخر لحن: ' + KH.esc(last.t) : '') + '</small>' +
           '<small class="st-code">الكود: <span dir="ltr">' + KH.esc(s.code) + '</span>' +
           '<button class="mini-copy" type="button" data-copy="' + KH.esc(s.code) + '">نسخ</button></small></div>' +
-          '<div class="sc">' + KH.ar(opens.length) + ' / ' + (avg == null ? '—' : KH.ar(avg.toFixed(1))) + '</div>' +
+          '<div class="sc">' + KH.ar(opens.length) + '</div>' +
+          '<div class="sc">' + (avg == null ? '—' : KH.ar(avg.toFixed(1))) + '</div>' +
           '</div>';
       }).join('');
 
