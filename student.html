@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var rows = grades.slice().sort(function (a, b) { return b.at - a.at; }).map(function (g) {
       var h = KH.hymn(g.hymn);
       return '<div class="grow"><div>' + KH.esc(h ? h.t : g.hymn) + '</div>' +
-        '<div class="g">' + KH.ar(g.grade) + ' / 10</div>' +
+        '<div class="g">' + KH.ar(g.grade) + ' من 10</div>' +
         '<div class="cm">' + KH.esc(g.comment || '') + '</div></div>';
     }).join('');
     if (!rows) {
