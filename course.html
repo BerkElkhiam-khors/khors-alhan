@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     KH.$('#list').innerHTML = list.map(function (h) {
       var g = me ? KH.store.gradeOf(me.code, h.id) : null;
-      var tag = g ? '<span class="tag grade">' + KH.ar(g.grade) + ' / 10</span>'
+      var tag = g ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
         : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>');
       var tr2 = KH.track(h.tr);
       var sub = (tr2 ? tr2.title : '') +
