@@ -29,11 +29,12 @@
 
   <div class="banner wine" id="dup" style="display:none">
     <span>⚠</span>
-    <div style="flex:1"><b>عندك حساب بالفعل.</b>
-      في حساب متسجل بنفس الاسم ورقم الموبايل ده. لو ده انت، افتح صفحتك بكودك.
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn small primary" href="student.html">افتح صفحتي بالكود</a>
-        <button class="btn small ghost" id="dup-notme" type="button">مش أنا، سجّل حد تاني</button>
+    <div style="flex:1"><b>الرقم ده متسجّل عندنا قبل كده.</b>
+      في حساب بنفس رقم الموبايل. اختار واحد:
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;flex-direction:column">
+        <a class="btn primary" id="dup-old" href="student.html">ده أنا، افتح حسابي القديم بالكود</a>
+        <div class="hint" style="margin:-2px 0 4px">لو ضاع منك الكود، اطلب من المعلم كود جديد.</div>
+        <button class="btn ghost" id="dup-notme" type="button">لأ، هعمل حساب جديد</button>
       </div>
     </div>
   </div>
@@ -190,8 +191,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.KHCloud && window.KHCloud.on()) {
       if (btn) { btn.disabled = true; btn.setAttribute('data-t', btn.textContent); btn.textContent = 'بيتم التسجيل…'; }
       /* منع التكرار: نفس الاسم + نفس الموبايل = عنده حساب بالفعل */
-      if (window.__dupSkip) { window.__dupSkip = false; doReg(); return; }
-      window.KHCloud.findStudent(name, phone).then(function (dup) {
+      if (window.__dupSkip) { window.__dupSkip = false; st.force = true; doReg(); return; }
+      window.KHCloud.findPhone(phone).then(function (byPhone) {
+        if (byPhone === true || byPhone === false) return byPhone;
+        return window.KHCloud.findStudent(name, phone);
+      }).then(function (dup) {
         if (dup === true) {
           if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-t') || 'سجّل'; }
           KH.$('#dup').style.display = 'flex';
