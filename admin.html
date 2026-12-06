@@ -41,12 +41,12 @@
   <section id="panel" style="display:none">
     <div class="a-head">
       <div>
-        <h2>لوحة المعلم</h2>
+        <h2>لوحة المعلم — كيرلس وجرجس</h2>
         <div class="sub" style="font-size:12px;color:#6d6457">المعلم · كيرلس عاطف — الاتنين بس اللي بيدخلوا هنا</div>
       </div>
       <div class="chips">
         <span class="chip wine">صور الطلبة هنا بس — مش في أي مكان عام</span>
-        <button class="btn small ghost" id="export-csv" type="button" style="font-size:12px">تصدير نسخة (Excel)</button>
+        <button class="btn small ghost" id="export-csv" type="button" style="font-size:12px">تصدير نسخة (CSV)</button>
       </div>
     </div>
 
@@ -470,7 +470,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         window.KHCloud.upload(t.path, file, function (pct) {
           KH.$('#hm-bari').style.width = pct + '%';
-          KH.$('#hm-ustate').textContent = 'بيترفع… ' + KH.ar(pct) + '٪';
+          KH.$('#hm-ustate').textContent = 'بيترفع… ' + KH.ar(pct) + '%';
         }).then(function (ok) {
           saveBtn.disabled = false;
           if (!ok) {
@@ -566,7 +566,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var opens = KH.store.opens().filter(function (o) { return o.code === s.code; });
         var last = opens.length ? KH.hymn(opens[opens.length - 1].hymn) : null;
         return '<div class="arow" data-code="' + s.code + '">' +
-          '<div class="av">' + (s.photo ? '<img src="' + s.photo + '" alt="">' : 'صورة') + '</div>' +
+          '<div class="av">' + (s.photo ? '<img src="' + KH.esc(s.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة') + '</div>' +
           '<div class="nm"><b>' + KH.esc(s.name) + '</b><small>' + KH.esc(s.stage) + ' · سن ' + KH.ar(s.age) +
           (last ? ' · آخر لحن: ' + KH.esc(last.t) : '') + '</small>' +
           '<small class="st-code">الكود: <span dir="ltr">' + KH.esc(s.code) + '</span>' +
@@ -586,7 +586,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function openDrawer(code) {
     current = KH.store.byCode(code);
     if (!current) return;
-    KH.$('#d-av').innerHTML = current.photo ? '<img src="' + current.photo + '" alt="">' : 'صورة';
+    KH.$('#d-av').innerHTML = current.photo ? '<img src="' + KH.esc(current.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة';
     KH.$('#d-name').textContent = current.name;
     KH.$('#d-sub').textContent = current.stage + ' · سن ' + KH.ar(current.age) + ' · ' + current.phone;
     KH.$('#d-code').textContent = current.code;
