@@ -636,6 +636,13 @@ body[data-page] .nf,.nf{text-align:center;padding-top:clamp(40px,12vh,90px)}
   .legend{margin-inline-start:0}
 }
 
+
+/* ٤٢٠px وأقل: أزرار التنقل أضيق شوية عشان الأربعة يظهروا كاملين */
+@media (max-width:420px){
+  .nav a{padding:8px 9px;font-size:12px}
+  .nav{gap:4px}
+}
+
 /* ---------- وصولية وحركة ---------- */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,
 .btn:focus-visible,.nav a:focus-visible,.tabs button:focus-visible,.hymn:focus-visible,.mini:focus-visible,
