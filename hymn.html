@@ -42,6 +42,10 @@
       <div class="video-wrap" id="vwrap">
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
+          <button class="yt-poster" id="yt-poster" type="button" aria-label="شغّل الفيديو">
+            <img id="yt-thumb" alt="" decoding="async" loading="lazy">
+            <span class="yt-play" aria-hidden="true"></span>
+          </button>
           <video id="vplayer" controls playsinline preload="metadata"
             style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain"></video>
           <div class="yt-shield top"></div>
@@ -191,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }).join('') + (me ? '<span class="chip gold">المعلم شاف إنك فتحت اللحن</span>' : '');
 
   if (me) {
-    KH.$('#who').innerHTML = '<div style="font-size:11px;color:#8b8271">أنت</div>' +
+    KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">أنت</div>' +
       '<div style="font-size:14px;font-weight:800">' + KH.esc(me.name) + '</div>';
     KH.store.markOpen(me.code, h.id);
     KH.sync.send('open', { code: me.code, hymn: h.id, at: Date.now() });
@@ -247,6 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#vmissing').style.display = 'none';
     KH.$('#ytbox').style.display = 'block';
     KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
+    var p0 = KH.$('#yt-poster'); if (p0) p0.style.display = 'none';
     vel = KH.$('#vplayer');
     vel.style.display = 'block';
     vel.src = (window.KHCloud && window.KHCloud.videoUrl) ? window.KHCloud.videoUrl(vid) : vid;
@@ -268,8 +273,14 @@ document.addEventListener('DOMContentLoaded', function () {
       }).catch(function () { vError('missing'); });
     });
   } else if (ytId) {
+    /* صورة مصغّرة وزرار تشغيل: مفيش أي طلب لجوجل غير لما الطالب يدوس.
+       قبل كده الصفحة كانت بتحمّل مشغّل يوتيوب كامل مع أول فتحة. */
     KH.$('#vmissing').style.display = 'none';
     KH.$('#ytbox').style.display = 'block';
+    var poster = KH.$('#yt-poster'), thumb = KH.$('#yt-thumb');
+    var started = false;
+    if (thumb) thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg';
+    KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
 
     function bootPlayer() {
       if (player || !(window.YT && window.YT.Player)) return;
@@ -286,18 +297,25 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
 
-    window.onYouTubeIframeAPIReady = bootPlayer;
-    slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
-    var api = document.createElement('script');
-    api.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(api);
+    function startPlayer() {
+      if (started) return;
+      started = true;
+      if (poster) poster.style.display = 'none';
+      KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
+      slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
+      window.onYouTubeIframeAPIReady = bootPlayer;
+      var api = document.createElement('script');
+      api.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(api);
+      // شبكة أمان: لو الـ API اتحمّل قبل ما نحط الدالة، بنحاول كل شوية
+      var tries = 0;
+      var poll = setInterval(function () {
+        bootPlayer();
+        if (player || ++tries > 40) clearInterval(poll);
+      }, 300);
+    }
 
-    // شبكة أمان: لو الـ API اتحمّل قبل ما نحط الدالة، بنحاول كل شوية
-    var tries = 0;
-    var poll = setInterval(function () {
-      bootPlayer();
-      if (player || ++tries > 40) clearInterval(poll);
-    }, 300);
+    if (poster) poster.addEventListener('click', startPlayer);
   } else {
     KH.$('#vmissing').style.display = 'grid';
   }
