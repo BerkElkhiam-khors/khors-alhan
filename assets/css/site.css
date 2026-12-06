@@ -101,7 +101,7 @@ h3{font-size:16px;font-weight:800}
 .hymn .nm small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
 .hymn .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;background:#f4efe2;color:#6d6457;white-space:nowrap}
 .hymn .tag.open{background:#eef4ec;color:#3f6b46}
-.hymn .tag.new{background:#f6f1e4;color:#8b8271}
+.hymn .tag.new{background:#f6f1e4;color:#6d6457}
 .hymn .tag.grade{background:#fdf4de;color:#8a6a1e}
 .hymn:hover{border-color:#d8cdb6}
 
@@ -158,7 +158,7 @@ h3{font-size:16px;font-weight:800}
 .field.err .errmsg{display:block}
 .photo-row{display:flex;gap:12px;align-items:center}
 .photo-prev{width:76px;height:76px;border-radius:12px;background:#f4eddc;border:1px dashed #cfc2a4;
-  display:grid;place-items:center;font-size:10.5px;color:#8b8271;overflow:hidden;flex:0 0 auto;text-align:center}
+  display:grid;place-items:center;font-size:10.5px;color:#6d6457;overflow:hidden;flex:0 0 auto;text-align:center}
 .photo-prev img{width:100%;height:100%;object-fit:cover}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .code-box{margin-top:16px;background:#0f1a2c;color:#f4ecd6;border-radius:var(--r);padding:18px;text-align:center}
@@ -169,7 +169,7 @@ h3{font-size:16px;font-weight:800}
 /* ---------- student ---------- */
 .s-head{display:flex;gap:14px;align-items:center;margin-top:16px}
 .avatar{width:64px;height:64px;border-radius:50%;background:#f4eddc;border:1px solid var(--line);
-  display:grid;place-items:center;font-size:10px;color:#8b8271;overflow:hidden;flex:0 0 auto;text-align:center}
+  display:grid;place-items:center;font-size:10px;color:#6d6457;overflow:hidden;flex:0 0 auto;text-align:center}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .s-head h2{font-size:20px}
 .s-head .sub{font-size:12px;color:var(--muted);margin-top:2px}
@@ -179,7 +179,7 @@ h3{font-size:16px;font-weight:800}
 .card .v{font-size:26px;font-weight:800;margin-top:4px}
 .card .v small{font-size:12px;font-weight:600;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.badge{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#8b8271;
+.badge{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#6d6457;
   background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px}
 .badge .dot{width:16px;height:16px;border-radius:50%;background:#efe7d5;display:grid;place-items:center;font-size:10px}
 .badge.on{color:#3f6b46;border-color:#cfe3c9;background:#f3f8f1}
@@ -189,7 +189,7 @@ h3{font-size:16px;font-weight:800}
 .ghead{background:#f7f4ec;font-size:11.5px;font-weight:800;color:#7c7364}
 .grow{border-top:1px solid #f1ece0}
 .grow .g{font-weight:800;color:#8a6a1e;white-space:nowrap}
-.grow .g.none{color:#8b8271;font-weight:600;font-size:11.5px}
+.grow .g.none{color:#6d6457;font-weight:600;font-size:11.5px}
 .grow .cm{grid-column:1/-1;font-size:11.5px;color:var(--muted);line-height:1.8}
 
 /* ---------- admin ---------- */
@@ -204,7 +204,7 @@ h3{font-size:16px;font-weight:800}
 .arow:first-child{border-top:0}
 .arow.head{background:#f7f4ec;font-size:11px;font-weight:800;color:#7c7364;cursor:default}
 .arow .av{width:34px;height:34px;border-radius:50%;background:#f4eddc;overflow:hidden;display:grid;place-items:center;
-  font-size:9px;color:#8b8271}
+  font-size:9px;color:#6d6457}
 .arow .av img{width:100%;height:100%;object-fit:cover}
 .arow .nm b{display:block;font-size:13.5px}
 .arow .nm small{display:block;font-size:11px;color:var(--muted)}
@@ -251,7 +251,7 @@ h3{font-size:16px;font-weight:800}
   font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-footer{text-align:center;font-size:11px;color:#8b8271;margin-top:34px;line-height:1.9}
+footer{text-align:center;font-size:11px;color:#6d6457;margin-top:34px;line-height:1.9}
 
 /* ---------- desktop ---------- */
 @media(min-width:760px){
@@ -371,7 +371,7 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-mono
 
 /* ---------- إضافات (مراجعة) ---------- */
 .foot-admin{margin-top:10px;text-align:center}
-.foot-admin a{color:#6d6457;font-size:12px;text-decoration:none;opacity:.8}
+.foot-admin a{color:#7b2330;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;opacity:1}
 .foot-admin a:hover{text-decoration:underline}
 .code-line{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,monospace;letter-spacing:.04em}
 input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -385,7 +385,7 @@ input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;
    المرجع: موبايل 390px أولًا، بعدها 768 و1440
    ============================================================ */
 :root{
-  --paper:#f7f3ea;--ink:#1f1c17;--ink-2:#4a443a;--muted:#7a7264;
+  --paper:#f7f3ea;--ink:#1f1c17;--ink-2:#4a443a;--muted:#6d6457;
   --line:#e9e0cd;--line-2:#f2ebdc;--card:#fffefb;
   --wine:#7b2330;--navy:#1b2a44;--gold:#b8912f;--gold-soft:#f6ecd2;
   --green:#2f6b47;
@@ -550,7 +550,7 @@ h3{font-size:16.5px;line-height:1.45}
 /* ---------- الفوتر ---------- */
 footer{margin-top:46px;padding:20px 0 10px;border-top:1px solid var(--line-2);font-size:11.5px;color:#8b8375;line-height:2}
 .foot-admin{margin-top:8px}
-.foot-admin a{font-size:11.5px;opacity:.85}
+.foot-admin a{font-size:13px;opacity:1}
 
 /* ---------- ديسكتوب ---------- */
 @media(min-width:760px){
@@ -604,3 +604,14 @@ a:focus-visible,button:focus-visible,.btn:focus-visible,.nav a:focus-visible,.ta
 @media (max-width:759px){
   .btn,.nav a,.tabs button,.mini-copy{min-height:44px}
 }
+
+/* ---------- صورة الفيديو المصغّرة (الفيديو مش بيتحمّل غير بالضغط) ---------- */
+.yt-poster{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:0;
+  border:0;background:#000;cursor:pointer}
+.yt-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.86}
+.yt-poster .yt-play{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;
+  background:rgba(123,35,48,.94);box-shadow:0 10px 26px rgba(0,0,0,.4);display:grid;place-items:center}
+.yt-poster .yt-play::before{content:"";width:0;height:0;margin-right:-4px;border-style:solid;
+  border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+.yt-poster:hover .yt-play{background:#8a2530}
+.yt-poster:focus-visible{outline:3px solid #e3cd93;outline-offset:-3px}
