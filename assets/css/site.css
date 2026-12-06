@@ -336,9 +336,7 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-mono
 .hero-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center}
 /* على الموبايل بنقرّب على المغارة عشان النص اللي في الصورة يبقى مقروء،
    والعنوان بيتكتب تحت الصورة بنص الموقع */
-@media (max-width:720px){
-  .hero-art img{aspect-ratio:4/3;object-position:left center}
-}
+/* (المقاسات على الموبايل متجمّعة تحت في بلوك واحد) */
 
 /* ===== قايمة الكورسات (الرئيسية) ===== */
 .courses{display:grid;gap:14px}
@@ -592,9 +590,8 @@ footer{margin-top:46px;padding:20px 0 10px;border-top:1px solid var(--line-2);fo
 .s-head .sub .code-line b{color:var(--navy);letter-spacing:.5px}
 @media (min-width:760px){
   .hero-art{max-width:980px;margin:0 auto 20px}
-  .hero-art img{aspect-ratio:2.35/1}
+  .hero-art img{aspect-ratio:2/1}
 }
-@media (min-width:760px){.hero-art img{aspect-ratio:2/1}}
 
 /* ---------- تباين أعلى + وصولية ---------- */
 .eyebrow{color:#8a6a1e}
