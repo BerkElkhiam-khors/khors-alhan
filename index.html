@@ -8,6 +8,7 @@
 <title>الكورسات — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="courses">
@@ -32,6 +33,7 @@
       <a class="course-card" href="course.html">
         <div class="cc-art">
           <picture>
+            <source type="image/webp" media="(max-width: 520px)" srcset="assets/img/17-course-card-640.webp">
             <source type="image/webp" srcset="assets/img/course-card-900.webp">
             <img src="assets/img/course-card-900.jpg" width="900" height="506"
               alt="عيد الميلاد المجيد 2027" loading="lazy" decoding="async">
@@ -53,9 +55,9 @@
 </main>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/cloud.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/sheet.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var D = KH.data;
