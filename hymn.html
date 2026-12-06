@@ -8,6 +8,7 @@
 <title>لحن — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="course">
@@ -43,7 +44,7 @@
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
           <button class="yt-poster" id="yt-poster" type="button" aria-label="شغّل الفيديو">
-            <img id="yt-thumb" alt="" decoding="async" loading="lazy">
+            <img id="yt-thumb" alt="" width="1280" height="720" decoding="async" loading="lazy">
             <span class="yt-play" aria-hidden="true"></span>
           </button>
           <video id="vplayer" controls playsinline preload="metadata"
@@ -104,9 +105,9 @@
 </div>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/cloud.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/sheet.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var C = KH.cfg;
@@ -198,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">أنت</div>' +
       '<div style="font-size:14px;font-weight:800">' + KH.esc(me.name) + '</div>';
     KH.store.markOpen(me.code, h.id);
-    KH.sync.send('open', { code: me.code, hymn: h.id, at: Date.now() });
+    if (KH.sync && KH.sync.send) KH.sync.send('open', { code: me.code, hymn: h.id, at: Date.now() });
   } else {
     KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجةك تتحفظ</a>';
   }
@@ -279,7 +280,10 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#ytbox').style.display = 'block';
     var poster = KH.$('#yt-poster'), thumb = KH.$('#yt-thumb');
     var started = false;
-    if (thumb) thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg';
+    if (thumb) {
+      thumb.onerror = function () { thumb.onerror = null; thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg'; };
+      thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/maxresdefault.jpg';
+    }
     KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
 
     function bootPlayer() {
