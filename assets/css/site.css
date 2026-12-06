@@ -615,3 +615,10 @@ a:focus-visible,button:focus-visible,.btn:focus-visible,.nav a:focus-visible,.ta
   border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
 .yt-poster:hover .yt-play{background:#8a2530}
 .yt-poster:focus-visible{outline:3px solid #e3cd93;outline-offset:-3px}
+
+/* 360px: شريط التنقل ما يخرجش عن الشاشة */
+@media (max-width:380px){
+  .nav{gap:2px}
+  .nav a{padding:8px 13px}
+}
+
