@@ -20,6 +20,10 @@
   </div>
 
   <div class="podium" id="podium"></div>
+  <div class="note" id="h-status" style="text-align:center;margin-top:18px;display:none"></div>
+  <div class="cta-row" style="justify-content:center;margin-top:8px">
+    <button class="btn ghost small" id="h-retry" type="button" style="display:none" onclick="location.reload()">حدّث الصفحة</button>
+  </div>
 
   <div class="note" style="text-align:center;margin-top:26px">
     مفيش قدام أي طالب غير التلات أسماء دول. مفيش درجات ولا قايمة طلبة ولا صور.
@@ -68,9 +72,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }).filter(function (r) { return r.name; }).slice(0, 3);
   }
 
+  function status(msg, retry) {
+    var el = KH.$('#h-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.style.display = msg ? 'block' : 'none';
+    var b = KH.$('#h-retry');
+    if (b) b.style.display = retry ? 'inline-flex' : 'none';
+  }
+
   paint([]);
+  status('', false);
   if (window.KHCloud && window.KHCloud.on() && window.KHCloud.honor) {
-    window.KHCloud.honor().then(function (rows) { paint(norm(rows)); });
+    window.KHCloud.honor().then(function (rows) {
+      var list = norm(rows);
+      paint(list);
+      status(list.length ? '' : 'لسه مفيش درجات — أول ما المعلم يسجّل درجات، الأسماء هتظهر هنا.', false);
+    }).catch(function () {
+      paint([]);
+      status('لوحة الشرف مش راجعة دلوقتي. جرّب تحدّث الصفحة بعد شوية.', true);
+    });
+  } else {
+    status('لوحة الشرف محتاجة اتصال بالسيرفر.', true);
   }
 });
 </script>
