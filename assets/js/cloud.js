@@ -135,11 +135,14 @@
     return rpc('find_student', { p_name: String(name || ''), p_phone: String(phone || '') });
   }
 
+  /* لوحة الشرف: أعلى 3 طلبة بالمتوسط — من غير أي بيانات تانية */
+  function honor() { return rpc('public_honor', {}); }
+
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
 
   window.KHCloud = {
-    on: on, list: list, check: check, save: save, remove: remove,
+    on: on, list: list, check: check, save: save, remove: remove, honor: honor,
     getCode: getCode, setCode: setCode,
     reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
