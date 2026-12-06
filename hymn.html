@@ -116,7 +116,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var gr = KH.$('.hp-grid'); if (gr) gr.style.display = 'none';
   }
   var khcode = KH.store.session();
-  if (!KH.me()) {
+  /* المعلم بيدخل من غير كود طالب — زي صفحة الكورس */
+  if (!KH.me() && !KH.store.admin()) {
     if (khcode && window.KHCloud && window.KHCloud.on()) {
       window.KHCloud.me(khcode).then(function (d) {
         if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); showFirstGate(); return; }
@@ -372,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (!isChorus && line.at != null) vSeek(line.at);
     var sub;
     if (isChorus) {
-      sub = paused ? 'الصفحة وقفت لحد ما تغني دورك' : 'غنّي السطر ده وبعدين اضغط كمّل';
+      sub = paused ? 'الصفحة وقفت لحد ما تقول دورك' : 'قول السطر ده وبعدين اضغط كمّل';
     } else {
       sub = cur < total - 1
         ? ('السطر اللي بعده: ' + String(lines[cur + 1].x || '').slice(0, 40))
