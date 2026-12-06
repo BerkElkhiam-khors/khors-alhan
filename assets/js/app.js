@@ -67,6 +67,15 @@
       at: s.created_at ? (Date.parse(s.created_at) || 0) : (typeof s.at === 'number' ? s.at : 0)
     };
   }
+  /* مسار «البرمون» اتشال من الكورس. أي لحن لسه متسجل عليه
+     بيتحول لمسار «رفع بخور عشية وباكر» بدل ما يختفي من اللستة. */
+  function normTr(h) {
+    if (!h || h.tr !== 'baramon') return h;
+    var c = {};
+    for (var k in h) c[k] = h[k];
+    c.tr = 'ashiya';
+    return c;
+  }
   function hKey(x) { return typeof x === 'string' ? x : ((x && (x.hymn || x.id)) || ''); }
   function hAt(x) { return (x && x.at) ? (Date.parse(x.at) || 0) : 0; }
   function flat(kind) {
@@ -248,7 +257,7 @@
   function cloudSave(item) { cloudDo(window.KHCloud && window.KHCloud.save(item)); }
 
   var catalog = {
-    list: function () { return sortHymns(read(CAT, [])); },
+    list: function () { return sortHymns(read(CAT, []).map(normTr)); },
     save: function (list) {
       write(CAT, list);
       DATA.HYMNS = sortHymns(list);
@@ -280,6 +289,7 @@
     reload: function () {
       DATA.HYMNS = catalog.list();
       function apply(rows) {
+        rows = (Array.isArray(rows) ? rows : []).map(normTr);
         write(CAT, rows);
         DATA.HYMNS = sortHymns(rows);
         document.dispatchEvent(new CustomEvent('khors:catalog'));
@@ -322,6 +332,12 @@
   function linesOf(h) {
     return (h.lines && h.lines.length ? h.lines : []);
   }
+  /* عدد ألحان الكورس الكامل: الرقم المكتوب، أو عدد الألحان الموجود لو زاد عليه */
+  function courseTotal() {
+    var c = Number(DATA.COURSE_TOTAL) || 0;
+    var n = (DATA.HYMNS || []).length;
+    return Math.max(c, n);
+  }
   function indexOf(h) {
     for (var i = 0; i < DATA.HYMNS.length; i++) if (DATA.HYMNS[i].id === h.id) return i;
     return 0;
@@ -349,8 +365,7 @@
   var PAGES = [
     { id: 'courses', href: 'index.html', label: 'الكورسات' },
     { id: 'student', href: 'student.html', label: 'صفحتي' },
-    { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' },
-    { id: 'admin', href: 'admin.html', label: 'لوحة المعلم', ghost: true }
+    { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' }
   ];
   function renderShell() {
     var active = document.body.getAttribute('data-page') || 'course';
@@ -373,7 +388,8 @@
     var foot = document.createElement('footer');
     foot.innerHTML =
       '<div class="wrap">' + esc(CFG.choirName) + ' · ' + esc(CFG.churchLine) +
-      '<br>لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</div>';
+      '<br>لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.' +
+      '<div class="foot-admin"><a href="admin.html">لوحة المعلم</a></div></div>';
     document.body.appendChild(foot);
   }
 
@@ -388,7 +404,7 @@
   /* ---------- تصدير ---------- */
   window.KH = {
     cfg: CFG, data: DATA, $: $, $$: $$, ar: ar, esc: esc, fmtTime: fmtTime, toast: toast,
-    store: store, hymn: hymn, track: track, linesOf: linesOf, indexOf: indexOf,
+    store: store, hymn: hymn, track: track, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
     catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns,
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
     me: me, requireMe: requireMe, sync: window.KHSheet || null
