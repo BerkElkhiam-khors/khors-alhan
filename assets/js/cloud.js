@@ -136,7 +136,15 @@
   }
 
   /* لوحة الشرف: أعلى 3 طلبة بالمتوسط — من غير أي بيانات تانية */
-  function honor() { return rpc('public_honor', {}); }
+  function honor() {
+    if (!on()) return Promise.reject(new Error('offline'));
+    return fetch(C.url + '/rest/v1/rpc/public_honor', { method: 'POST', headers: hdr(), body: '{}' })
+      .then(function (r) { if (!r.ok) throw new Error('rpc ' + r.status); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error('bad shape');
+        return rows;
+      });
+  }
 
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
