@@ -172,7 +172,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var CLOUD = !!(window.KHCloud && window.KHCloud.on());
 
-  if (KH.store.admin() && CLOUD && window.KHCloud.getCode()) openPanel();
+  try { sessionStorage.removeItem('khors.admin.v1'); } catch (e) {}
+  if (CLOUD && window.KHCloud.getCode()) openPanel();
   else {
     gate.style.display = 'block';
     if (!CLOUD) {
@@ -203,6 +204,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   KH.$('#export-csv').addEventListener('click', exportCsv);
+  /* الخروج أو إغلاق التاب يلغي التصريح على السيرفر */
+  window.addEventListener('pagehide', function () { if (window.KHCloud) window.KHCloud.lock(); });
+  window.addEventListener('beforeunload', function () { if (window.KHCloud) window.KHCloud.lock(); });
 
   KH.$('#gate-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -218,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
         lockSet({ n: 0, until: 0 });
         window.KHCloud.setCode(v);
         KH.$('#f-gate').classList.remove('err');
-        KH.store.setAdmin(true); openPanel();
+        openPanel();
       } else if (ok === false) {
         var s = lockFail();
         bad(s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.');
@@ -229,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   KH.$('#logout').addEventListener('click', function () {
-    KH.store.setAdmin(false); if (window.KHCloud) window.KHCloud.setCode(''); location.reload();
+    if (window.KHCloud) window.KHCloud.lock(); location.reload();
   });
 
   /* ---------------- إدارة الألحان ---------------- */
