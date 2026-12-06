@@ -138,7 +138,8 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<div class="track"><div class="num">' + KH.ar(t.n) + '</div>' +
         '<h3>' + KH.esc(t.title) + '</h3><div class="cnt">' + (tot ? (KH.ar(c) + ' من ' + KH.ar(tot) + ' متاح') : 'لسه فاضي') + '</div>' +
         '<div class="bar"><i style="width:' + (tot ? Math.round(c / tot * 100) : 0) + '%"></i></div>' +
-        '<div class="pc">' + (!tot ? 'مستني أول لحن' : ((c === tot && tot >= 3) ? 'خلصته' : 'كمّل')) + '</div></div>';
+        '<div class="pc' + ((tot && c === tot && tot >= 3) ? ' done' : '') + '">' +
+          (!tot ? 'مستني أول لحن' : ((c === tot && tot >= 3) ? '✓ خلصته' : 'كمّل')) + '</div></div>';
     }).join('');
 
     // الدرجات
