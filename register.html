@@ -68,14 +68,14 @@
     </div>
 
     <div class="field" id="f-photo">
-      <label for="photo">صورة شخصية</label>
+      <label for="photo">صورة شخصية <span style="font-weight:600;color:#6d6457">(اختياري)</span></label>
       <div class="photo-row">
         <div class="photo-prev" id="prev">مفيش<br>صورة</div>
         <div style="flex:1">
           <input id="photo" name="photo" type="file" accept="image/*" class="file-hidden">
           <label class="file-btn" for="photo" id="photo-btn">اختار صورة من الموبايل</label>
           <div class="file-name" id="photo-name">لسه ما اخترتش صورة</div>
-          <div class="hint">الموبايل بيصغّرها لوحده قبل الرفع. بتظهر للمعلم والخادم بس.</div>
+          <div class="hint">اختياري. الموبايل بيصغّرها لوحده قبل الرفع. بتظهر للمعلم والخادم بس.</div>
           <div class="errmsg">اختار صورة شخصية.</div>
         </div>
       </div>
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function () {
         cv.width = Math.round(w * sc); cv.height = Math.round(hh * sc);
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
         photoData = cv.toDataURL('image/jpeg', 0.8);
-        KH.$('#prev').innerHTML = '<img src="' + photoData + '" alt="">';
+        KH.$('#prev').innerHTML = '<img src="' + photoData + '" alt="" onerror="this.parentNode.textContent=\'مفيش صورة\'">';
         KH.$('#photo-name').textContent = 'الصورة جاهزة';
         KH.$('#photo-btn').textContent = 'غيّر الصورة';
         KH.$('#f-photo').classList.remove('err');
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!stage) { bad('f-stage', true); ok = false; } else bad('f-stage', false);
     if (!age || age < 4 || age > 80) { bad('f-age', true); ok = false; } else bad('f-age', false);
     if (!/^01\d{9}$/.test(phone)) { bad('f-phone', true); ok = false; } else bad('f-phone', false);
-    if (!photoData) { bad('f-photo', true); ok = false; } else bad('f-photo', false);
+    bad('f-photo', false);
     if (!ok) {
       var first = KH.$('.field.err');
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
