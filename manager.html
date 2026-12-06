@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f7f2e8">
+<title>لوحة الأدمن — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.m-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.m-tools input,.m-tools select,.mf input,.mf select,.mf textarea{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fffefb}
+.mt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+.mt th,.mt td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line-2)}
+.mt th{background:var(--gold-soft);font-size:13px}
+.mt .bx{display:flex;gap:5px;flex-wrap:wrap}
+.mt button{font:inherit;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.mt button.d{color:var(--wine);border-color:var(--wine)}
+.tw{overflow:auto}
+.mf label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.mf input,.mf select,.mf textarea{width:100%}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+</style>
+</head>
+<body data-page="manager">
+<main class="wrap">
+  <section id="gate" style="display:none">
+    <div class="hero" style="padding-bottom:0">
+      <img class="gate-logo" src="assets/img/logo-176.png" alt="" width="72" height="72">
+      <div class="eyebrow">لوحة الأدمن</div>
+      <h1 id="g-h">ادخل بكود الأدمن</h1>
+      <p class="lead" id="g-p">الصفحة دي للأدمن بس.</p>
+    </div>
+    <form class="form" id="g-form" novalidate>
+      <div class="field" id="f-g1"><label for="g1" id="g1l">كود الأدمن</label><input id="g1" type="password" autocomplete="off" placeholder="••••••"><div class="errmsg">الكود غلط.</div></div>
+      <div class="field" id="f-g2" style="display:none"><label for="g2">كود الأدمن الجديد (٤ حروف على الأقل)</label><input id="g2" type="password" autocomplete="off"><div class="errmsg"></div></div>
+      <button class="btn primary" type="submit" style="width:100%" id="g-btn">دخول</button>
+    </form>
+  </section>
+
+  <section id="panel" style="display:none">
+    <div class="a-head"><div><h2>لوحة الأدمن</h2></div>
+      <div class="chips"><button class="btn small ghost" id="b-lock" type="button">اقفل</button></div></div>
+    <div class="tabs" id="tabs">
+      <button data-t="students" class="on">الطلاب</button><button data-t="hymns">الألحان</button>
+      <button data-t="codes">الأكواد</button><button data-t="activity">سجل النشاط</button>
+      <button data-t="backup">نسخة احتياطية</button><button data-t="report">تقرير شهري</button>
+      <button data-t="honor">لوحة الشرف</button>
+    </div>
+    <div id="pane"></div>
+  </section>
+</main>
+<div class="modal" id="mdl"><div class="box" id="mbox"></div></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/cloud.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = KH.$, esc = KH.esc, C = (window.KHORS_CONFIG || {}).cloud || {};
+  var ATOK = null, STU = [], HY = [];
+  try { sessionStorage.removeItem('khors.admincode.v1'); } catch (e) {}
+  var DEV = (function () { try { return localStorage.getItem('khors.dev.v1') || 'nodev'; } catch (e) { return 'nodev'; } })();
+
+  function rpc(n, b) {
+    return fetch(C.url + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function lock() {
+    var t = ATOK; ATOK = null;
+    if (!t) return;
+    try { fetch(C.url + '/rest/v1/rpc/admin_lock', { method: 'POST', keepalive: true, headers: { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: t }) }).catch(function () {}); } catch (e) {}
+    if (window.KHCloud && window.KHCloud.lock) window.KHCloud.lock();
+  }
+  window.addEventListener('pagehide', lock);
+  window.addEventListener('beforeunload', lock);
+
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function stamp() { return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); }
+  function backup(label) {
+    return rpc('adm_backup', { p_atok: ATOK }).then(function (d) {
+      if (!d) { KH.toast('النسخة الاحتياطية فشلت — العملية اتلغت'); return false; }
+      download('khors-backup-' + label + '-' + stamp() + '.json', JSON.stringify(d, null, 1));
+      return true;
+    });
+  }
+  function modal(html) { $('#mbox').innerHTML = html; $('#mdl').classList.add('on'); }
+  function closeM() { $('#mdl').classList.remove('on'); }
+  function confirmBox(title, text, okLabel, fn) {
+    modal('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="row"><button class="btn primary" id="c-ok">' + esc(okLabel) + '</button><button class="btn ghost" id="c-no">إلغاء</button></div>');
+    $('#c-no').onclick = closeM;
+    $('#c-ok').onclick = function () { closeM(); fn(); };
+  }
+  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csv(rows) { return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
+  function fd(s) { if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }); }
+
+  /* ---------- الدخول ---------- */
+  var gate = $('#gate'), panel = $('#panel'), setup = false;
+  function showGate(s) {
+    setup = s;
+    $('#g-h').textContent = s ? 'أول مرة: حدد كود الأدمن' : 'ادخل بكود الأدمن';
+    $('#g-p').textContent = s ? 'ادخل بكود المعلم الأول، وبعدين اختار كود أدمن جديد. من بعد كده اللوحة دي بتتفتح بكود الأدمن بس.' : 'الصفحة دي للأدمن بس.';
+    $('#g1l').textContent = s ? 'كود المعلم' : 'كود الأدمن';
+    $('#f-g2').style.display = s ? 'block' : 'none';
+    gate.style.display = 'block'; panel.style.display = 'none';
+  }
+  function gerr(id, m) { var f = $(id); f.querySelector('.errmsg').textContent = m; f.classList.add('err'); }
+  $('#g-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#f-g1').classList.remove('err'); $('#f-g2').classList.remove('err');
+    var v = $('#g1').value, btn = $('#g-btn');
+    if (!v) { gerr('#f-g1', 'اكتب الكود'); return; }
+    btn.disabled = true;
+    function done() { btn.disabled = false; }
+    function unlock(code) {
+      return rpc('admin_unlock', { p_pass: code, p_device: DEV }).then(function (r) {
+        if (r && r.ok && r.token) { ATOK = r.token; openPanel(); return; }
+        gerr('#f-g1', (r && r.error) || 'الكود غلط.');
+      });
+    }
+    if (!setup) { unlock(v).then(done); return; }
+    var n = $('#g2').value;
+    if (n.length < 4) { gerr('#f-g2', 'كود الأدمن لازم ٤ حروف على الأقل'); done(); return; }
+    window.KHCloud.check(v).then(function (ok) {
+      if (!ok) { gerr('#f-g1', 'كود المعلم غلط.'); done(); return; }
+      return rpc('admin_bootstrap', { p_ttok: window.KHCloud.getCode(), p_new: n }).then(function (r) {
+        window.KHCloud.lock();
+        if (!r || !r.ok) { gerr('#f-g2', (r && r.error) || 'ماحصلش'); return; }
+        return unlock(n);
+      }).then(done);
+    });
+  });
+  $('#b-lock').onclick = function () { lock(); location.reload(); };
+
+  function openPanel() {
+    $('#g1').value = ''; $('#g2').value = '';
+    gate.style.display = 'none'; panel.style.display = 'block';
+    tab('students');
+  }
+
+  /* ---------- التابات ---------- */
+  var TAB = 'students';
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tab(b.getAttribute('data-t')); });
+  function tab(t) {
+    TAB = t;
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    $('#pane').innerHTML = '<div class="note">بيحمّل…</div>';
+    ({ students: pStudents, hymns: pHymns, codes: pCodes, activity: pActivity, backup: pBackup, report: pReport, honor: pHonor })[t]();
+  }
+  function dead() { ATOK = null; KH.toast('التصريح انتهى — ادخل تاني'); showGate(false); }
+
+  /* الطلاب */
+  function pStudents() {
+    rpc('admin_students', { p_tcode: ATOK }).then(function (rows) {
+      if (!Array.isArray(rows)) { dead(); return; }
+      STU = rows; drawStudents('');
+    });
+  }
+  function drawStudents(q) {
+    var list = STU.filter(function (s) { return !q || (s.name + ' ' + s.code + ' ' + (s.phone || '')).indexOf(q) >= 0; });
+    var h = '<div class="m-tools"><input id="sq" placeholder="دور بالاسم أو الكود أو الموبايل" value="' + esc(q) + '"><button class="btn small" id="sx">تصدير إكسل (CSV)</button><span class="chip">' + STU.length + ' طالب</span></div>' +
+      '<div class="tw"><table class="mt"><tr><th>الاسم</th><th>المرحلة</th><th>موبايل</th><th>الكود</th><th>فتح</th><th>درجات</th><th></th></tr>' +
+      list.map(function (s) {
+        return '<tr><td>' + esc(s.name) + (s.blocked ? ' <span class="chip wine">محظور</span>' : '') + '</td><td>' + esc(s.stage || '') + '</td><td dir="ltr">' + esc(s.phone || '') + '</td><td dir="ltr">' + esc(s.code) + '</td><td>' + (s.opens || []).length + '</td><td>' + (s.grades || []).length + '</td>' +
+          '<td><div class="bx" data-c="' + esc(s.code) + '"><button data-a="edit">تعديل</button><button data-a="blk">' + (s.blocked ? 'فك الحظر' : 'حظر') + '</button><button class="d" data-a="del">حذف</button></div></td></tr>';
+      }).join('') + '</table></div>';
+    $('#pane').innerHTML = h;
+    $('#sq').oninput = function () { var p = this.selectionStart; drawStudents(this.value); var i = $('#sq'); i.focus(); i.setSelectionRange(p, p); };
+    $('#sx').onclick = function () {
+      var rows = [['الاسم', 'المرحلة', 'السن', 'الموبايل', 'الكود', 'محظور', 'عدد الفتحات', 'عدد الدرجات', 'المتوسط', 'تاريخ التسجيل']];
+      STU.forEach(function (s) {
+        var g = (s.grades || []).filter(function (x) { return x.grade != null; });
+        var avg = g.length ? (g.reduce(function (a, x) { return a + Number(x.grade); }, 0) / g.length).toFixed(2) : '';
+        rows.push([s.name, s.stage, s.age, s.phone, s.code, s.blocked ? 'نعم' : 'لا', (s.opens || []).length, g.length, avg, s.at]);
+      });
+      download('khors-students-' + stamp() + '.csv', csv(rows), 'text/csv;charset=utf-8');
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('.bx button'), function (b) {
+      b.onclick = function () { stuAct(b.parentNode.getAttribute('data-c'), b.getAttribute('data-a')); };
+    });
+  }
+  function stuAct(code, a) {
+    var s = STU.filter(function (x) { return x.code === code; })[0]; if (!s) return;
+    if (a === 'blk') {
+      rpc('admin_block', { p_tcode: ATOK, p_code: code, p_blocked: !s.blocked }).then(function (r) { if (r === null) { KH.toast('ماحصلش'); return; } pStudents(); });
+    } else if (a === 'del') {
+      confirmBox('حذف الطالب «' + s.name + '»', 'هيتحمّل ملف نسخة احتياطية بكل البيانات الأول، وبعدين الطالب ودرجاته وفتحاته هيتمسحوا نهائي.', 'حمّل نسخة واحذف', function () {
+        backup('before-delete').then(function (ok) {
+          if (!ok) return;
+          rpc('delete_student', { p_tcode: ATOK, p_code: code }).then(function () { KH.toast('اتحذف'); pStudents(); });
+        });
+      });
+    } else {
+      modal('<h3>تعديل الطالب</h3><div class="mf"><label>الاسم</label><input id="e-n" value="' + esc(s.name) + '"><label>المرحلة</label><select id="e-s">' +
+        KH.data.STAGES.map(function (x) { return '<option' + (x === s.stage ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+        '</select><label>السن</label><input id="e-a" type="number" value="' + esc(s.age || '') + '"><label>الموبايل</label><input id="e-p" dir="ltr" value="' + esc(s.phone || '') + '"></div>' +
+        '<div class="row"><button class="btn primary" id="e-ok">حفظ</button><button class="btn ghost" id="e-no">إلغاء</button></div>');
+      $('#e-no').onclick = closeM;
+      $('#e-ok').onclick = function () {
+        rpc('adm_student_update', { p_atok: ATOK, p_code: code, p_name: $('#e-n').value, p_stage: $('#e-s').value, p_age: parseInt($('#e-a').value, 10) || null, p_phone: $('#e-p').value }).then(function (r) {
+          if (!r || !r.ok) { KH.toast((r && r.error) || 'ماحصلش'); return; }
+          closeM(); KH.toast('اتحفظ'); pStudents();
+        });
+      };
+    }
+  }
+
+  /* الألحان */
+  function pHymns() {
+    window.KHCloud.list().then(function (rows) {
+      if (!Array.isArray(rows)) { $('#pane').innerHTML = '<div class="note">مش قادر يجيب الألحان.</div>'; return; }
+      HY = rows.slice().sort(function (a, b) { return (a.tr === b.tr ? 0 : (a.tr < b.tr ? -1 : 1)) || (a.ord || 0) - (b.ord || 0); });
+      var tn = {}; KH.data.TRACKS.forEach(function (t) { tn[t.id] = t.title; });
+      $('#pane').innerHTML = '<div class="m-tools"><button class="btn small primary" id="h-add">+ لحن جديد</button><span class="chip">' + HY.length + ' لحن</span></div>' +
+        '<div class="tw"><table class="mt"><tr><th>#</th><th>اللحن</th><th>المسار</th><th>فيديو (يوتيوب)</th><th></th></tr>' +
+        HY.map(function (h, i) {
+          return '<tr><td>' + esc(h.ord || '') + '</td><td>' + esc(h.t) + '</td><td>' + esc(tn[h.tr] || h.tr || '') + '</td><td dir="ltr">' + esc(h.yt || '—') + '</td>' +
+            '<td><div class="bx" data-i="' + i + '"><button data-a="up">⬆</button><button data-a="dn">⬇</button><button data-a="ed">تعديل</button><button class="d" data-a="rm">حذف</button></div></td></tr>';
+        }).join('') + '</table></div>';
+      $('#h-add').onclick = function () { hymnForm(null); };
+      Array.prototype.forEach.call(document.querySelectorAll('.bx button'), function (b) {
+        b.onclick = function () { hymnAct(+b.parentNode.getAttribute('data-i'), b.getAttribute('data-a')); };
+      });
+    });
+  }
+  function saveHymn(h) { return rpc('save_hymn', { p_code: ATOK, p_hymn: h }); }
+  function hymnAct(i, a) {
+    var h = HY[i]; if (!h) return;
+    if (a === 'ed') { hymnForm(h); return; }
+    if (a === 'rm') {
+      confirmBox('حذف اللحن «' + h.t + '»', 'هيتحمّل ملف نسخة احتياطية الأول، وبعدين اللحن هيتمسح.', 'حمّل نسخة واحذف', function () {
+        backup('before-hymn-delete').then(function (ok) { if (!ok) return; rpc('delete_hymn', { p_code: ATOK, p_id: h.id }).then(function () { KH.toast('اتحذف'); pHymns(); }); });
+      });
+      return;
+    }
+    var j = a === 'up' ? i - 1 : i + 1, o = HY[j];
+    if (!o || o.tr !== h.tr) return;
+    var x = h.ord, y = o.ord;
+    if (x === y || x == null || y == null) { x = i + 1; y = j + 1; }
+    h.ord = y; o.ord = x;
+    saveHymn(h).then(function () { return saveHymn(o); }).then(pHymns);
+  }
+  function hymnForm(h) {
+    var isNew = !h; h = h || { id: 'h' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), tr: 'ashiya', ord: HY.length + 1 };
+    modal('<h3>' + (isNew ? 'لحن جديد' : 'تعديل اللحن') + '</h3><div class="mf"><label>اسم اللحن</label><input id="f-t" value="' + esc(h.t || '') + '"><label>المسار</label><select id="f-tr">' +
+      KH.data.TRACKS.map(function (t) { return '<option value="' + t.id + '"' + (t.id === h.tr ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('') +
+      '</select><label>الترتيب</label><input id="f-o" type="number" value="' + esc(h.ord || '') + '"><label>كود فيديو يوتيوب (أو لينك)</label><input id="f-yt" dir="ltr" value="' + esc(h.yt || '') + '"></div>' +
+      '<div class="row"><button class="btn primary" id="f-ok">حفظ</button><button class="btn ghost" id="f-no">إلغاء</button></div>');
+    $('#f-no').onclick = closeM;
+    $('#f-ok').onclick = function () {
+      var t = $('#f-t').value.trim(); if (!t) { KH.toast('اكتب اسم اللحن'); return; }
+      var yt = $('#f-yt').value.trim(), m = yt.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/); if (m) yt = m[1];
+      var n = {}; for (var k in h) n[k] = h[k];
+      n.t = t; n.tr = $('#f-tr').value; n.ord = parseInt($('#f-o').value, 10) || 0; n.yt = yt;
+      saveHymn(n).then(function (r) { if (r !== true) { KH.toast('ماحصلش'); return; } closeM(); KH.toast('اتحفظ'); pHymns(); });
+    };
+  }
+
+  /* الأكواد */
+  function pCodes() {
+    $('#pane').innerHTML = '<div class="mbox mf"><h3>تغيير كود المعلم</h3><label>كود المعلم الجديد (٤ حروف على الأقل)</label><input id="k-t" type="password" autocomplete="off"><button class="btn primary" id="k-tb" style="margin-top:10px">تغيير</button><div class="note">أي معلم داخل دلوقتي هيتقفل عليه ويدخل بالكود الجديد.</div></div>' +
+      '<div class="mbox mf"><h3>تغيير كود الأدمن</h3><label>الكود الحالي</label><input id="k-o" type="password" autocomplete="off"><label>الكود الجديد</label><input id="k-n" type="password" autocomplete="off"><button class="btn primary" id="k-ab" style="margin-top:10px">تغيير</button></div>';
+    $('#k-tb').onclick = function () {
+      var v = $('#k-t').value;
+      confirmBox('تغيير كود المعلم', 'الكود القديم هيبطل فورًا.', 'غيّر', function () {
+        rpc('admin_set_teacher_code', { p_atok: ATOK, p_new: v }).then(function (r) { KH.toast(r && r.ok ? 'اتغيّر كود المعلم' : ((r && r.error) || 'ماحصلش')); if (r && r.ok) $('#k-t').value = ''; });
+      });
+    };
+    $('#k-ab').onclick = function () {
+      rpc('admin_set_admin_code', { p_atok: ATOK, p_old: $('#k-o').value, p_new: $('#k-n').value }).then(function (r) { KH.toast(r && r.ok ? 'اتغيّر كود الأدمن' : ((r && r.error) || 'ماحصلش')); if (r && r.ok) { $('#k-o').value = ''; $('#k-n').value = ''; } });
+    };
+  }
+
+  /* سجل النشاط */
+  function pActivity() {
+    rpc('adm_activity', { p_atok: ATOK, p_limit: 200 }).then(function (rows) {
+      if (!Array.isArray(rows)) { dead(); return; }
+      rows = rows.slice(0, 300);
+      $('#pane').innerHTML = '<div class="tw"><table class="mt"><tr><th>الوقت</th><th>الحدث</th><th>مين</th><th>تفاصيل</th></tr>' +
+        rows.map(function (r) { return '<tr><td>' + fd(r.at) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.who) + '</td><td>' + esc(r.detail) + '</td></tr>'; }).join('') + '</table></div>';
+    });
+  }
+
+  /* نسخة احتياطية */
+  function pBackup() {
+    $('#pane').innerHTML = '<div class="mbox"><h3>نسخة احتياطية كاملة</h3><p>ملف واحد فيه الطلبة والدرجات والفتحات والألحان ونقاط الشرف وسجل المحاولات.</p><button class="btn primary" id="bk">تنزيل النسخة</button></div>';
+    $('#bk').onclick = function () { backup('full').then(function (ok) { if (ok) KH.toast('اتنزّلت'); }); };
+  }
+
+  /* تقرير شهري */
+  function pReport() {
+    var d = new Date(), y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0');
+    $('#pane').innerHTML = '<div class="m-tools"><input id="r-m" type="month" value="' + y + '-' + m + '"><button class="btn small primary" id="r-go">اعرض</button><button class="btn small" id="r-x">تصدير إكسل (CSV)</button></div><div id="r-out"></div>';
+    var cur = null;
+    function run() {
+      var v = $('#r-m').value; if (!v) return;
+      var p = v.split('-'), last = new Date(+p[0], +p[1], 0).getDate();
+      rpc('adm_report', { p_atok: ATOK, p_from: v + '-01', p_to: v + '-' + String(last).padStart(2, '0') }).then(function (r) {
+        if (!r) { dead(); return; }
+        cur = r;
+        $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th><th>المرحلة</th><th>فتح ألحان (حضور)</th><th>آخر فتح</th><th>تسميع</th><th>المتوسط</th></tr>' +
+          r.rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.stage || '') + '</td><td>' + x.opens + '</td><td>' + fd(x.last_open) + '</td><td>' + x.recited + '</td><td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
+      });
+    }
+    $('#r-go').onclick = run;
+    $('#r-x').onclick = function () {
+      if (!cur) { KH.toast('اعرض التقرير الأول'); return; }
+      var rows = [['الاسم', 'المرحلة', 'فتح ألحان', 'آخر فتح', 'تسميع', 'المتوسط']];
+      cur.rows.forEach(function (x) { rows.push([x.name, x.stage, x.opens, x.last_open, x.recited, x.avg]); });
+      download('khors-report-' + $('#r-m').value + '.csv', csv(rows), 'text/csv;charset=utf-8');
+    };
+    run();
+  }
+
+  /* لوحة الشرف */
+  function pHonor() {
+    rpc('adm_points', { p_atok: ATOK }).then(function (rows) {
+      if (!Array.isArray(rows)) { dead(); return; }
+      $('#pane').innerHTML = '<div class="note">أعلى ٣ نقاط بيظهروا في لوحة الشرف. لو الخانة فاضية بيتحسب المتوسط الطبيعي للدرجات. الطالب المحظور مش بيظهر.</div><div class="tw"><table class="mt"><tr><th>الاسم</th><th>المتوسط</th><th>نقاط يدوية</th><th></th></tr>' +
+        rows.map(function (r) {
+          return '<tr><td>' + esc(r.name) + '</td><td>' + (r.avg == null ? '—' : r.avg) + '</td><td><input type="number" step="0.5" style="width:90px" data-c="' + esc(r.code) + '" value="' + (r.manual == null ? '' : r.manual) + '"></td><td><button data-c="' + esc(r.code) + '">حفظ</button></td></tr>';
+        }).join('') + '</table></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('#pane button'), function (b) {
+        b.onclick = function () {
+          var c = b.getAttribute('data-c'), inp = document.querySelector('input[data-c="' + c + '"]'), v = inp.value === '' ? null : Number(inp.value);
+          rpc('adm_set_points', { p_atok: ATOK, p_code: c, p_points: v }).then(function (r) { KH.toast(r && r.ok ? 'اتحفظ' : ((r && r.error) || 'ماحصلش')); });
+        };
+      });
+    });
+  }
+
+  /* بداية */
+  if (!(window.KHCloud && window.KHCloud.on())) { gate.style.display = 'block'; $('#g-form').style.display = 'none'; $('#g-p').textContent = 'محتاجة اتصال بالسيرفر.'; return; }
+  rpc('admin_state').then(function (s) { showGate(!!(s && s.needs_setup)); });
+})();
+</script>
+</body>
+</html>
