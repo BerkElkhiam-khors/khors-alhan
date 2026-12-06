@@ -619,6 +619,6 @@ a:focus-visible,button:focus-visible,.btn:focus-visible,.nav a:focus-visible,.ta
 /* 360px: شريط التنقل ما يخرجش عن الشاشة */
 @media (max-width:380px){
   .nav{gap:2px}
-  .nav a{padding:8px 13px}
+  .nav a{padding:8px 12px}
 }
 
