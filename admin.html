@@ -164,7 +164,19 @@ document.addEventListener('DOMContentLoaded', function () {
     var tb = KH.$('#table');
     if (tb) tb.innerHTML = '<div class="arow"><div></div><div class="nm"><b>بيحمّل الطلبة…</b></div><div></div></div>';
     window.KHCloud.students().then(function (rows) {
-      if (!Array.isArray(rows)) { KH.toast('مش قادر يجيب الطلبة — اتأكد من النت'); paint(); return; }
+      if (!Array.isArray(rows)) {
+        KH.toast('مش قادر يجيب الطلبة — اتأكد من النت');
+        ['#s-students', '#s-today', '#s-grades', '#s-avg'].forEach(function (id) { var el = KH.$(id); if (el) el.textContent = '—'; });
+        var tb2 = KH.$('#table');
+        if (tb2) {
+          tb2.innerHTML = '<div class="arow"><div></div><div class="nm"><b>مش قادر يجيب الطلبة</b>' +
+            '<small>اتأكد من النت وجرّب تاني.</small>' +
+            '<button type="button" class="btn small" id="retry-students">جرّب تاني</button></div><div></div></div>';
+          var rb = KH.$('#retry-students');
+          if (rb) rb.addEventListener('click', loadStudents);
+        }
+        return;
+      }
       KH.store.applyAll(rows);
       paint();
     });
