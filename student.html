@@ -89,18 +89,22 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#page').style.display = 'block';
 
     KH.$('#hello').textContent = 'أهلاً ' + st.name;
-    KH.$('#sub').textContent = st.stage + ' · كود الدخول: ' + st.code + ' · صفحتك انت بس اللي بتشوفها';
+    KH.$('#sub').innerHTML = KH.esc(st.stage) + ' · صفحتك انت بس اللي بتشوفها' +
+      '<span class="code-line">كود الدخول: <b dir="ltr">' + KH.esc(st.code) + '</b></span>';
     if (st.photo) KH.$('#avatar').innerHTML = '<img src="' + st.photo + '" alt="">';
 
     var opened = KH.store.openedBy(st.code);
     var nOpened = Object.keys(opened).length;
-    var total = D.HYMNS.length;
-    var pct = total ? Math.round(nOpened / total * 100) : 0;
+    /* النسبة على عدد ألحان الكورس الكامل، مش على اللي اترفع بس */
+    var total = KH.courseTotal();
+    var pct = total ? Math.min(100, Math.round(nOpened / total * 100)) : 0;
 
     var grades = KH.store.grades().filter(function (g) { return g.code === st.code; });
+    /* الدرجات الفاضية (تعليق من غير درجة) مش بتتحسب في المتوسط */
+    var graded = grades.filter(function (g) { return g.grade != null && g.grade !== ''; });
     var sum = 0;
-    grades.forEach(function (g) { sum += Number(g.grade) || 0; });
-    var avg = grades.length ? (sum / grades.length) : null;
+    graded.forEach(function (g) { sum += Number(g.grade) || 0; });
+    var avg = graded.length ? (sum / graded.length) : null;
 
     KH.$('#v-progress').textContent = KH.ar(pct);
     KH.$('#b-progress').style.width = pct + '%';
@@ -111,9 +115,10 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#b-avg').style.width = (avg == null ? 0 : avg * 10) + '%';
 
     // شارات
+    /* «مسار كامل» مش هيتفتح على لحن أو اتنين — محتاج 3 ألحان على الأقل في المسار */
     var fullTrack = D.TRACKS.some(function (t) {
       var inT = D.HYMNS.filter(function (h) { return h.tr === t.id; });
-      return inT.length > 0 && inT.every(function (h) { return opened[h.id]; });
+      return inT.length >= 3 && inT.every(function (h) { return opened[h.id]; });
     });
     var badges = [
       { on: nOpened >= 1, t: 'أول لحن' },
@@ -131,16 +136,17 @@ document.addEventListener('DOMContentLoaded', function () {
       var c = inT.filter(function (h) { return opened[h.id]; }).length;
       var tot = inT.length;
       return '<div class="track"><div class="num">' + KH.ar(t.n) + '</div>' +
-        '<h3>' + KH.esc(t.title) + '</h3><div class="cnt">' + (tot ? (KH.ar(c) + ' من ' + KH.ar(tot)) : 'لسه فاضي') + '</div>' +
+        '<h3>' + KH.esc(t.title) + '</h3><div class="cnt">' + (tot ? (KH.ar(c) + ' من ' + KH.ar(tot) + ' متاح') : 'لسه فاضي') + '</div>' +
         '<div class="bar"><i style="width:' + (tot ? Math.round(c / tot * 100) : 0) + '%"></i></div>' +
-        '<div class="pc">' + (!tot ? 'مستني أول لحن' : (c === tot ? 'خلصته' : 'كمّل')) + '</div></div>';
+        '<div class="pc">' + (!tot ? 'مستني أول لحن' : ((c === tot && tot >= 3) ? 'خلصته' : 'كمّل')) + '</div></div>';
     }).join('');
 
     // الدرجات
     var rows = grades.slice().sort(function (a, b) { return b.at - a.at; }).map(function (g) {
       var h = KH.hymn(g.hymn);
+      var hasG = g.grade != null && g.grade !== '';
       return '<div class="grow"><div>' + KH.esc(h ? h.t : g.hymn) + '</div>' +
-        '<div class="g">' + KH.ar(g.grade) + ' من 10</div>' +
+        '<div class="g' + (hasG ? '' : ' none') + '">' + (hasG ? (KH.ar(g.grade) + ' من 10') : 'تعليق بس') + '</div>' +
         '<div class="cm">' + KH.esc(g.comment || '') + '</div></div>';
     }).join('');
     if (!rows) {
@@ -160,6 +166,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var CLOUD = !!(window.KHCloud && window.KHCloud.on());
 
+  /* تأخير بعد كل كود غلط — بيصعّب تخمين الكودات */
+  var LOCK_KEY = 'khors.studentlock.v1';
+  function lockGet() { try { return JSON.parse(sessionStorage.getItem(LOCK_KEY)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+  function lockSet(o) { try { sessionStorage.setItem(LOCK_KEY, JSON.stringify(o)); } catch (e) {} }
+  function lockWait() { var o = lockGet(); return Math.max(0, (o.until || 0) - Date.now()); }
+  function lockFail() {
+    var o = lockGet(); o.n = (o.n || 0) + 1;
+    var sec = Math.min(60, 3 * Math.pow(2, Math.min(o.n - 1, 5)));
+    o.until = Date.now() + sec * 1000; lockSet(o); return sec;
+  }
+  function codeErr(msg) {
+    var f = KH.$('#f-code');
+    f.querySelector('.errmsg').textContent = msg || 'الكود غلط أو مش موجود. اتأكد منه وجرّب تاني.';
+    f.classList.add('err');
+  }
+
   function enter(d) {
     KH.store.applyMe(d);
     paint(KH.store.byCode(d.student.code));
@@ -178,10 +200,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    var w = lockWait();
+    if (w > 0) { codeErr('استنى ' + Math.ceil(w / 1000) + ' ثانية وجرّب تاني.'); return; }
     var code = KH.$('#code').value.trim().toUpperCase();
     if (CLOUD) {
       window.KHCloud.me(code).then(function (d) {
-        if (!d) { KH.$('#f-code').classList.add('err'); return; }
+        if (!d) { codeErr('الكود غلط. استنى ' + lockFail() + ' ثانية وجرّب تاني.'); return; }
+        lockSet({ n: 0, until: 0 });
         KH.$('#f-code').classList.remove('err');
         KH.store.setSession(code);
         enter(d);
