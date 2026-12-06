@@ -366,7 +366,8 @@
   var PAGES = [
     { id: 'courses', href: 'index.html', label: 'الكورسات' },
     { id: 'student', href: 'student.html', label: 'صفحتي' },
-    { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' }
+    { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' },
+    { id: 'admin', href: 'admin.html', label: 'لوحة المعلم', ghost: true }
   ];
   function renderShell() {
     var active = document.body.getAttribute('data-page') || 'course';
@@ -390,7 +391,7 @@
     foot.innerHTML =
       '<div class="wrap">' + esc(CFG.choirName) + ' · ' + esc(CFG.churchLine) +
       '<br>لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.' +
-      '<div class="foot-admin"><a href="admin.html">لوحة المعلم</a></div></div>';
+      '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a></div></div>';
     document.body.appendChild(foot);
   }
 
