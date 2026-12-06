@@ -376,8 +376,222 @@ code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-mono
 .foot-admin a{color:#6d6457;font-size:12px;text-decoration:none;opacity:.8}
 .foot-admin a:hover{text-decoration:underline}
 .code-line{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,monospace;letter-spacing:.04em}
-.file-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .file-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 14px;border:1px solid #ddd3bf;border-radius:10px;background:#fff;color:#5b2c33;font:inherit;font-size:14px;font-weight:700;cursor:pointer;width:100%}
 .file-btn:hover{background:#fbf7ef}
 .file-hidden:focus-visible+.file-btn{outline:2px solid #8a2530;outline-offset:2px}
 .file-name{margin-top:6px;font-size:12px;color:#6d6457}
+
+/* ============================================================
+   المرحلة ج — طبقة التصميم (فوق الأنماط القديمة، من غير كسر أي كلاس)
+   المرجع: موبايل 390px أولًا، بعدها 768 و1440
+   ============================================================ */
+:root{
+  --paper:#f7f3ea;--ink:#1f1c17;--ink-2:#4a443a;--muted:#7a7264;
+  --line:#e9e0cd;--line-2:#f2ebdc;--card:#fffefb;
+  --wine:#7b2330;--navy:#1b2a44;--gold:#b8912f;--gold-soft:#f6ecd2;
+  --green:#2f6b47;
+  --shadow:0 1px 2px rgba(60,45,20,.04), 0 8px 22px rgba(60,45,20,.05);
+  --shadow-lg:0 2px 6px rgba(60,45,20,.05), 0 16px 38px rgba(60,45,20,.08);
+  --r:16px;--r-lg:20px;
+}
+html{scroll-behavior:smooth}
+body{line-height:1.8;letter-spacing:0}
+.wrap{padding:0 18px}
+
+/* ---------- تايبوجرافي ---------- */
+h1{font-size:28px;line-height:1.3;font-weight:800;letter-spacing:-.2px}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.1px}
+h3{font-size:16.5px;line-height:1.45}
+.eyebrow{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+.lead{font-size:15px;line-height:1.9;color:var(--ink-2);max-width:62ch}
+.sec{margin-top:34px}
+.sec-head{margin-bottom:14px}
+.sec-head .hint{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;line-height:1.85;color:var(--muted)}
+
+/* ---------- هيدر ---------- */
+.site-head{background:rgba(255,254,251,.86);backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line-2)}
+.site-head .in{padding:11px 0;gap:14px}
+.brand{gap:11px}
+.brand .mark{width:40px;height:40px;border-color:var(--line-2);padding:0}
+.brand b{font-size:14.5px;font-weight:800;letter-spacing:-.1px}
+.nav{gap:4px}
+.nav a{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;color:#5f5849;transition:background .15s,color .15s}
+.nav a:hover{background:#f3ecdc}
+.nav a.on{background:var(--wine);color:#fff;box-shadow:0 6px 14px rgba(123,35,48,.18)}
+
+/* ---------- أزرار وشرائح ---------- */
+.btn{border-radius:12px;padding:12px 20px;font-size:14.5px;font-weight:700;box-shadow:none;border-color:#e2d8c3;transition:transform .1s, box-shadow .15s, background .15s}
+.btn.primary{box-shadow:0 8px 20px rgba(123,35,48,.2)}
+.btn.primary:hover{background:#8a2a37}
+.btn.navy:hover{background:#22344f}
+.btn.green{background:var(--green);border-color:var(--green);box-shadow:0 8px 20px rgba(47,107,71,.18)}
+.btn.ghost{background:#fffefb}
+.btn.small{padding:8px 13px;font-size:13px}
+.chips{gap:8px;margin-top:16px}
+.chip{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border-color:var(--line);background:#fffefb;color:#5f5849}
+.chip.gold{background:var(--gold-soft);border-color:#ecd9ab;color:#7d6019}
+.chip.wine{background:#fbeaea;border-color:#f0d0d0;color:#8a2530}
+.chip.ok{background:#eef5ee;border-color:#d3e5d0;color:#2f6b47}
+
+/* ---------- كروت عامة ---------- */
+.card,.track,.hymn,.mini,.grades,.atable,.form,.step,.lyrics{
+  border-radius:var(--r);border-color:var(--line-2);background:var(--card);box-shadow:var(--shadow)}
+.bar{height:6px;background:#efe7d6}
+.bar i{background:linear-gradient(90deg,#d9b45f,#b8912f)}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 6px}
+.hero .lead{margin-top:12px}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:16px;font-size:12.5px;color:var(--muted);font-weight:600}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts span+span::before{content:"·";color:#c9bfa9;margin-inline-end:6px;font-weight:800}
+.cta-row{gap:10px;margin-top:18px}
+.cta-row .hint{font-size:12.5px;color:var(--muted)}
+
+/* ---------- الرئيسية: كارت الكورس ---------- */
+.courses{gap:16px}
+.course-card{border-radius:var(--r-lg);border-color:var(--line-2);box-shadow:var(--shadow);transition:transform .16s, box-shadow .16s}
+.course-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.cc-art img{aspect-ratio:16/9}
+.cc-body{padding:16px 18px 18px}
+.cc-eyebrow{font-size:12.5px;font-weight:700;color:var(--gold)}
+.cc-body h3{font-size:20px;font-weight:800;line-height:1.35;margin:5px 0 7px;color:var(--navy)}
+.cc-body p{font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:14px}
+.cc-bar{height:5px;border-radius:6px;background:#efe7d6;overflow:hidden;margin:0 0 14px}
+.cc-bar i{display:block;height:100%;background:linear-gradient(90deg,#d9b45f,#b8912f);border-radius:6px}
+.cc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--wine);color:#fff;font-size:14px;font-weight:700;
+  padding:11px 18px;border-radius:12px;box-shadow:0 8px 18px rgba(123,35,48,.18)}
+.cc-go{font-size:13.5px;font-weight:700;color:var(--wine)}
+@media (min-width:820px){
+  .courses{max-width:780px}
+  .cc-body{padding:20px 22px 22px}
+  .cc-body h3{font-size:22px}
+  .cc-body p{font-size:15px}
+}
+
+/* ---------- الكورس: مسارات وتبويبات ولستة ---------- */
+.hero-art{border-radius:var(--r-lg);border-color:var(--line-2);box-shadow:var(--shadow-lg);margin-bottom:18px}
+@media (max-width:720px){
+  .hero-art img{aspect-ratio:16/10;object-position:center}
+  .hero .lead{font-size:14.5px}
+}
+.tracks{gap:12px;margin-top:18px}
+.track{padding:18px}
+.track .num{width:32px;height:32px;background:var(--gold-soft);color:#7d6019;font-size:13px}
+.track h3{margin-top:10px;font-size:16.5px}
+.track .cnt{font-size:12px;color:var(--gold);font-weight:800;margin-top:3px}
+.track p{font-size:13px;line-height:1.85;color:var(--muted)}
+.track .bar{margin-top:14px}
+.track .pc{font-size:12px;margin-top:7px}
+.tabs{gap:8px;padding-bottom:6px;margin:10px 0 6px}
+.tabs button{font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:999px;border-color:var(--line);background:#fffefb;color:#5f5849}
+.tabs button.on{background:var(--wine);border-color:var(--wine);color:#fff;box-shadow:0 8px 18px rgba(123,35,48,.2)}
+.hymn-list{gap:9px}
+.hymn{border-radius:14px;padding:12px 14px;grid-template-columns:36px 1fr auto;transition:border-color .15s, box-shadow .15s, transform .1s}
+.hymn:hover{border-color:#ddd0b4;box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.hymn .idx{width:30px;height:30px;border-radius:10px;background:var(--gold-soft);color:#7d6019;font-size:12.5px}
+.hymn .nm{font-size:14.5px}
+.hymn .nm small{font-size:11.5px;margin-top:2px;color:var(--muted)}
+.hymn .tag{font-size:11px;padding:4px 10px;border-radius:999px;font-weight:800}
+.hymn .tag.open{background:#eef5ee;color:#2f6b47}
+.hymn .tag.grade{background:var(--gold-soft);color:#7d6019}
+.empty-card{border-radius:var(--r);border-color:#ddd0b4;padding:26px 18px}
+
+/* ---------- صفحة اللحن ---------- */
+.back{font-size:13px;font-weight:700;color:var(--muted);margin-top:16px}
+.hp-head{margin-top:16px;gap:12px}
+.hp-title{font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.2px}
+.hp-grid{gap:18px;margin-top:18px}
+.video-wrap{border-radius:var(--r-lg);border-color:#1a2233;box-shadow:var(--shadow-lg)}
+.actions{gap:9px;margin-top:14px}
+.legend{gap:6px}
+.who{font-size:11px;padding:4px 10px;border-radius:999px;font-weight:800}
+.lyrics{border-radius:var(--r-lg);padding:8px 0}
+.line{font-size:16.5px;line-height:1.75;padding:12px 16px;border-right-width:3px;border-radius:10px;margin:2px 6px}
+.line.on{background:linear-gradient(90deg,#fdf7e8,#fdfaf2);border-right-color:var(--gold);box-shadow:0 1px 0 rgba(184,145,47,.12)}
+.line.dim{opacity:.34}
+.practice-card{border-radius:var(--r);margin-top:14px;box-shadow:var(--shadow-lg);background:var(--navy)}
+.practice-card b{font-size:15px}
+.practice-card span{font-size:12.5px;line-height:1.7}
+.practice-card.your{background:#2f6b47}
+.practice-card.your .pp{background:#f2d68b;color:#3a2c08}
+.strip-row{gap:9px}
+.mini{padding:12px 14px;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+.mini:hover{border-color:#ddd0b4;box-shadow:var(--shadow)}
+
+/* ---------- صفحتي ---------- */
+.s-head{margin-top:20px;gap:16px}
+.avatar{width:68px;height:68px;border-color:var(--line-2)}
+.s-head h2{font-size:22px}
+.cards{gap:12px;margin-top:20px}
+.card.k{padding:16px 16px 14px}
+.card .k{font-size:12px;letter-spacing:.1px}
+.card .v{margin-top:6px}
+.card .v b{font-size:30px}
+.badges{margin-top:16px;gap:8px}
+.badge{font-size:12px;padding:7px 13px;border-radius:999px;border-color:var(--line-2)}
+.grades{border-radius:var(--r);margin-top:14px}
+.ghead,.grow{padding:12px 14px}
+.ghead{background:#faf5ea;font-size:11.5px}
+.grow{border-top:1px solid var(--line-2)}
+.grow .cm{font-size:12px;color:var(--muted);line-height:1.85}
+.track .pc.done{color:#2f6b47;font-weight:800}
+
+/* ---------- لوحة الشرف ---------- */
+.honor-head{margin-top:30px}
+.podium{gap:12px;margin-top:24px}
+.step{padding:20px 14px;border-radius:var(--r)}
+.step.first{background:linear-gradient(180deg,#fffdf6,#fbf2da);border-color:#ecdcb0;box-shadow:var(--shadow-lg)}
+.step .medal{width:46px;height:46px;font-size:19px}
+.step .nm{font-size:18px}
+.step .yr{font-size:12px;color:var(--muted)}
+
+/* ---------- الفوتر ---------- */
+footer{margin-top:46px;padding:20px 0 10px;border-top:1px solid var(--line-2);font-size:11.5px;color:#8b8375;line-height:2}
+.foot-admin{margin-top:8px}
+.foot-admin a{font-size:11.5px;opacity:.85}
+
+/* ---------- ديسكتوب ---------- */
+@media(min-width:760px){
+  .wrap{padding:0 24px}
+  h1{font-size:36px;line-height:1.25}
+  h2{font-size:23px}
+  .hero{padding:40px 0 8px}
+  .lead{font-size:16px}
+  .hp-title{font-size:32px}
+  .tracks{gap:14px}
+  .track{padding:20px}
+  .hymn{padding:13px 16px}
+  .line{font-size:17px;padding:13px 18px}
+  .cards{gap:14px}
+  .card .v b{font-size:32px}
+  .sec{margin-top:40px}
+}
+@media(min-width:1100px){
+  .wrap{max-width:1080px}
+}
+
+/* ---------- تظبيطات بعد مراجعة السكرين شوت (390) ---------- */
+.card .v{display:flex;flex-wrap:nowrap;align-items:baseline;gap:7px}
+.card .v b{font-size:32px;line-height:1.05}
+.card .v small{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.photo-row{align-items:flex-start}
+.photo-prev{width:84px;height:84px;border-radius:14px;font-size:10.5px;line-height:1.4}
+.file-btn{border-radius:12px;border-color:#e2d8c3;box-shadow:none}
+.file-name{margin-top:8px}
+@media (max-width:520px){
+  .photo-row{gap:14px}
+  .photo-prev{width:92px;height:92px}
+}
+
+/* ---------- تظبيطات تانية ---------- */
+.s-head .sub .code-line{display:block;margin-top:5px;color:var(--muted);font-size:11.5px}
+.s-head .sub .code-line b{color:var(--navy);letter-spacing:.5px}
+@media (min-width:760px){
+  .hero-art{max-width:980px;margin:0 auto 20px}
+  .hero-art img{aspect-ratio:2.35/1}
+}
+@media (min-width:760px){.hero-art img{aspect-ratio:2/1}}
