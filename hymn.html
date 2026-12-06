@@ -68,8 +68,8 @@
       <div class="practice-card" id="practice">
         <div class="pp">♪</div>
         <div>
-          <b id="p-title">دورك انت — الخورس</b>
-          <span id="p-sub">الصفحة وقفت لحد ما تغني دورك</span>
+          <b id="p-title">وضع التمرين</b>
+          <span id="p-sub">اضغط «تشغيل» وامشي سطر بسطر</span>
         </div>
         <button class="btn small" id="p-next">كمّل</button>
       </div>
@@ -131,36 +131,46 @@ document.addEventListener('DOMContentLoaded', function () {
   var id = new URLSearchParams(location.search).get('h');
   var h = KH.hymn(id);
 
-  /* جهاز جديد: الألحان لسه جاية من السيرفر. نستنى بدل ما نقول «مش موجود». */
-  var retryKey = 'khors.retry.' + id;
-  if (!h && id && window.KHCloud && window.KHCloud.on() && !sessionStorage.getItem(retryKey)) {
-    document.querySelector('main').innerHTML =
-      '<a class="back" href="course.html">→ رجوع للكورس</a>' +
-      '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن...</b></div>';
-    var gaveUp = setTimeout(function () {
-      document.querySelector('main').innerHTML =
-        '<a class="back" href="course.html">→ رجوع للكورس</a>' +
-        '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
-        '<b>اللحن مش راضي يفتح</b><span>اتأكد من النت وجرّب تاني، أو ارجع للكورس واختار اللحن من اللستة.</span></div>';
-    }, 9000);
-    document.addEventListener('khors:catalog', function once() {
-      if (!KH.hymn(id)) return;
-      document.removeEventListener('khors:catalog', once);
-      clearTimeout(gaveUp);
-      sessionStorage.setItem(retryKey, '1');
-      location.reload();
-    });
-    return;
-  }
-
+  /* اللحن مش في النسخة اللي على الجهاز؟ بنستنى قايمة السيرفر.
+     لو القايمة وصلت واللحن مش فيها، يبقى اللحن مش موجود فعلًا —
+     ولو القايمة نفسها ما وصلتش، يبقى المشكلة في النت. */
   if (!h) {
-    document.querySelector('main').innerHTML =
-      '<a class="back" href="course.html">→ رجوع للكورس</a>' +
-      '<div class="empty-card" style="margin-top:18px">' +
-        '<div class="ec-i">♪</div>' +
-        '<b>اللحن ده مش موجود</b>' +
-        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span>' +
-      '</div>';
+    var mainEl = document.querySelector('main');
+    var backLink = '<a class="back" href="course.html">→ رجوع للكورس</a>';
+    function showNotFound() {
+      mainEl.innerHTML = backLink +
+        '<div class="empty-card" style="margin-top:18px">' +
+          '<div class="ec-i">♪</div>' +
+          '<b>اللحن ده مش موجود</b>' +
+          '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span>' +
+        '</div>';
+    }
+    function showNetError() {
+      mainEl.innerHTML = backLink +
+        '<div class="empty-card" style="margin-top:18px">' +
+          '<div class="ec-i">♪</div>' +
+          '<b>اللحن مش راضي يفتح</b>' +
+          '<span>اتأكد من النت وحدّث الصفحة.</span>' +
+        '</div>';
+    }
+    mainEl.innerHTML = backLink +
+      '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن…</b></div>';
+
+    var gotCatalog = false;
+    var retryKey = 'khors.retry.' + id;
+    document.addEventListener('khors:catalog', function once() {
+      document.removeEventListener('khors:catalog', once);
+      if (KH.hymn(id)) {
+        sessionStorage.setItem(retryKey, '1');
+        location.reload();
+        return;
+      }
+      gotCatalog = true;
+      showNotFound();
+    });
+    setTimeout(function () {
+      if (!gotCatalog && !KH.hymn(id)) showNetError();
+    }, 9000);
     return;
   }
 
@@ -172,8 +182,8 @@ document.addEventListener('DOMContentLoaded', function () {
   document.title = h.t + ' — ' + C.choirName;
   KH.$('#title').textContent = h.t;
 
-  var meta = [tr.title, 'المعلم جرجس'];
-  if (h.d) meta.push(KH.fmtTime(h.d) + ' دقيقة');
+  var meta = [tr.title, 'صوت المعلم'];
+  if (h.d) meta.push('المدة ' + KH.fmtTime(h.d));
   meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
   KH.$('#meta').innerHTML = meta.map(function (m) {
     return '<span class="chip">' + KH.esc(m) + '</span>';
@@ -302,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
     '<span>المعلم بيضيفه من لوحة المعلم، وأول ما يتحط بيظهر هنا سطر سطر مع علامة مين بيقوله.</span></div>';
 
   KH.$('#page-note').innerHTML = lines.length ? '' :
-    'النص لسه ما اتحطش. لو انت المعلم: ضيفه من لوحة المعلم، من غير أي كود.';
+    'النص لسه ما اتحطش. المعلم بيضيفه من لوحة المعلم.';
 
   var lineEls = KH.$$('.line', lyr);
   function highlight(i) {
@@ -347,12 +357,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var line = lines[cur];
     if (!line) { setPractice(false); return; }
     var isChorus = line.w === 'c';
+    var total = lines.length;
+    var pos = 'سطر ' + KH.ar(cur + 1) + ' من ' + KH.ar(total) + ' — ';
     KH.$('#p-title').textContent = isChorus ? 'دورك انت — الخورس' : 'كمّل مع المعلم';
-    KH.$('#p-sub').textContent = isChorus
-      ? 'الصفحة وقفت لحد ما تغني دورك'
-      : 'السطر اللي بعده: ' + lines[Math.min(cur + 1, lines.length - 1)].x.slice(0, 40);
-    if (isChorus) vPause();
-    else if (line.at != null) vSeek(line.at);
+    /* الوقفة الحقيقية بتحصل بس لو السطر له توقيت في الفيديو.
+       من غير توقيت مبنقولش للطالب إن الصفحة وقفت. */
+    var paused = false;
+    if (isChorus && line.at != null) { vPause(); paused = true; }
+    else if (!isChorus && line.at != null) vSeek(line.at);
+    var sub;
+    if (isChorus) {
+      sub = paused ? 'الصفحة وقفت لحد ما تغني دورك' : 'غنّي السطر ده وبعدين اضغط كمّل';
+    } else {
+      sub = cur < total - 1
+        ? ('السطر اللي بعده: ' + String(lines[cur + 1].x || '').slice(0, 40))
+        : 'آخر سطر في اللحن';
+    }
+    KH.$('#p-sub').textContent = pos + sub;
   }
 
   KH.$('#btn-practice').addEventListener('click', function () {
@@ -405,12 +426,15 @@ document.addEventListener('DOMContentLoaded', function () {
     else KH.toast('انسخها بإيدك من الصندوق');
   });
 
-  /* ---------- الصوت ---------- */
-  KH.$('#btn-audio').addEventListener('click', function () {
-    var a = (C.audioPath || 'assets/audio/') + (h.a || (h.id + '.m4a'));
-    if (h.a) location.href = a;
-    else KH.toast('الصوت لسه ما اترفعش — بيتحط في ' + a);
-  });
+  /* ---------- الصوت ----------
+     الزرار بيظهر بس لو اللحن له ملف صوت محدد في بياناته. */
+  if (h.a) {
+    KH.$('#btn-audio').addEventListener('click', function () {
+      location.href = (C.audioPath || 'assets/audio/') + h.a;
+    });
+  } else {
+    KH.$('#btn-audio').style.display = 'none';
+  }
 });
 </script>
 </body>
