@@ -240,6 +240,7 @@
       who: (h.who === 'm' || h.who === 'c') ? h.who : 'a',
       ord: Number(h.ord) || 0,
       d: Number(h.d) || 0,
+      a: String(h.a || ''),
       lines: Array.isArray(h.lines) ? h.lines : []
     };
   }
