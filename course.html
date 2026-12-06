@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#f7f2e8">
-<title>كورس ألحان عيد الميلاد — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<title>كورس ألحان قداس عيد الميلاد 2027 — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +31,8 @@
       </picture>
     </div>
     <div class="eyebrow">كورس ألحان قداس عيد الميلاد 2027</div>
-    <h1>كل لحن بصوت المعلم جرجس،<br>وكل سطر عارف مين بيقوله</h1>
-    <p class="lead">ألحان قداس عيد الميلاد على 3 مسارات. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
+    <h1>كل لحن بصوت المعلم،<br>وكل سطر عارف مين بيقوله</h1>
+    <p class="lead">ألحان قداس عيد الميلاد على مسارين. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
       ووضع التمرين بيقولك إمتى دورك، والتسميع على واتساب، والدرجة والتعليق من المعلم.</p>
     <div class="chips">
       <span class="chip gold" id="chip-count">…</span>
@@ -48,8 +48,8 @@
 
     <div class="banner wine" id="banner-sheet" style="display:none">
       <span>🔒</span>
-      <div><b>وضع التجربة.</b> التسجيل والدرجات بيتخزنوا على الجهاز ده بس، لأن ربط جوجل شيت لسه مقفول.
-        لما يتفعّل، البيانات بتروح للشيت وصور الطلبة لدرايف.</div>
+      <div><b>مفيش اتصال بالسيرفر.</b> التسجيل والدرجات هيتخزنوا على الجهاز ده بس لحد ما النت يرجع.
+        أول ما يرجع، حدّث الصفحة.</div>
     </div>
   </section>
 
@@ -96,6 +96,10 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#cta-reg').textContent = 'صفحتي';
     KH.$('#cta-reg').href = 'student.html';
     KH.$('#cta-hint').textContent = 'أهلاً ' + me.name + ' — كمّل من حيث ما وقفت.';
+  } else {
+    /* مش مسجّل: أول زرار يبقى التسجيل مش «ابدأ الكورس» */
+    KH.$('#cta-start').textContent = 'سجّل أول مرة';
+    KH.$('#cta-start').href = 'register.html';
   }
 
   var opened = me ? KH.store.openedBy(me.code) : {};
@@ -125,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="cnt">' + (total ? (KH.ar(total) + ' لحن') : 'لسه فاضي') + '</div>' +
         '<p>' + KH.esc(t.desc) + '</p>' +
         '<div class="bar"><i style="width:' + pc + '%"></i></div>' +
-        '<div class="pc">' + (!total ? 'مستني أول لحن' : (me ? ('فتحت ' + KH.ar(c) + ' من ' + KH.ar(total)) : 'لسه ما بدأتش')) + '</div>' +
+        '<div class="pc">' + (!total ? 'مستني أول لحن' : (me ? ('فتحت ' + KH.ar(c) + ' من ' + KH.ar(total) + ' متاح') : 'لسه ما بدأتش')) + '</div>' +
         '</div>';
     }).join('');
   }
@@ -149,8 +153,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     KH.$('#list').innerHTML = list.map(function (h) {
       var g = me ? KH.store.gradeOf(me.code, h.id) : null;
-      var tag = g ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
-        : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>');
+      var hasGrade = !!(g && g.grade != null && g.grade !== '');
+      var tag = hasGrade ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
+        : (g && g.comment ? '<span class="tag grade">تعليق</span>'
+        : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>'));
       var tr2 = KH.track(h.tr);
       var sub = (tr2 ? tr2.title : '') +
         (h.who && h.who !== 'a' ? ' · ' + KH.whoLabel[h.who] : '') +
