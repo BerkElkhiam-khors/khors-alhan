@@ -320,6 +320,10 @@ document.addEventListener('DOMContentLoaded', function () {
       el.classList.toggle('on', k === i);
       el.classList.toggle('dim', i >= 0 && k !== i);
     });
+    /* في وضع التمرين بنثبّت السطر الحالي في وسط الشاشة */
+    if (practiceOn && i >= 0 && lineEls[i]) {
+      try { lineEls[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
   }
   highlight(-1);
 
@@ -359,6 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var isChorus = line.w === 'c';
     var total = lines.length;
     var pos = 'سطر ' + KH.ar(cur + 1) + ' من ' + KH.ar(total) + ' — ';
+    KH.$('#practice').classList.toggle('your', isChorus);
     KH.$('#p-title').textContent = isChorus ? 'دورك انت — الخورس' : 'كمّل مع المعلم';
     /* الوقفة الحقيقية بتحصل بس لو السطر له توقيت في الفيديو.
        من غير توقيت مبنقولش للطالب إن الصفحة وقفت. */
