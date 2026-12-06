@@ -20,7 +20,7 @@
         srcset="assets/img/logo-176.png 2x, assets/img/logo-352.png 3x" decoding="async">
       <div class="eyebrow">لوحة المعلم</div>
       <h1>ادخل بكود المعلم</h1>
-      <p class="lead">الصفحة دي للمعلم والخادم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
+      <p class="lead">الصفحة دي للمعلم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
     </div>
     <form class="form" id="gate-form" novalidate>
       <div class="field" id="f-gate">
@@ -100,8 +100,9 @@
 <div class="modal" id="hmodal">
   <div class="box">
     <h3 id="hm-title">إضافة لحن</h3>
-    <div class="field"><label for="hm-name">اسم اللحن</label>
-      <input id="hm-name" type="text" placeholder="مثال: أيبارثينوس" autocomplete="off"></div>
+    <div class="field" id="f-name"><label for="hm-name">اسم اللحن</label>
+      <input id="hm-name" type="text" placeholder="مثال: أيبارثينوس" autocomplete="off">
+      <div class="errmsg" id="hm-err"></div></div>
     <div class="field"><label for="hm-track">المسار</label>
       <select id="hm-track"></select></div>
     <div class="field"><label>الفيديو</label>
@@ -111,14 +112,14 @@
         <button type="button" class="vseg" data-mode="up"
           style="flex:1;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;border:0;background:#fff;color:#6d6457;cursor:pointer">رفع فيديو من الموبايل</button>
       </div>
-      <div class="hint" style="font-size:11.5px;color:#8b8271">الطريقتين بيشتغلوا بنفس الشكل في صفحة اللحن.</div></div>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">الطريقتين بيشتغلوا بنفس الشكل في صفحة اللحن.</div></div>
     <div class="field" id="f-yt"><label for="hm-yt">لينك اليوتيوب (أو كود الفيديو)</label>
       <input id="hm-yt" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off">
-      <div class="hint" style="font-size:11.5px;color:#8b8271">سيبها فاضية لو الفيديو لسه ما اترفعش — هيتحط بعدين بالتعديل.</div></div>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">سيبها فاضية لو الفيديو لسه ما اترفعش — هيتحط بعدين بالتعديل.</div></div>
     <div class="field" id="f-up" style="display:none">
       <label for="hm-file">ملف الفيديو من الموبايل</label>
       <input id="hm-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp,video/*">
-      <div class="hint" style="font-size:11.5px;color:#8b8271" id="hm-fhint">أقصى حجم 20 ميجا للملف الواحد.</div>
+      <div class="hint" style="font-size:11.5px;color:#6d6457" id="hm-fhint">أقصى حجم 20 ميجا للملف الواحد.</div>
       <div id="hm-bar" style="display:none;height:8px;border-radius:6px;background:#eee6d6;overflow:hidden;margin-top:8px">
         <i id="hm-bari" style="display:block;height:100%;width:0;background:#3f6b46;transition:width .2s"></i></div>
       <div class="hint" id="hm-ustate" style="font-size:11.5px;color:#6d6457"></div>
@@ -133,8 +134,7 @@
       <input id="hm-ord" type="number" min="1" step="1" placeholder="1" inputmode="numeric"></div>
     <div class="field"><label for="hm-lines">نص اللحن (اختياري)</label>
       <textarea id="hm-lines" rows="5" placeholder="كل سطر في سطر لوحده"></textarea>
-      <div class="hint" style="font-size:11.5px;color:#8b8271">لو السطر للمعلم ابدأه بـ «م:»، للخورس «خ:»، للكل «ك:» أو سيبه من غير حاجة.</div></div>
-    <div class="errmsg" id="hm-err">اكتب اسم اللحن الأول.</div>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">لو السطر للمعلم ابدأه بـ «م:»، للخورس «خ:»، للكل «ك:» أو سيبه من غير حاجة.</div></div>
     <div class="row">
       <button class="btn primary" id="hm-save">حفظ</button>
       <button class="btn ghost" id="hm-cancel">قفل</button>
@@ -303,6 +303,23 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* رسالة الغلط بتتحط تحت الحقل اللي فيه المشكلة، مش في آخر الفورم */
+  function showErr(msg, fieldId) {
+    var errEl = KH.$('#hm-err');
+    var target = (fieldId ? KH.$(fieldId) : null) || KH.$('#f-name');
+    KH.$$('#hmodal .field').forEach(function (f) { f.classList.remove('err'); });
+    if (target) {
+      if (errEl.parentNode !== target) target.appendChild(errEl);
+      target.classList.add('err');
+    }
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+  function hideErr() {
+    KH.$('#hm-err').style.display = 'none';
+    KH.$$('#hmodal .field').forEach(function (f) { f.classList.remove('err'); });
+  }
+
   KH.$('#hm-vmode').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.vseg') : null;
     if (!b) return;
@@ -313,12 +330,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var f = this.files && this.files[0] ? this.files[0] : null;
     chosenFile = f;
     var bad = f ? checkFile(f) : '';
-    var errEl = KH.$('#hm-err');
     if (bad) {
-      errEl.textContent = bad; errEl.style.display = 'block';
+      showErr(bad, '#f-up');
       chosenFile = null; this.value = '';
     } else {
-      errEl.style.display = 'none';
+      hideErr();
     }
     paintUploadState();
   });
@@ -379,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#hm-who').value = h ? (h.who || 'a') : 'a';
     KH.$('#hm-ord').value = h ? (h.ord || '') : (D.HYMNS.length + 1);
     KH.$('#hm-lines').value = (h && h.lines && h.lines.length) ? linesToText(h.lines) : '';
-    KH.$('#hm-err').style.display = 'none';
+    hideErr();
     KH.$('#hmodal').classList.add('on');
   }
 
@@ -437,25 +453,24 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   KH.$('#hm-save').addEventListener('click', function () {
-    var errEl = KH.$('#hm-err');
-    function bad(msg) { errEl.textContent = msg; errEl.style.display = 'block'; }
+    function bad(msg, fid) { showErr(msg, fid || '#f-name'); }
     var name = KH.$('#hm-name').value.trim();
-    if (!name) { bad('اكتب اسم اللحن الأول.'); return; }
+    if (!name) { bad('اكتب اسم اللحن الأول.', '#f-name'); return; }
 
     var ytRaw = KH.$('#hm-yt').value.trim();
     if (vmode === 'yt' && ytRaw && !KH.ytId(ytRaw)) {
-      bad('لينك اليوتيوب مش مفهوم. الصق لينك فيديو واحد (youtu.be أو watch?v= أو shorts)، مش لينك قايمة تشغيل ولا قناة.');
+      bad('لينك اليوتيوب مش مفهوم. الصق لينك فيديو واحد (youtu.be أو watch?v= أو shorts)، مش لينك قايمة تشغيل ولا قناة.', '#f-yt');
       return;
     }
     if (vmode === 'up' && chosenFile) {
       var problem = checkFile(chosenFile);
-      if (problem) { bad(problem); return; }
+      if (problem) { bad(problem, '#f-up'); return; }
     }
-    errEl.style.display = 'none';
+    hideErr();
 
     /* ---------- رفع فيديو جديد ---------- */
     if (vmode === 'up' && chosenFile) {
-      if (!window.KHCloud || !window.KHCloud.on()) { bad('مفيش اتصال بالسيرفر — الفيديو ماترفعش.'); return; }
+      if (!window.KHCloud || !window.KHCloud.on()) { bad('مفيش اتصال بالسيرفر — الفيديو ماترفعش.', '#f-up'); return; }
       var file = chosenFile, oldVid = pendingVid;
       var saveBtn = KH.$('#hm-save');
       saveBtn.disabled = true;
@@ -465,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!t || !t.path) {
           saveBtn.disabled = false;
           KH.$('#hm-bar').style.display = 'none';
-          bad('السيرفر رفض الرفع — الكود مش مقبول أو مفيش نت. اطلع وادخل تاني وجرّب.');
+          bad('السيرفر رفض الرفع — الكود مش مقبول أو مفيش نت. اطلع وادخل تاني وجرّب.', '#f-up');
           return;
         }
         window.KHCloud.upload(t.path, file, function (pct) {
