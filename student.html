@@ -28,7 +28,8 @@
         <div class="errmsg">الكود غلط أو مش موجود. اتأكد منه وجرّب تاني.</div>
       </div>
       <button class="btn primary" type="submit" style="width:100%">تسجيل</button>
-      <div class="note">لسه ما سجّلتش؟ <a href="register.html" style="text-decoration:underline">سجّل أول مرة</a>.</div>
+      <div class="note" style="text-align:center">لسه ما سجّلتش؟
+        <a class="btn primary" href="register.html" style="margin-top:10px;width:100%">سجّل أول مرة</a></div>
     </form>
   </section>
 
@@ -43,7 +44,7 @@
     </div>
 
     <div class="cards">
-      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">0</b><small>٪</small></div>
+      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">0</b><small>%</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-progress" style="width:0%"></i></div></div>
       <div class="card k"><div class="k">ألحان فتحتها</div><div class="v"><b id="v-opened">0</b><small id="v-total">من 0</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-opened" style="width:0%"></i></div></div>
@@ -91,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#hello').textContent = 'أهلاً ' + st.name;
     KH.$('#sub').innerHTML = KH.esc(st.stage) + ' · صفحتك انت بس اللي بتشوفها' +
       '<span class="code-line">كود الدخول: <b dir="ltr">' + KH.esc(st.code) + '</b></span>';
-    if (st.photo) KH.$('#avatar').innerHTML = '<img src="' + st.photo + '" alt="">';
+    if (st.photo) KH.$('#avatar').innerHTML = '<img src="' + KH.esc(st.photo) + '" alt="" onerror="this.parentNode.textContent=\'صورة\'">';
 
     var opened = KH.store.openedBy(st.code);
     var nOpened = Object.keys(opened).length;
@@ -124,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { on: nOpened >= 1, t: 'أول لحن' },
       { on: nOpened >= 5, t: '5 ألحان' },
       { on: fullTrack, t: 'مسار كامل' },
-      { on: total > 0 && nOpened >= total, t: '100٪' }
+      { on: total > 0 && nOpened >= total, t: '100%' }
     ];
     KH.$('#badges').innerHTML = badges.map(function (b) {
       return '<div class="badge ' + (b.on ? 'on' : '') + '"><span class="dot">' + (b.on ? '✓' : '') + '</span>' + b.t + '</div>';
