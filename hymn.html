@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
   meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
   KH.$('#meta').innerHTML = meta.map(function (m) {
     return '<span class="chip">' + KH.esc(m) + '</span>';
-  }).join('') + (me ? '<span class="chip gold">الفتحة اتسجلت في لوحة المعلم</span>' : '');
+  }).join('') + (me ? '<span class="chip gold">المعلم شاف إنك فتحت اللحن</span>' : '');
 
   if (me) {
     KH.$('#who').innerHTML = '<div style="font-size:11px;color:#8b8271">أنت</div>' +
