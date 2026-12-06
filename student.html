@@ -202,9 +202,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    /* كود فاضي: رسالة واضحة من غير ما نبدأ عدّاد المنع */
+    var code = KH.$('#code').value.trim().toUpperCase();
+    if (!code) { codeErr('اكتب الكود الأول.'); return; }
     var w = lockWait();
     if (w > 0) { codeErr('استنى ' + Math.ceil(w / 1000) + ' ثانية وجرّب تاني.'); return; }
-    var code = KH.$('#code').value.trim().toUpperCase();
     if (CLOUD) {
       window.KHCloud.me(code).then(function (d) {
         if (!d) { codeErr('الكود غلط. استنى ' + lockFail() + ' ثانية وجرّب تاني.'); return; }
@@ -221,6 +223,9 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.store.setSession(code);
     paint(found);
   });
+
+  /* أول ما يكتب، الرسالة الحمرا تتشال */
+  KH.$('#code').addEventListener('input', function () { KH.$('#f-code').classList.remove('err'); });
 
   KH.$('#logout').addEventListener('click', function () {
     KH.store.clear();
