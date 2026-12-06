@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f7f2e8">
+<title>لوحة الشرف — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="honor">
+
+<main class="wrap">
+  <div class="honor-head">
+    <div class="eyebrow">لوحة شرف مدرسة الشمامسة</div>
+    <h2 style="font-size:24px;margin-top:6px">التلاتة الأوائل</h2>
+    <p>بالاسم والسنة الدراسية بس. الترتيب بالنسبة، وبيتحدث لوحده من الدرجات.</p>
+  </div>
+
+  <div class="podium" id="podium"></div>
+
+  <div class="note" style="text-align:center;margin-top:26px">
+    مفيش قدام أي طالب غير التلات أسماء دول. مفيش درجات ولا قايمة طلبة ولا صور.
+  </div>
+
+  <div class="cta-row" style="justify-content:center">
+    <a class="btn ghost" href="course.html">رجوع للكورس</a>
+    <a class="btn ghost" href="student.html">صفحتي</a>
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/sheet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  /* الترتيب من السيرفر (أعلى 3 بالمتوسط). الصفحة بتعرض الاسم والمرحلة بس —
+     مفيش درجات ولا صور ولا أي بيانات تانية. */
+  function paint(top) {
+    var order = [1, 0, 2]; // المركز التاني، الأول، التالت — على الديسكتوب
+    var html = '';
+    for (var k = 0; k < 3; k++) {
+      var i = order[k];
+      var row = top[i];
+      var rank = i === 0 ? 'المركز الأول' : i === 1 ? 'المركز التاني' : 'المركز التالت';
+      if (!row) {
+        html += '<div class="step' + (i === 0 ? ' first' : '') + '">' +
+          '<div class="medal">' + KH.ar(i + 1) + '</div>' +
+          '<div class="rank">' + rank + '</div><div class="nm">لسه</div>' +
+          '<div class="yr">مستني الدرجات</div></div>';
+        continue;
+      }
+      html += '<div class="step' + (i === 0 ? ' first' : '') + '">' +
+        '<div class="medal">' + KH.ar(i + 1) + '</div>' +
+        '<div class="rank">' + rank + '</div>' +
+        '<div class="nm">' + KH.esc(row.name) + '</div>' +
+        '<div class="yr">' + KH.esc(row.stage || '') + '</div></div>';
+    }
+    KH.$('#podium').innerHTML = html;
+  }
+
+  function norm(rows) {
+    return (Array.isArray(rows) ? rows : []).map(function (r) {
+      return { name: r && r.name, stage: r && r.stage };
+    }).filter(function (r) { return r.name; }).slice(0, 3);
+  }
+
+  paint([]);
+  if (window.KHCloud && window.KHCloud.on() && window.KHCloud.honor) {
+    window.KHCloud.honor().then(function (rows) { paint(norm(rows)); });
+  }
+});
+</script>
+</body>
+</html>

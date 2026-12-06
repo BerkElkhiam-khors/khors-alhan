@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f7f2e8">
+<title>صفحتي — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="student">
+
+<main class="wrap">
+  <!-- دخول بالكود -->
+  <section id="login" style="display:none">
+    <div class="hero" style="padding-bottom:0">
+      <div class="eyebrow">صفحتي</div>
+      <h1>ادخل بكودك</h1>
+      <p class="lead">الكود 6 حروف، واخدته وقت التسجيل. لو ضاع، اطلب من المعلم يديك واحد جديد.</p>
+    </div>
+    <form class="form" id="login-form" novalidate>
+      <div class="field" id="f-code">
+        <label for="code">كود الدخول</label>
+        <input id="code" type="text" inputmode="latin" autocapitalize="characters" maxlength="6"
+               placeholder="ABC123" style="direction:ltr;text-align:center;font-size:22px;letter-spacing:6px;font-weight:800">
+        <div class="errmsg">الكود غلط أو مش موجود. اتأكد منه وجرّب تاني.</div>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%">تسجيل</button>
+      <div class="note">لسه ما سجّلتش؟ <a href="register.html" style="text-decoration:underline">سجّل أول مرة</a>.</div>
+    </form>
+  </section>
+
+  <!-- الصفحة -->
+  <section id="page" style="display:none">
+    <div class="s-head">
+      <div class="avatar" id="avatar">صورة</div>
+      <div>
+        <h2 id="hello">…</h2>
+        <div class="sub" id="sub"></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">0</b><small>٪</small></div>
+        <div class="bar" style="margin-top:10px"><i id="b-progress" style="width:0%"></i></div></div>
+      <div class="card k"><div class="k">ألحان فتحتها</div><div class="v"><b id="v-opened">0</b><small id="v-total">من 0</small></div>
+        <div class="bar" style="margin-top:10px"><i id="b-opened" style="width:0%"></i></div></div>
+      <div class="card k"><div class="k">متوسط درجاتك</div><div class="v"><b id="v-avg">—</b><small>من 10</small></div>
+        <div class="bar" style="margin-top:10px"><i id="b-avg" style="width:0%"></i></div></div>
+    </div>
+
+    <div class="badges" id="badges"></div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>المسارات</h2><div class="hint">التقدم بيتحسب من الألحان اللي فتحتها</div></div>
+      <div class="tracks" id="tracks"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>درجاتك وتعليقات المعلم</h2><div class="hint">دي ليك انت بس</div></div>
+      <div class="grades" id="grades"></div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn ghost" href="course.html">رجوع للكورس</a>
+      <button class="btn ghost" id="logout">تسجيل خروج</button>
+    </div>
+    <div class="note">لو الكود بتاعك ضاع، قول للمعلم. مفيش حد بيشوف صفحتك غيرك انت والمعلم.</div>
+  </section>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/sheet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var D = KH.data;
+
+  function showLogin() {
+    KH.$('#page').style.display = 'none';
+    KH.$('#login').style.display = 'block';
+  }
+
+  function paint(st) {
+    KH.$('#login').style.display = 'none';
+    KH.$('#page').style.display = 'block';
+
+    KH.$('#hello').textContent = 'أهلاً ' + st.name;
+    KH.$('#sub').innerHTML = KH.esc(st.stage) + ' · صفحتك انت بس اللي بتشوفها' +
+      '<span class="code-line">كود الدخول: <b dir="ltr">' + KH.esc(st.code) + '</b></span>';
+    if (st.photo) KH.$('#avatar').innerHTML = '<img src="' + st.photo + '" alt="">';
+
+    var opened = KH.store.openedBy(st.code);
+    var nOpened = Object.keys(opened).length;
+    /* النسبة على عدد ألحان الكورس الكامل، مش على اللي اترفع بس */
+    var total = KH.courseTotal();
+    var pct = total ? Math.min(100, Math.round(nOpened / total * 100)) : 0;
+
+    var grades = KH.store.grades().filter(function (g) { return g.code === st.code; });
+    /* الدرجات الفاضية (تعليق من غير درجة) مش بتتحسب في المتوسط */
+    var graded = grades.filter(function (g) { return g.grade != null && g.grade !== ''; });
+    var sum = 0;
+    graded.forEach(function (g) { sum += Number(g.grade) || 0; });
+    var avg = graded.length ? (sum / graded.length) : null;
+
+    KH.$('#v-progress').textContent = KH.ar(pct);
+    KH.$('#b-progress').style.width = pct + '%';
+    KH.$('#v-opened').textContent = KH.ar(nOpened);
+    KH.$('#v-total').textContent = 'من ' + KH.ar(total);
+    KH.$('#b-opened').style.width = pct + '%';
+    KH.$('#v-avg').textContent = (avg == null ? '—' : KH.ar(avg.toFixed(1)));
+    KH.$('#b-avg').style.width = (avg == null ? 0 : avg * 10) + '%';
+
+    // شارات
+    /* «مسار كامل» مش هيتفتح على لحن أو اتنين — محتاج 3 ألحان على الأقل في المسار */
+    var fullTrack = D.TRACKS.some(function (t) {
+      var inT = D.HYMNS.filter(function (h) { return h.tr === t.id; });
+      return inT.length >= 3 && inT.every(function (h) { return opened[h.id]; });
+    });
+    var badges = [
+      { on: nOpened >= 1, t: 'أول لحن' },
+      { on: nOpened >= 5, t: '5 ألحان' },
+      { on: fullTrack, t: 'مسار كامل' },
+      { on: total > 0 && nOpened >= total, t: '100٪' }
+    ];
+    KH.$('#badges').innerHTML = badges.map(function (b) {
+      return '<div class="badge ' + (b.on ? 'on' : '') + '"><span class="dot">' + (b.on ? '✓' : '') + '</span>' + b.t + '</div>';
+    }).join('');
+
+    // مسارات
+    KH.$('#tracks').innerHTML = D.TRACKS.map(function (t) {
+      var inT = D.HYMNS.filter(function (h) { return h.tr === t.id; });
+      var c = inT.filter(function (h) { return opened[h.id]; }).length;
+      var tot = inT.length;
+      return '<div class="track"><div class="num">' + KH.ar(t.n) + '</div>' +
+        '<h3>' + KH.esc(t.title) + '</h3><div class="cnt">' + (tot ? (KH.ar(c) + ' من ' + KH.ar(tot) + ' متاح') : 'لسه فاضي') + '</div>' +
+        '<div class="bar"><i style="width:' + (tot ? Math.round(c / tot * 100) : 0) + '%"></i></div>' +
+        '<div class="pc">' + (!tot ? 'مستني أول لحن' : ((c === tot && tot >= 3) ? 'خلصته' : 'كمّل')) + '</div></div>';
+    }).join('');
+
+    // الدرجات
+    var rows = grades.slice().sort(function (a, b) { return b.at - a.at; }).map(function (g) {
+      var h = KH.hymn(g.hymn);
+      var hasG = g.grade != null && g.grade !== '';
+      return '<div class="grow"><div>' + KH.esc(h ? h.t : g.hymn) + '</div>' +
+        '<div class="g' + (hasG ? '' : ' none') + '">' + (hasG ? (KH.ar(g.grade) + ' من 10') : 'تعليق بس') + '</div>' +
+        '<div class="cm">' + KH.esc(g.comment || '') + '</div></div>';
+    }).join('');
+    if (!rows) {
+      rows = '<div class="grow"><div>لسه مفيش درجات</div><div class="g none">—</div>' +
+        '<div class="cm">افتح لحن، اسمعه، وبعدها اضغط «سمّع» وابعت للمعلم.</div></div>';
+    }
+    KH.$('#grades').innerHTML = rows;
+
+    // مزامنة اختيارية مع الشيت
+    if (KH.sync && KH.sync.pull) KH.sync.pull().then(function (res) {
+      if (!res || !res.ok) return;
+      (res.grades || []).forEach(function (g) {
+        if (g.code === st.code) KH.store.setGrade(g.code, g.hymn, g.grade, g.comment);
+      });
+    });
+  }
+
+  var CLOUD = !!(window.KHCloud && window.KHCloud.on());
+
+  /* تأخير بعد كل كود غلط — بيصعّب تخمين الكودات */
+  var LOCK_KEY = 'khors.studentlock.v1';
+  function lockGet() { try { return JSON.parse(sessionStorage.getItem(LOCK_KEY)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+  function lockSet(o) { try { sessionStorage.setItem(LOCK_KEY, JSON.stringify(o)); } catch (e) {} }
+  function lockWait() { var o = lockGet(); return Math.max(0, (o.until || 0) - Date.now()); }
+  function lockFail() {
+    var o = lockGet(); o.n = (o.n || 0) + 1;
+    var sec = Math.min(60, 3 * Math.pow(2, Math.min(o.n - 1, 5)));
+    o.until = Date.now() + sec * 1000; lockSet(o); return sec;
+  }
+  function codeErr(msg) {
+    var f = KH.$('#f-code');
+    f.querySelector('.errmsg').textContent = msg || 'الكود غلط أو مش موجود. اتأكد منه وجرّب تاني.';
+    f.classList.add('err');
+  }
+
+  function enter(d) {
+    KH.store.applyMe(d);
+    paint(KH.store.byCode(d.student.code));
+  }
+
+  var scode = KH.store.session();
+  if (CLOUD && scode) {
+    /* الجهاز ده ممكن يكون جديد: بنجيب بياناته من السيرفر */
+    window.KHCloud.me(scode).then(function (d) {
+      if (d) enter(d); else { KH.store.purgeLocal(scode); KH.store.clear(); showLogin(); }
+    });
+  } else {
+    var st = KH.me();
+    if (st) paint(st); else showLogin();
+  }
+
+  KH.$('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var w = lockWait();
+    if (w > 0) { codeErr('استنى ' + Math.ceil(w / 1000) + ' ثانية وجرّب تاني.'); return; }
+    var code = KH.$('#code').value.trim().toUpperCase();
+    if (CLOUD) {
+      window.KHCloud.me(code).then(function (d) {
+        if (!d) { codeErr('الكود غلط. استنى ' + lockFail() + ' ثانية وجرّب تاني.'); return; }
+        lockSet({ n: 0, until: 0 });
+        KH.$('#f-code').classList.remove('err');
+        KH.store.setSession(code);
+        enter(d);
+      });
+      return;
+    }
+    var found = KH.store.byCode(code);
+    if (!found) { KH.$('#f-code').classList.add('err'); return; }
+    KH.$('#f-code').classList.remove('err');
+    KH.store.setSession(code);
+    paint(found);
+  });
+
+  KH.$('#logout').addEventListener('click', function () {
+    KH.store.clear();
+    location.href = "course.html";
+  });
+});
+</script>
+</body>
+</html>
