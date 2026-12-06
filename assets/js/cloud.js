@@ -161,7 +161,7 @@
 
   window.KHCloud = {
     on: on, list: list, check: check, save: save, remove: remove, honor: honor,
-    getCode: getCode, setCode: setCode,
+    getCode: getCode, setCode: setCode, lock: lock,
     reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
