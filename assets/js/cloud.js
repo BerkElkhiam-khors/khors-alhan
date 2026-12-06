@@ -7,37 +7,36 @@
 (function () {
   'use strict';
   var C = (window.KHORS_CONFIG || {}).cloud || {};
-  var CODE_KEY = 'khors.admincode.v1';
-  /* جلسة المعلم: ساعتين من وقت كتابة الكود، وبعدين لازم يكتبه تاني.
-     القفل ده على الجهاز نفسه، والسيرفر كمان بيرفض أي طلب من غير الكود الصح. */
-  var CODE_TTL = 2 * 60 * 60 * 1000;
+  /* جلسة المعلم: تصريح مؤقت من السيرفر مدته ساعتين، في ذاكرة الصفحة بس.
+     الكود نفسه مش بيتحفظ على الجهاز، والتصريح بيروح أول ما تخرج من الصفحة
+     أو تعمل reload أو تقفل التاب. السيرفر بيلغي التصريح كمان. */
+  var TOK = null;
+  var OLD_KEY = 'khors.admincode.v1';
+  var OLD_FLAG = 'khors.admin.v1';
+  try { sessionStorage.removeItem(OLD_KEY); sessionStorage.removeItem(OLD_FLAG); } catch (e) {}
+  var DEV_KEY = 'khors.dev.v1';
+  function devId() {
+    try {
+      var d = localStorage.getItem(DEV_KEY);
+      if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(DEV_KEY, d); }
+      return d;
+    } catch (e) { return 'nodev'; }
+  }
 
   function on() { return !!(C.url && C.key); }
   function hdr() {
     return { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' };
   }
-  function getCode() {
+  function getCode() { return TOK || ''; }
+  /* القفل: التصريح بيتلغي على السيرفر فورًا (keepalive عشان يشتغل وقت الخروج) */
+  function lock() {
+    var t = TOK; TOK = null;
+    if (!t || !on()) return;
     try {
-      var raw = sessionStorage.getItem(CODE_KEY);
-      if (!raw) return '';
-      var o = JSON.parse(raw);
-      if (!o || !o.v || !o.exp || Date.now() > o.exp) {
-        sessionStorage.removeItem(CODE_KEY);
-        return '';
-      }
-      return String(o.v);
-    } catch (e) {
-      /* أي قيمة قديمة (من غير ميعاد) بتتشال ويطلب الكود من الأول */
-      try { sessionStorage.removeItem(CODE_KEY); } catch (e2) {}
-      return '';
-    }
-  }
-  function setCode(c) {
-    try {
-      if (c) sessionStorage.setItem(CODE_KEY, JSON.stringify({ v: String(c), exp: Date.now() + CODE_TTL }));
-      else sessionStorage.removeItem(CODE_KEY);
+      fetch(C.url + '/rest/v1/rpc/teacher_lock', { method: 'POST', keepalive: true, headers: hdr(), body: JSON.stringify({ p_token: t }) }).catch(function () {});
     } catch (e) {}
   }
+  function setCode() { lock(); }
 
   function rpc(name, body) {
     if (!on()) return Promise.resolve(null);
@@ -55,7 +54,13 @@
       .catch(function () { return null; });
   }
   /* true / false / null(مفيش اتصال) */
-  function check(code) { return rpc('check_teacher', { p_code: String(code || '') }); }
+  function check(code) {
+    if (String(code || '').length >= 32) return Promise.resolve(false);
+    return rpc('teacher_unlock', { p_code: String(code || ''), p_device: devId() }).then(function (r) {
+      if (r && r.ok && r.token) { TOK = r.token; return true; }
+      return false;
+    });
+  }
 
   /* ---------------- فيديو مرفوع على Storage ----------------
    الرفع والمسح بيعدّوا بتذكرة (ticket) السيرفر هو اللي بيدّيها بعد ما يتأكد
