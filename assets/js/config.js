@@ -44,4 +44,4 @@ window.KHORS_CONFIG = {
 
 /* تحميل المخزن المشترك (cloud.js) في كل الصفحات من غير ما نعدّل كل صفحة.
    لازم يتحمّل هنا، قبل app.js، عشان الألحان تتقرا من السيرفر أول ما الصفحة تفتح. */
-document.write('<script src="assets/js/cloud.js"><\/script>');
+/* cloud.js بيتحمّل بوسم script عادي في كل صفحة */
