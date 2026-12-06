@@ -18,6 +18,11 @@
     <h1>كورسات الألحان</h1>
     <p class="lead">كل كورس فيه مساراته وألحانه لوحده. اختار الكورس وهتلاقي المسارات والفيديوهات والنص
       ووضع التمرين جوه صفحته.</p>
+    <div class="facts">
+      <span>مسارين للألحان</span>
+      <span>لحن بصوت المعلم</span>
+      <span>درجة وتعليق لكل طالب</span>
+    </div>
   </section>
 
   <section class="sec">
@@ -35,9 +40,10 @@
         <div class="cc-body">
           <h3>كورس ألحان قداس عيد الميلاد 2027</h3>
           <p>مسارين: رفع بخور عشية وباكر عيد الميلاد، وقداس عيد الميلاد.</p>
+          <div class="cc-bar"><i id="cc-bar-i" style="width:0%"></i></div>
           <div class="cc-foot">
             <span class="chip gold" id="chip-count">…</span>
-            <span class="cc-go">افتح الكورس ←</span>
+            <span class="cc-btn">افتح الكورس ←</span>
           </div>
         </div>
       </a>
@@ -56,6 +62,12 @@ document.addEventListener('DOMContentLoaded', function () {
   function paint() {
     var n = D.HYMNS.length;
     KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'الألحان بتتضاف من لوحة المعلم';
+    var me = KH.me();
+    var opened = me ? KH.store.openedBy(me.code) : {};
+    var done = D.HYMNS.filter(function (h) { return opened[h.id]; }).length;
+    var pct = n ? Math.round(done / n * 100) : 0;
+    var bar = KH.$('#cc-bar-i');
+    if (bar) bar.style.width = pct + '%';
   }
   document.addEventListener('khors:catalog', paint);
   paint();
