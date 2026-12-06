@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.KHCloud.check(v).then(function (ok) {
       if (ok === true) {
         lockSet({ n: 0, until: 0 });
-        window.KHCloud.setCode(v);
+        
         KH.$('#f-gate').classList.remove('err');
         openPanel();
       } else if (ok === false) {
