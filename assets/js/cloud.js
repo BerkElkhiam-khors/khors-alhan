@@ -115,7 +115,7 @@
      كل حاجة بتعدّي من الدوال دي، والسيرفر هو اللي بيتأكد مين بيطلب. */
   function reg(p) {
     return rpc('register_student', {
-      p_name: p.name, p_stage: p.stage, p_age: p.age, p_phone: p.phone, p_photo: p.photo
+      p_name: p.name, p_stage: p.stage, p_age: p.age, p_phone: p.phone, p_photo: p.photo, p_force: !!p.force
     });
   }
   function me(code) { return rpc('student_me', { p_code: String(code || '') }); }
@@ -135,6 +135,11 @@
     return rpc('find_student', { p_name: String(name || ''), p_phone: String(phone || '') });
   }
 
+  /* في حساب بنفس رقم الموبايل؟ true / false، أو null لو الدالة مش متاحة */
+  function findPhone(phone) {
+    return rpc('find_student_phone', { p_phone: String(phone || '') });
+  }
+
   /* لوحة الشرف: أعلى 3 طلبة بالمتوسط — من غير أي بيانات تانية */
   function honor() {
     if (!on()) return Promise.reject(new Error('offline'));
@@ -152,7 +157,7 @@
   window.KHCloud = {
     on: on, list: list, check: check, save: save, remove: remove, honor: honor,
     getCode: getCode, setCode: setCode,
-    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent,
+    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
