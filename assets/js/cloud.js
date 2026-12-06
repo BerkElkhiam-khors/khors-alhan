@@ -36,7 +36,8 @@
       fetch(C.url + '/rest/v1/rpc/teacher_lock', { method: 'POST', keepalive: true, headers: hdr(), body: JSON.stringify({ p_token: t }) }).catch(function () {});
     } catch (e) {}
   }
-  function setCode() { lock(); }
+  /* setCode اتحذفت وظيفتها: التصريح في الذاكرة بس، ومفيش كود بيتحفظ. */
+  function setCode() { }
 
   function rpc(name, body) {
     if (!on()) return Promise.resolve(null);
