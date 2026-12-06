@@ -8,6 +8,7 @@
 <title>كورس ألحان قداس عيد الميلاد 2027 — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="courses">
@@ -19,12 +20,12 @@
     <div class="hero-art">
       <picture>
         <!-- الموبايل: قصّة على المغارة من غير النص اللي في الصورة، والعنوان مكتوب تحت -->
-        <source media="(max-width: 720px)" type="image/webp" srcset="assets/img/nativity-m-1000.webp">
-        <source media="(max-width: 720px)" srcset="assets/img/nativity-m-1000.jpg">
+        <source media="(max-width: 720px)" type="image/webp" srcset="assets/img/15-nativity-m-800.webp">
+        <source media="(max-width: 720px)" srcset="assets/img/16-nativity-m-800.jpg">
         <source type="image/webp"
           srcset="assets/img/nativity-1200.webp 1200w, assets/img/nativity-2400.webp 2400w"
           sizes="(max-width: 720px) 100vw, 1200px">
-        <img src="assets/img/nativity-1200.jpg"
+        <img fetchpriority="high" src="assets/img/nativity-1200.jpg"
           srcset="assets/img/nativity-1200.jpg 1200w, assets/img/nativity-2400.jpg 2400w"
           sizes="(max-width: 720px) 100vw, 1200px"
           width="2400" height="1350" alt="عيد الميلاد المجيد 2027" decoding="async">
@@ -69,9 +70,9 @@
 </main>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/cloud.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/sheet.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var D = KH.data, C = KH.cfg;
