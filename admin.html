@@ -20,7 +20,7 @@
         srcset="assets/img/logo-176.png 2x, assets/img/logo-352.png 3x" decoding="async">
       <div class="eyebrow">لوحة المعلم</div>
       <h1>ادخل بكود المعلم</h1>
-      <p class="lead">الصفحة دي للمعلم جرجس والخادم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
+      <p class="lead">الصفحة دي للمعلم والخادم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
     </div>
     <form class="form" id="gate-form" novalidate>
       <div class="field" id="f-gate">
@@ -30,13 +30,10 @@
       </div>
       <button class="btn primary" type="submit" style="width:100%">دخول</button>
     </form>
-    <div class="banner wine" id="demo-note" style="display:none">
+    <div class="banner wine" id="offline-note" style="display:none">
       <span>🔒</span>
-      <div><b>وضع التجربة.</b> كود المعلم لسه ما اتحطش في <code>assets/js/config.js</code>،
-        فأي حد معاه اللينك يقدر يدخل هنا. حط الكود قبل ما تبعت اللينك للطلبة.</div>
-    </div>
-    <div class="cta-row" id="demo-row" style="display:none">
-      <button class="btn ghost" id="demo-enter">ادخل وضع التجربة</button>
+      <div><b>لوحة المعلم محتاجة اتصال بالسيرفر.</b> الكود بيتأكد منه السيرفر،
+        ومن غير اتصال مفيش طريقة آمنة تفتح اللوحة. اتأكد من النت وحدّث الصفحة.</div>
     </div>
   </section>
 
@@ -45,7 +42,7 @@
     <div class="a-head">
       <div>
         <h2>لوحة المعلم</h2>
-        <div class="sub" style="font-size:12px;color:#6d6457">المعلم جرجس · كيرلس عاطف — الاتنين بس اللي بيدخلوا هنا</div>
+        <div class="sub" style="font-size:12px;color:#6d6457">المعلم · كيرلس عاطف — الاتنين بس اللي بيدخلوا هنا</div>
       </div>
       <div class="chips">
         <span class="chip wine">صور الطلبة هنا بس — مش في أي مكان عام</span>
@@ -72,10 +69,10 @@
     </div>
     <div class="atable" id="hymns-table"></div>
     <div class="note" id="space-note" style="display:none"></div>
-    <div class="note">لما جوجل شيت يتربط، الألحان دي بتتكتب في تاب <code>hymns</code>، والموقع بيقرا منه على كل الأجهزة.</div>
+    <div class="note">الألحان دي محفوظة على السيرفر، وبتظهر لكل الطلبة على أي جهاز.</div>
 
     <div class="cta-row">
-      <button class="btn ghost" id="logout">خروج</button>
+      <button class="btn ghost" id="logout">تسجيل خروج</button>
       <a class="btn ghost" href="honor.html">لوحة الشرف</a>
     </div>
   </section>
@@ -105,7 +102,7 @@
     <h3 id="hm-title">إضافة لحن</h3>
     <div class="field"><label for="hm-name">اسم اللحن</label>
       <input id="hm-name" type="text" placeholder="مثال: أيبارثينوس" autocomplete="off"></div>
-    <div class="field"><label for="hm-track">البلاي ليست</label>
+    <div class="field"><label for="hm-track">المسار</label>
       <select id="hm-track"></select></div>
     <div class="field"><label>الفيديو</label>
       <div id="hm-vmode" style="display:flex;border:1px solid #ddd3bf;border-radius:10px;overflow:hidden;background:#fff">
@@ -176,16 +173,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var CLOUD = !!(window.KHCloud && window.KHCloud.on());
 
-  if (KH.store.admin() && (!CLOUD || window.KHCloud.getCode())) openPanel();
+  if (KH.store.admin() && CLOUD && window.KHCloud.getCode()) openPanel();
   else {
     gate.style.display = 'block';
-    if (!CLOUD && !C.adminCode) {
-      KH.$('#demo-note').style.display = 'flex';
-      KH.$('#demo-row').style.display = 'flex';
+    if (!CLOUD) {
+      KH.$('#offline-note').style.display = 'flex';
+      KH.$('#gate-form').style.display = 'none';
     }
   }
 
-  KH.$('#demo-enter').addEventListener('click', function () { KH.store.setAdmin(true); openPanel(); });
+  /* ---------- تهدئة المحاولات ----------
+     كل محاولة غلط بتقصّر الفرصة على اللي بيجرّب أرقام بالعافية:
+     3 محاولات، بعدها استنى 5 ثواني، وبعدها الضعف لحد 60 ثانية. */
+  var LOCK_KEY = 'khors.adminlock.v1';
+  function lockGet() {
+    try { return JSON.parse(sessionStorage.getItem(LOCK_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function lockSet(v) { try { sessionStorage.setItem(LOCK_KEY, JSON.stringify(v)); } catch (e) {} }
+  function lockWait() {
+    var v = lockGet();
+    return v.until && v.until > Date.now() ? v.until - Date.now() : 0;
+  }
+  function lockFail() {
+    var v = lockGet();
+    var n = (v.n || 0) + 1;
+    var wait = 0;
+    if (n >= 3) wait = Math.min(60000, 5000 * Math.pow(2, n - 3));
+    lockSet({ n: n, until: Date.now() + wait });
+    return Math.ceil(wait / 1000);
+  }
+
   KH.$('#export-csv').addEventListener('click', exportCsv);
 
   KH.$('#gate-form').addEventListener('submit', function (e) {
@@ -193,24 +210,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var v = KH.$('#gate-code').value;
     var errEl = KH.$('#f-gate .errmsg');
     function bad(msg) { errEl.textContent = msg || 'الكود غلط.'; KH.$('#f-gate').classList.add('err'); }
-    if (CLOUD) {
-      // السيرفر هو اللي بيتأكد من الكود
-      window.KHCloud.check(v).then(function (ok) {
-        if (ok === true) {
-          window.KHCloud.setCode(v);
-          KH.$('#f-gate').classList.remove('err');
-          KH.store.setAdmin(true); openPanel();
-        } else if (ok === false) bad('الكود غلط.');
-        else bad('مفيش اتصال بالسيرفر، جرّب تاني.');
-      });
-      return;
-    }
-    if (C.adminCode && v === C.adminCode) {
-      KH.$('#f-gate').classList.remove('err');
-      KH.store.setAdmin(true); openPanel();
-    } else {
-      bad();
-    }
+    var wait = lockWait();
+    if (wait > 0) { bad('استنى ' + KH.ar(Math.ceil(wait / 1000)) + ' ثانية وجرّب تاني.'); return; }
+    if (!CLOUD) { bad('لوحة المعلم محتاجة اتصال بالسيرفر.'); return; }
+    // السيرفر هو اللي بيتأكد من الكود — مفيش كود مخزّن في الموقع نفسه
+    window.KHCloud.check(v).then(function (ok) {
+      if (ok === true) {
+        lockSet({ n: 0, until: 0 });
+        window.KHCloud.setCode(v);
+        KH.$('#f-gate').classList.remove('err');
+        KH.store.setAdmin(true); openPanel();
+      } else if (ok === false) {
+        var s = lockFail();
+        bad(s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.');
+      } else {
+        bad('مفيش اتصال بالسيرفر، جرّب تاني.');
+      }
+    });
   });
 
   KH.$('#logout').addEventListener('click', function () {
@@ -528,12 +544,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var openedToday = {};
     opens.forEach(function (o) { if (o.at >= today.getTime()) openedToday[o.code] = true; });
 
-    var sum = 0; grades.forEach(function (g) { sum += Number(g.grade) || 0; });
+    /* التعليق من غير درجة مش درجة — مش بيتحسب في المتوسط */
+    var graded = grades.filter(function (g) { return g.grade != null && g.grade !== ''; });
+    var sum = 0; graded.forEach(function (g) { sum += Number(g.grade) || 0; });
 
     KH.$('#s-students').textContent = KH.ar(students.length);
     KH.$('#s-today').textContent = KH.ar(Object.keys(openedToday).length);
-    KH.$('#s-grades').textContent = KH.ar(grades.length);
-    KH.$('#s-avg').textContent = grades.length ? KH.ar((sum / grades.length).toFixed(1)) : '—';
+    KH.$('#s-grades').textContent = KH.ar(graded.length);
+    KH.$('#s-avg').textContent = graded.length ? KH.ar((sum / graded.length).toFixed(1)) : '—';
 
     if (!students.length) {
       KH.$('#table').innerHTML = '<div class="arow"><div></div><div class="nm"><b>لسه مفيش طلبة</b>' +
@@ -543,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div class="sc">فتح</div><div class="sc">المتوسط</div></div>' +
       students.map(function (s) {
-        var mine = grades.filter(function (g) { return g.code === s.code; });
+        var mine = grades.filter(function (g) { return g.code === s.code && g.grade != null && g.grade !== ''; });
         var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
         var opens = KH.store.opens().filter(function (o) { return o.code === s.code; });
         var last = opens.length ? KH.hymn(opens[opens.length - 1].hymn) : null;
@@ -683,7 +701,8 @@ document.addEventListener('DOMContentLoaded', function () {
     students.forEach(function (s) {
       var mine = grades.filter(function (g) { return g.code === s.code; });
       var myOpens = opens.filter(function (o) { return o.code === s.code; });
-      var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
+      var gradedRows = mine.filter(function (g) { return g.grade != null && g.grade !== ''; });
+      var avg = gradedRows.length ? (gradedRows.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / gradedRows.length) : null;
       var lastAt = null, lastH = null;
       myOpens.forEach(function (o) {
         if (o.at && (lastAt === null || o.at > lastAt)) { lastAt = o.at; lastH = o.hymn; }
