@@ -595,3 +595,15 @@ footer{margin-top:46px;padding:20px 0 10px;border-top:1px solid var(--line-2);fo
   .hero-art img{aspect-ratio:2.35/1}
 }
 @media (min-width:760px){.hero-art img{aspect-ratio:2/1}}
+
+/* ---------- تباين أعلى + وصولية ---------- */
+.eyebrow{color:#8a6a1e}
+.track .cnt{color:#8a6a1e}
+.sec-head .hint,.note,.card .k,.grow .cm,footer{color:#6d6457}
+a:focus-visible,button:focus-visible,.btn:focus-visible,.nav a:focus-visible,.tabs button:focus-visible,
+.hymn:focus-visible,.mini:focus-visible,.course-card:focus-visible{outline:3px solid #8a2530;outline-offset:2px;border-radius:10px}
+.drawer{visibility:hidden;transition:transform .24s,visibility .24s}
+.drawer.on{visibility:visible}
+@media (max-width:759px){
+  .btn,.nav a,.tabs button,.mini-copy{min-height:44px}
+}
