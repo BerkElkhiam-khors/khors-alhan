@@ -79,7 +79,7 @@
       p_ext: ext || 'mp4', p_path: path || null
     });
   }
-  function usage() { return rpc('storage_usage', {}); }
+  function usage() { return rpc('storage_usage', { p_tcode: getCode() }); }
 
   /* الرفع بـ XHR عشان نعرف نسبة التقدم */
   function upload(path, file, onProgress) {
