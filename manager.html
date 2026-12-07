@@ -194,12 +194,12 @@
   function stuAct(code, a) {
     var s = STU.filter(function (x) { return x.code === code; })[0]; if (!s) return;
     if (a === 'blk') {
-      rpc('admin_block', { p_tcode: ATOK, p_code: code, p_blocked: !s.blocked }).then(function (r) { if (r === null) { KH.toast('ماحصلش'); return; } pStudents(); });
+      rpc('admin_block', { p_tcode: ATOK, p_code: code, p_blocked: !s.blocked }).then(function (r) { if (r !== true) { KH.toast('ماحصلش'); return; } pStudents(); });
     } else if (a === 'del') {
       confirmBox('حذف الطالب «' + s.name + '»', 'هيتحمّل ملف نسخة احتياطية بكل البيانات الأول، وبعدين الطالب ودرجاته وفتحاته ونقاطه هيتمسحوا نهائي.', 'حمّل نسخة واحذف', function () {
         backup('before-delete').then(function (ok) {
           if (!ok) return;
-          rpc('adm_set_points', { p_atok: ATOK, p_code: code, p_points: null }).then(function () { return rpc('delete_student', { p_tcode: ATOK, p_code: code }); }).then(function () { KH.toast('اتحذف'); pStudents(); });
+          rpc('adm_set_points', { p_atok: ATOK, p_code: code, p_points: null }).then(function () { return rpc('delete_student', { p_tcode: ATOK, p_code: code }); }).then(function (r) { if (r !== true) { KH.toast('الحذف ماحصلش — جرّب تاني'); return; } KH.toast('اتحذف'); pStudents(); });
         });
       });
     } else {
