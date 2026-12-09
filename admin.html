@@ -71,6 +71,13 @@
       <div class="chips"><button class="btn primary small" id="hymn-add">+ إضافة لحن</button></div>
     </div>
     <div class="atable" id="hymns-table"></div>
+    <div class="a-head" style="margin-top:26px">
+      <div>
+        <h2>تصنيف السطور</h2>
+        <div class="sub" style="font-size:12px;color:#6d6457">سطر سطر: قول مين بيقوله. ده اللي بيخلّي «دورك انت» يشتغل في وضع التمرين.</div>
+      </div>
+    </div>
+    <div id="tag-box"></div>
     <div class="note" id="space-note" style="display:none"></div>
     <div class="note">الألحان دي محفوظة على السيرفر، وبتظهر لكل الطلبة على أي جهاز.</div>
 
@@ -946,6 +953,120 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+</script>
+
+<script>
+(function () {
+  var cur = null, idx = 0, lines = [], tmr = null, wired = false;
+  function esc(v) { return window.KH ? KH.esc(v) : String(v == null ? '' : v); }
+  function ar(n) { return window.KH ? KH.ar(n) : String(n); }
+  function hymns() { return (window.KH && KH.data && KH.data.HYMNS) || []; }
+  function byId(id) { var l = hymns(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function taggedIn(arr) { return (arr || []).filter(function (l) { return l.w !== 'a'; }).length; }
+  function saveSoon() {
+    if (tmr) clearTimeout(tmr);
+    tmr = setTimeout(function () { tmr = null; if (cur) KH.catalog.update(cur, { lines: lines }); }, 900);
+  }
+  function paintChooser() {
+    var box = KH.$('#tag-box'); if (!box) return;
+    var list = hymns();
+    if (!list.length) {
+      box.innerHTML = '<div class="empty-card"><div class="ec-i">♪</div><b>مفيش ألحان</b><span>ضيف لحن الأول من فوق، وبعدها تقدر تصنّف سطوره.</span></div>';
+      return;
+    }
+    box.innerHTML = '<div class="chips">' + list.map(function (h) {
+      var n = (h.id === cur) ? taggedIn(lines) : taggedIn(h.lines);
+      var tot = (h.id === cur) ? lines.length : (h.lines || []).length;
+      return '<button class="btn small ' + (h.id === cur ? 'primary' : 'ghost') + '" data-tag="' + esc(h.id) + '">' +
+        esc(h.t) + ' — ' + ar(n) + ' من ' + ar(tot) + '</button>';
+    }).join('') + '</div><div id="tag-ui" style="margin-top:14px"></div>';
+    if (cur) paintLine();
+  }
+  function paintLine() {
+    var ui = KH.$('#tag-ui'); if (!ui) return;
+    var h = byId(cur);
+    if (!h || !lines.length) {
+      ui.innerHTML = '<div class="empty-card"><b>اللحن ده مفيهوش سطور</b><span>ضيف نص اللحن من «تعديل» في اللستة فوق، وبعدها ارجع هنا.</span></div>';
+      return;
+    }
+    if (idx >= lines.length) {
+      ui.innerHTML = '<div class="empty-card"><div class="ec-i">✓</div><b>خلصت اللحن كله</b>' +
+        '<span>اتحدد ' + ar(taggedIn(lines)) + ' سطر من ' + ar(lines.length) + '. باقي السطور «الكل».</span>' +
+        '<div style="margin-top:10px"><button class="btn ghost small" data-tag-go="' + esc(cur) + '">راجع من الأول</button></div></div>';
+      return;
+    }
+    var l = lines[idx] || { w: 'a', x: '' };
+    var pc = Math.round((idx + 1) / lines.length * 100);
+    ui.innerHTML =
+      '<div class="stat" style="width:100%;display:block">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;color:#6d6457;font-weight:700">' +
+          '<span>سطر ' + ar(idx + 1) + ' من ' + ar(lines.length) + '</span>' +
+          '<span>اتحدد ' + ar(taggedIn(lines)) + ' من ' + ar(lines.length) + '</span>' +
+        '</div>' +
+        '<div class="bar" style="margin:8px 0 14px"><i style="width:' + pc + '%"></i></div>' +
+        '<div style="font-size:19px;font-weight:800;line-height:1.8;margin:6px 0 16px">' + esc(l.x) + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn ' + (l.w === 'm' ? 'primary' : 'ghost') + '" data-set="m" style="flex:1 1 30%">المعلم</button>' +
+          '<button class="btn ' + (l.w === 'c' ? 'primary' : 'ghost') + '" data-set="c" style="flex:1 1 30%">الخورس</button>' +
+          '<button class="btn ' + (l.w === 'a' ? 'primary' : 'ghost') + '" data-set="a" style="flex:1 1 30%">الكل</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">' +
+          '<button class="btn ghost small" data-next="1">التالي</button>' +
+          '<button class="btn ghost small" data-next="-1">اللي فات</button>' +
+          '<span style="font-size:11.5px;color:#8a8071">«الكل» معناها السطر مش محتاج تحديد.</span>' +
+        '</div>' +
+      '</div>';
+  }
+  function open(id) {
+    var h = byId(id); if (!h) return;
+    cur = id;
+    lines = (h.lines || []).map(function (l) { return { w: l.w || 'a', x: String(l.x == null ? '' : l.x) }; });
+    idx = 0;
+    for (var i = 0; i < lines.length; i++) { if (lines[i].w === 'a') { idx = i; break; } }
+    paintChooser();
+  }
+  function wire() {
+    if (wired) return;
+    var box = KH.$('#tag-box'); if (!box) return;
+    wired = true;
+    box.addEventListener('click', function (e) {
+      var go = e.target.closest('[data-tag-go]');
+      if (go) { idx = 0; paintLine(); return; }
+      var b = e.target.closest('[data-tag]');
+      if (b) { open(b.getAttribute('data-tag')); return; }
+      var set = e.target.closest('[data-set]');
+      if (set && cur && idx < lines.length) {
+        lines[idx].w = set.getAttribute('data-set');
+        saveSoon();
+        idx++;
+        paintLine();
+        paintCounts();
+        return;
+      }
+      var nx = e.target.closest('[data-next]');
+      if (nx) { idx = Math.max(0, Math.min(lines.length, idx + (Number(nx.getAttribute('data-next')) || 1))); paintLine(); }
+    });
+  }
+  function paintCounts() {
+    KH.$$('#tag-box [data-tag]').forEach(function (b) {
+      var h = byId(b.getAttribute('data-tag')); if (!h) return;
+      var n = (h.id === cur) ? taggedIn(lines) : taggedIn(h.lines);
+      var tot = (h.id === cur) ? lines.length : (h.lines || []).length;
+      b.textContent = h.t + ' — ' + ar(n) + ' من ' + ar(tot);
+    });
+  }
+  document.addEventListener('khors:catalog', function () {
+    if (!KH.$('#tag-box')) return;
+    wire();
+    if (!cur) paintChooser(); else paintCounts();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var panel = KH.$('#panel'); if (!panel) return;
+    function maybe() { if (panel.style.display !== 'none' && panel.style.display !== '') { wire(); paintChooser(); } }
+    try { new MutationObserver(maybe).observe(panel, { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+    maybe();
+  });
+})();
 </script>
 </body>
 </html>
