@@ -196,6 +196,12 @@
       });
   }
 
+  /* علامة «خلصت اللحن» على السيرفر: قراءة علامات الطالب وكتابة علامة واحدة بكوده هو بس */
+  function doneList(code) { return rpc('student_done', { p_code: String(code || '') }); }
+  function setDone(code, hymn, on) {
+    return rpc('mark_done', { p_code: String(code || ''), p_hymn: String(hymn || ''), p_on: !!on });
+  }
+
   function save(item) { return rpc('save_hymn', { p_code: getCode(), p_hymn: item }); }
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
 
@@ -204,7 +210,7 @@
     getCode: getCode, memCode: memCode, role: role, isAdmin: isAdmin, lastError: function () { return LAST; },
     setCode: setCode, lock: lock,
     settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration,
-    reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
+    reg: reg, me: me, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
