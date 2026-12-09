@@ -533,3 +533,31 @@
     window.addEventListener('resize', soon);
   });
 })();
+
+
+/* ============================================================
+   آخر موضع سماع + الألحان اللي الطالب خلّصها.
+   بتتخزن على الجهاز نفسه، لكل كود طالب على حدة (والزائر باسم guest).
+   ============================================================ */
+(function () {
+  var P = 'khors.pos.v1:', D = 'khors.done.v1:';
+  function who() {
+    var c = '';
+    try { c = (window.KH && KH.store && KH.store.session && KH.store.session()) || ''; } catch (e) {}
+    return c || 'guest';
+  }
+  function get(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  window.KHPOS = {
+    who: who,
+    getPos: function () { return get(P + who(), null); },
+    setPos: function (o) { set(P + who(), o); },
+    done: function () { var a = get(D + who(), []); return Array.isArray(a) ? a : []; },
+    markDone: function (id) {
+      var a = window.KHPOS.done();
+      if (a.indexOf(id) < 0) { a.push(id); set(D + who(), a); }
+      return a;
+    },
+    isDone: function (id) { return window.KHPOS.done().indexOf(id) >= 0; }
+  };
+})();
