@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f7f2e8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://eauyqlywglpqyamcspdf.supabase.co; font-src 'self'; media-src 'self' blob: https://eauyqlywglpqyamcspdf.supabase.co; connect-src 'self' https://eauyqlywglpqyamcspdf.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>لوحة المعلم — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="admin">
+<script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
+
+<main class="wrap">
+  <!-- قفل -->
+  <section id="gate" style="display:none">
+    <div class="hero" style="padding-bottom:0">
+      <img class="gate-logo" src="assets/img/13-logo-88.webp" alt="" width="72" height="72" sizes="72px"
+        srcset="assets/img/13-logo-88.webp 1x, assets/img/14-logo-132.webp 2x" decoding="async">
+      <div class="eyebrow">لوحة المعلم</div>
+      <h1>ادخل بكود المعلم</h1>
+      <p class="lead">الصفحة دي للمعلم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
+    </div>
+    <form class="form" id="gate-form" novalidate>
+      <div class="field" id="f-gate">
+        <label for="gate-code">كود الدخول</label>
+        <input id="gate-code" type="password" autocomplete="off" placeholder="••••••">
+        <div class="errmsg">الكود غلط.</div>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%">دخول</button>
+    </form>
+    <div class="banner wine" id="offline-note" style="display:none">
+      <span>🔒</span>
+      <div><b>لوحة المعلم محتاجة اتصال بالسيرفر.</b> الكود بيتأكد منه السيرفر،
+        ومن غير اتصال مفيش طريقة آمنة تفتح اللوحة. اتأكد من النت وحدّث الصفحة.</div>
+    </div>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="panel" style="display:none">
+    <div class="a-head">
+      <div>
+        <h2>لوحة المعلم</h2>
+      </div>
+      <div class="chips">
+        <span class="chip wine">صور الطلبة هنا بس — مش في أي مكان عام</span>
+        <a class="btn small ghost" id="to-manager" href="manager.html" style="font-size:12px">لوحة الأدمن</a><button class="btn small ghost" id="export-csv" type="button" style="font-size:12px">تصدير نسخة (CSV)</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="s-students">0</b><span>طالب مسجّل</span></div>
+      <div class="stat"><b id="s-today">0</b><span>فتحوا لحن النهاردة</span></div>
+      <div class="stat"><b id="s-grades">0</b><span>درجة اتكتبت</span></div>
+      <div class="stat"><b id="s-avg">—</b><span>متوسط الدرجات</span></div>
+    </div>
+
+    <div class="atable" id="table"></div>
+    <div class="note">الفتحة بتتسجل لحظة ما الطالب يفتح صفحة اللحن، قبل التسميع. اضغط على اسم الطالب تكتب الدرجة والتعليق.</div>
+
+    <div class="a-head" style="margin-top:26px">
+      <div>
+        <h2>الألحان</h2>
+        <div class="sub" style="font-size:12px;color:#6d6457">دي اللستة اللي الطلبة بيشوفوها. ضيف، عدّل، أو احذف — من الموبايل.</div>
+      </div>
+      <div class="chips"><button class="btn primary small" id="hymn-add">+ إضافة لحن</button></div>
+    </div>
+    <div class="atable" id="hymns-table"></div>
+    <div class="note" id="space-note" style="display:none"></div>
+    <div class="note">الألحان دي محفوظة على السيرفر، وبتظهر لكل الطلبة على أي جهاز.</div>
+
+    <div class="cta-row">
+      <button class="btn ghost" id="logout">تسجيل خروج</button>
+      <a class="btn ghost" href="honor.html">لوحة الشرف</a>
+    </div>
+  </section>
+</main>
+
+<div class="dscrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="avatar" id="d-av">صورة</div>
+    <div><h4 id="d-name">…</h4><div class="sub" id="d-sub"></div></div>
+    <button class="x" id="d-x" aria-label="قفل">✕</button>
+  </div>
+  <div class="dcode">
+    <span>كود الدخول</span>
+    <b id="d-code">—</b>
+    <button class="mini-copy" id="d-copy" type="button">نسخ</button>
+  </div>
+  <div id="d-rows"></div>
+  <button class="btn primary" id="d-save">احفظ الدرجات والتعليقات</button>
+  <div class="privnote">الصورة والاسم والتليفون بيظهروا للأدمنز الاتنين بس. الصور متخزنة مع بيانات الطالب،
+    ومفيش لينك عام يفتحها.</div>
+  <button class="btn ghost" id="d-close">قفل</button>
+  <div class="d-danger" id="d-danger">
+    <div class="strip-t">إدارة الحساب</div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small ghost" id="d-block" type="button">حظر الحساب</button>
+      <button class="btn small ghost danger" id="d-delete" type="button">حذف الحساب</button>
+    </div>
+    <div class="privnote" id="d-danger-note" style="display:none;margin-top:8px">الحظر والحذف بكود الأدمن بس. انت داخل بكود المعلم، فمش ظاهرين لك.</div>
+  </div>
+</aside>
+
+<div class="modal" id="hmodal">
+  <div class="box">
+    <h3 id="hm-title">إضافة لحن</h3>
+    <div class="field" id="f-name"><label for="hm-name">اسم اللحن</label>
+      <input id="hm-name" type="text" placeholder="مثال: أيبارثينوس" autocomplete="off">
+      <div class="errmsg" id="hm-err"></div></div>
+    <div class="field"><label for="hm-track">المسار</label>
+      <select id="hm-track"></select></div>
+    <div class="field"><label>الفيديو</label>
+      <div id="hm-vmode" style="display:flex;border:1px solid #ddd3bf;border-radius:10px;overflow:hidden;background:#fff">
+        <button type="button" class="vseg on" data-mode="yt"
+          style="flex:1;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;border:0;background:#8a2530;color:#fff;cursor:pointer">لينك يوتيوب</button>
+        <button type="button" class="vseg" data-mode="up"
+          style="flex:1;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;border:0;background:#fff;color:#6d6457;cursor:pointer">رفع فيديو من الموبايل</button>
+      </div>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">الطريقتين بيشتغلوا بنفس الشكل في صفحة اللحن.</div></div>
+    <div class="field" id="f-yt"><label for="hm-yt">لينك اليوتيوب (أو كود الفيديو)</label>
+      <input id="hm-yt" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off">
+      <div class="hint" style="font-size:11.5px;color:#6d6457">سيبها فاضية لو الفيديو لسه ما اترفعش — هيتحط بعدين بالتعديل.</div></div>
+    <div class="field" id="f-up" style="display:none">
+      <label for="hm-file">ملف الفيديو من الموبايل</label>
+      <input id="hm-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp,video/*">
+      <div class="hint" style="font-size:11.5px;color:#6d6457" id="hm-fhint">أقصى حجم 20 ميجا للملف الواحد.</div>
+      <div id="hm-bar" style="display:none;height:8px;border-radius:6px;background:#eee6d6;overflow:hidden;margin-top:8px">
+        <i id="hm-bari" style="display:block;height:100%;width:0;background:#3f6b46;transition:width .2s"></i></div>
+      <div class="hint" id="hm-ustate" style="font-size:11.5px;color:#6d6457"></div>
+    </div>
+    <div class="field"><label for="hm-who">مين بيقوله</label>
+      <select id="hm-who">
+        <option value="a">الكل</option>
+        <option value="m">المعلم</option>
+        <option value="c">الخورس</option>
+      </select></div>
+    <div class="field"><label for="hm-ord">الترتيب في اللستة</label>
+      <input id="hm-ord" type="number" min="1" step="1" placeholder="1" inputmode="numeric"></div>
+    <div class="field"><label for="hm-kind">نوع اللحن (اختياري)</label>
+      <input id="hm-kind" type="text" list="hm-kinds" placeholder="برمون، ذكصولوجية، مرد إنجيل…" autocomplete="off">
+      <datalist id="hm-kinds">
+        <option>برمون</option><option>ذكصولوجية</option><option>مرد إنجيل</option>
+        <option>مرد مزمور</option><option>هيتينية</option><option>أسبسمس</option><option>توزيع</option>
+      </datalist>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">بيظهر جنب اسم اللحن في صفحة اللحن والكورس.</div></div>
+    <div class="field"><label for="hm-voice">مين بيغني في الفيديو (اختياري)</label>
+      <input id="hm-voice" type="text" placeholder="مثال: بولا منير" autocomplete="off">
+      <div class="hint" style="font-size:11.5px;color:#6d6457">لو سبتها فاضية، الصفحة بتقول «صوت المعلم» من غير اسم. لو الفيديو بصوت حد تاني، اكتب اسمه هنا.</div></div>
+    <div class="field"><label for="hm-dur">مدة الفيديو (اختياري)</label>
+      <input id="hm-dur" type="text" placeholder="4:35" inputmode="numeric" autocomplete="off">
+      <div class="hint" style="font-size:11.5px;color:#6d6457">بتتسجل لوحدها أول ما حد يشغّل الفيديو. اكتبها هنا بس لو عايز تحددها بنفسك.</div></div>
+    <div class="field"><label>مين بيقول كل سطر</label>
+      <div class="hint" style="font-size:11.5px;color:#6d6457;margin-bottom:8px">دي الحاجة اللي بتخلي وضع التمرين يعرف إمتى دور الخورس. اختار لكل سطر: المعلم لوحده، الخورس لوحده، ولا الكل.</div>
+      <div class="lbulk">
+        <span>طبّق على كل السطور:</span>
+        <button type="button" class="btn small ghost" data-all="m">المعلم</button>
+        <button type="button" class="btn small ghost" data-all="c">الخورس</button>
+        <button type="button" class="btn small ghost" data-all="a">الكل</button>
+      </div>
+      <div id="hm-lines-wrap"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn small ghost" id="hm-addline">+ زوّد سطر</button>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="font-size:12px;font-weight:800;color:#5b2c33;cursor:pointer">لصق نص كامل مرة واحدة</summary>
+        <textarea id="hm-bulk" rows="4" placeholder="الصق نص اللحن هنا، كل سطر في سطر لوحده" style="margin-top:8px"></textarea>
+        <div class="hint" style="font-size:11.5px;color:#6d6457">الزرار ده بيضيف السطور دي في آخر اللستة (مش بيلمس السطور اللي فوق). بعد كده تحدد مين بيقول كل سطر.</div>
+        <button type="button" class="btn small ghost" id="hm-bulk-add" style="margin-top:8px">ضيف السطور دي</button>
+      </details>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="hm-save">حفظ</button>
+      <button class="btn ghost" id="hm-cancel">قفل</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/cloud.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var C = KH.cfg, D = KH.data;
+  var gate = KH.$('#gate'), panel = KH.$('#panel');
+
+  function openPanel() {
+    gate.style.display = 'none';
+    panel.style.display = 'block';
+    applyRole();
+    loadStudents();
+    paintHymns();
+    refreshSpace();
+  }
+
+  /* الحذف والحظر والحاجات التخريبية بكود الأدمن بس.
+     لو الكودين زي بعض (زي ما انت مختار)، الكود بيفتح الاتنين — لكن أول ما
+     تفصلهم من «الأكواد» في لوحة الأدمن، كود المعلم بيبقى للدرجات بس. */
+  function isAdmin() { return !!(window.KHCloud && window.KHCloud.isAdmin && window.KHCloud.isAdmin()); }
+  function applyRole() {
+    var adm = isAdmin();
+    var tm = KH.$('#to-manager'); if (tm) tm.style.display = adm ? '' : 'none';
+    var del = KH.$('#d-delete'); if (del) del.style.display = adm ? '' : 'none';
+    var blk = KH.$('#d-block'); if (blk) blk.style.display = adm ? '' : 'none';
+    var note = KH.$('#d-danger-note'); if (note) note.style.display = adm ? 'none' : 'block';
+    var dd = KH.$('#d-danger'); if (dd) dd.style.display = '';
+  }
+
+  /* الطلبة من السيرفر — مش من الموبايل، عشان تبان من أي جهاز */
+  function loadStudents() {
+    if (!(window.KHCloud && window.KHCloud.on())) { paint(); return; }
+    var tb = KH.$('#table');
+    if (tb) tb.innerHTML = '<div class="arow"><div></div><div class="nm"><b>بيحمّل الطلبة…</b></div><div></div></div>';
+    window.KHCloud.students().then(function (rows) {
+      if (!Array.isArray(rows)) {
+        KH.toast('مش قادر يجيب الطلبة — اتأكد من النت');
+        ['#s-students', '#s-today', '#s-grades', '#s-avg'].forEach(function (id) { var el = KH.$(id); if (el) el.textContent = '—'; });
+        var tb2 = KH.$('#table');
+        if (tb2) {
+          tb2.innerHTML = '<div class="arow"><div></div><div class="nm"><b>مش قادر يجيب الطلبة</b>' +
+            '<small>اتأكد من النت وجرّب تاني.</small>' +
+            '<button type="button" class="btn small" id="retry-students">جرّب تاني</button></div><div></div></div>';
+          var rb = KH.$('#retry-students');
+          if (rb) rb.addEventListener('click', loadStudents);
+        }
+        return;
+      }
+      KH.store.applyAll(rows);
+      paint();
+    });
+  }
+
+  var CLOUD = !!(window.KHCloud && window.KHCloud.on());
+
+  try { sessionStorage.removeItem('khors.admin.v1'); } catch (e) {}
+  if (CLOUD && window.KHCloud.memCode && window.KHCloud.memCode()) openPanel();
+  else {
+    gate.style.display = 'block';
+    if (!CLOUD) {
+      KH.$('#offline-note').style.display = 'flex';
+      KH.$('#gate-form').style.display = 'none';
+    }
+  }
+
+  /* ---------- تهدئة المحاولات ----------
+     كل محاولة غلط بتقصّر الفرصة على اللي بيجرّب أرقام بالعافية:
+     3 محاولات، بعدها استنى 5 ثواني، وبعدها الضعف لحد 60 ثانية. */
+  var LOCK_KEY = 'khors.adminlock.v1';
+  function lockGet() {
+    try { return JSON.parse(sessionStorage.getItem(LOCK_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function lockSet(v) { try { sessionStorage.setItem(LOCK_KEY, JSON.stringify(v)); } catch (e) {} }
+  function lockWait() {
+    var v = lockGet();
+    return v.until && v.until > Date.now() ? v.until - Date.now() : 0;
+  }
+  function lockFail() {
+    var v = lockGet();
+    var n = (v.n || 0) + 1;
+    var wait = 0;
+    if (n >= 3) wait = Math.min(60000, 5000 * Math.pow(2, n - 3));
+    lockSet({ n: n, until: Date.now() + wait });
+    return Math.ceil(wait / 1000);
+  }
+
+  KH.$('#export-csv').addEventListener('click', exportCsv);
+  /* الخروج أو إغلاق التاب يلغي التصريح على السيرفر */
+  window.addEventListener('pagehide', function () { if (window.KHCloud) window.KHCloud.lock(); });
+  window.addEventListener('beforeunload', function () { if (window.KHCloud) window.KHCloud.lock(); });
+
+  KH.$('#gate-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = KH.$('#gate-code').value;
+    var errEl = KH.$('#f-gate .errmsg');
+    function bad(msg) { errEl.textContent = msg || 'الكود غلط.'; KH.$('#f-gate').classList.add('err'); }
+    var wait = lockWait();
+    if (wait > 0) { bad('استنى ' + KH.ar(Math.ceil(wait / 1000)) + ' ثانية وجرّب تاني.'); return; }
+    if (!CLOUD) { bad('لوحة المعلم محتاجة اتصال بالسيرفر.'); return; }
+    // السيرفر هو اللي بيتأكد من الكود — مفيش كود مخزّن في الموقع نفسه
+          window.KHCloud.check(v).then(function (ok) {
+      if (ok === true) {
+        lockSet({ n: 0, until: 0 });
+        KH.$('#f-gate').classList.remove('err');
+        openPanel();
+        return;
+      }
+      var e = (window.KHCloud.lastError && window.KHCloud.lastError()) || {};
+      if (e.locked) { bad(e.error || 'محاولات كتير — استنى شوية وجرّب تاني.'); return; }
+      if (!e.error || e.error.indexOf('مفيش') === 0) { bad(e.error || 'مفيش اتصال بالسيرفر، جرّب تاني.'); return; }
+      var s = lockFail();
+      var left = (e.left != null && e.left > 0) ? (' فاضل ' + KH.ar(e.left) + ' محاولات.') : '';
+      bad((s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.') + left);
+    });
+  });
+
+  KH.$('#logout').addEventListener('click', function () {
+    if (window.KHCloud) window.KHCloud.lock(); location.reload();
+  });
+
+  /* ---------------- إدارة الألحان ---------------- */
+  var editing = null;
+  var vmode = 'yt';        /* yt = لينك يوتيوب، up = رفع فيديو */
+  var pendingVid = '';     /* مسار الفيديو المرفوع المحفوظ للحن */
+  var pendingName = '';
+  var chosenFile = null;
+
+  var MAXB = (window.KHCloud && window.KHCloud.maxMb ? window.KHCloud.maxMb : 20) * 1024 * 1024;
+  var MAXMB = window.KHCloud && window.KHCloud.maxMb ? window.KHCloud.maxMb : 20;
+  var OKEXT = ['mp4', 'mov', 'webm', 'm4v', '3gp', 'mpeg', 'mpg'];
+
+  function mb(n) { return Math.round(n / 1048576 * 10) / 10; }
+  function fileExt(f) { return String(f.name || '').split('.').pop().toLowerCase(); }
+  function checkFile(f) {
+    var ext = fileExt(f);
+    if (OKEXT.indexOf(ext) < 0) {
+      return 'الملف ده مش فيديو (.‏' + ext + '). اختار فيديو بصيغة mp4 أو mov أو webm.';
+    }
+    if (f.size > MAXB) {
+      return 'الملف كبير: ' + KH.ar(mb(f.size)) + ' ميجا، والحد الأقصى ' + KH.ar(MAXMB) +
+        ' ميجا. صغّر الفيديو، أو ارفعه على يوتيوب وحط اللينك هنا.';
+    }
+    return '';
+  }
+
+  function setVMode(m) {
+    vmode = m;
+    KH.$$('#hm-vmode .vseg').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === m;
+      b.classList.toggle('on', on);
+      b.style.background = on ? '#8a2530' : '#fff';
+      b.style.color = on ? '#fff' : '#6d6457';
+    });
+    KH.$('#f-yt').style.display = m === 'yt' ? '' : 'none';
+    KH.$('#f-up').style.display = m === 'up' ? '' : 'none';
+    paintUploadState();
+  }
+
+  function paintUploadState() {
+    var el = KH.$('#hm-ustate');
+    if (!el) return;
+    if (chosenFile) {
+      el.textContent = 'الملف المختار: ' + chosenFile.name + ' — ' + KH.ar(mb(chosenFile.size)) + ' ميجا';
+    } else if (pendingVid) {
+      el.textContent = 'فيه فيديو مرفوع للحن ده' + (pendingName ? ' (' + pendingName + ')' : '') +
+        '. لو اخترت ملف جديد، هيتشال القديم ويتحط الجديد.';
+    } else {
+      el.textContent = 'مفيش ملف مختار.';
+    }
+    KH.$('#hm-bar').style.display = 'none';
+    KH.$('#hm-bari').style.width = '0';
+  }
+
+  /* المساحة الفاضية في الخطة المجانية */
+  function refreshSpace() {
+    if (!window.KHCloud || !window.KHCloud.on()) return;
+    window.KHCloud.usage().then(function (u) {
+      var box = KH.$('#space-note');
+      if (!box) return;
+      if (!u || u.used == null) { box.style.display = 'none'; return; }
+      var used = Math.round(u.used / 1048576);
+      var lim = Math.round((u.limit || 1073741824) / 1048576);
+      var free = Math.max(0, lim - used);
+      box.style.display = 'block';
+      box.innerHTML = 'مساحة الفيديوهات في الخطة المجانية: مستخدم <b>' + KH.ar(used) + ' ميجا</b> من ' +
+        KH.ar(lim) + ' ميجا — فاضي <b>' + KH.ar(free) + ' ميجا</b>، يعني حوالي ' +
+        KH.ar(Math.floor(free / MAXMB)) + ' فيديو بحجم ' + KH.ar(MAXMB) + ' ميجا.';
+    });
+  }
+
+  /* رسالة الغلط بتتحط تحت الحقل اللي فيه المشكلة، مش في آخر الفورم */
+  function showErr(msg, fieldId) {
+    var errEl = KH.$('#hm-err');
+    var target = (fieldId ? KH.$(fieldId) : null) || KH.$('#f-name');
+    KH.$$('#hmodal .field').forEach(function (f) { f.classList.remove('err'); });
+    if (target) {
+      if (errEl.parentNode !== target) target.appendChild(errEl);
+      target.classList.add('err');
+    }
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+  function hideErr() {
+    KH.$('#hm-err').style.display = 'none';
+    KH.$$('#hmodal .field').forEach(function (f) { f.classList.remove('err'); });
+  }
+
+  KH.$('#hm-vmode').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.vseg') : null;
+    if (!b) return;
+    setVMode(b.getAttribute('data-mode'));
+  });
+
+  KH.$('#hm-file').addEventListener('change', function () {
+    var f = this.files && this.files[0] ? this.files[0] : null;
+    chosenFile = f;
+    var bad = f ? checkFile(f) : '';
+    if (bad) {
+      showErr(bad, '#f-up');
+      chosenFile = null; this.value = '';
+    } else {
+      hideErr();
+    }
+    paintUploadState();
+  });
+
+  /* سطور اللحن: اختيار «مين بيقوله» لكل سطر */
+  KH.$('#hm-lines-wrap').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var row = b.closest('.lrow'); if (!row) return;
+    var i = +row.getAttribute('data-i');
+    if (b.hasAttribute('data-del')) {
+      if (!editLines[i]) return;
+      editLines.splice(i, 1);
+      renderLines();
+      return;
+    }
+    var w = b.getAttribute('data-w'); if (!w) return;
+    if (editLines[i]) editLines[i].w = w;
+    Array.prototype.forEach.call(row.querySelectorAll('.wseg'), function (x) { x.classList.toggle('on', x === b); });
+  });
+  KH.$('#hm-lines-wrap').addEventListener('input', function (e) {
+    var t = e.target.closest ? e.target.closest('.lt') : null; if (!t) return;
+    var row = t.closest('.lrow'); var i = +row.getAttribute('data-i');
+    if (editLines[i]) editLines[i].x = t.value;
+    t.style.height = 'auto';
+    t.style.height = Math.min(160, t.scrollHeight) + 'px';
+  });
+  KH.$('#hm-addline').addEventListener('click', function () {
+    editLines.push({ w: 'a', x: '' });
+    renderLines();
+    var rows = KH.$$('#hm-lines-wrap .lrow');
+    var last = rows[rows.length - 1];
+    if (last) { var t = last.querySelector('.lt'); if (t) t.focus(); }
+  });
+  KH.$('.lbulk').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var w = b.getAttribute('data-all'); if (!w) return;
+    if (!editLines.length) { KH.toast('مفيش سطور تحددها'); return; }
+    setAllLines(w);
+  });
+  KH.$('#hm-bulk-add').addEventListener('click', function () {
+    var add = parseLines(KH.$('#hm-bulk').value);
+    if (!add.length) { KH.toast('مفيش نص'); return; }
+    editLines = editLines.concat(add);
+    KH.$('#hm-bulk').value = '';
+    renderLines();
+    KH.toast('اتضاف ' + KH.ar(add.length) + ' سطر — لسه محتاج تحفظ');
+  });
+
+  KH.$('#hm-track').innerHTML = D.TRACKS.map(function (t) {
+    return '<option value="' + t.id + '">' + KH.esc(t.title) + '</option>';
+  }).join('');
+
+  function parseLines(txt) {
+    return String(txt || '').split(/\r?\n/).map(function (l) { return l.trim(); })
+      .filter(Boolean).map(function (l) {
+        var w = 'a';
+        var m = l.match(/^(م|خ|ك)\s*[:：]\s*(.+)$/);
+        if (m) { w = m[1] === 'م' ? 'm' : (m[1] === 'خ' ? 'c' : 'a'); l = m[2]; }
+        return { w: w, x: l };
+      });
+  }
+  /* ---------- سطور اللحن: كل سطر ومعاه اختيار «مين بيقوله» ---------- */
+  var editLines = [];
+  function renderLines() {
+    var box = KH.$('#hm-lines-wrap');
+    if (!box) return;
+    if (!editLines.length) {
+      box.innerHTML = '<div class="hint" style="font-size:12px;color:#6d6457;padding:10px 0">لسه مفيش سطور. زوّد سطر أو الصق النص كله تحت.</div>';
+      return;
+    }
+    box.innerHTML = editLines.map(function (l, i) {
+      return '<div class="lrow" data-i="' + i + '">' +
+        '<span class="ln">' + KH.ar(i + 1) + '</span>' +
+        '<textarea class="lt" rows="1" aria-label="نص السطر ' + KH.ar(i + 1) + '">' + KH.esc(l.x) + '</textarea>' +
+        '<span class="lwho">' +
+          '<button type="button" class="wseg m' + (l.w === 'm' ? ' on' : '') + '" data-w="m">المعلم</button>' +
+          '<button type="button" class="wseg c' + (l.w === 'c' ? ' on' : '') + '" data-w="c">الخورس</button>' +
+          '<button type="button" class="wseg a' + (l.w === 'a' ? ' on' : '') + '" data-w="a">الكل</button>' +
+        '</span>' +
+        '<button type="button" class="ldel" aria-label="امسح السطر" data-del="' + i + '">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+  function setAllLines(w) {
+    editLines.forEach(function (l) { l.w = w; });
+    renderLines();
+    KH.toast('كل السطور بقت «' + KH.whoLabel[w] + '» — لسه محتاج تحفظ');
+  }
+  function readLines() {
+    var out = [];
+    KH.$$('#hm-lines-wrap .lrow').forEach(function (row, i) {
+      var t = row.querySelector('.lt');
+      var x = t ? String(t.value || '').trim() : '';
+      if (!x) return;
+      var w = editLines[i] ? editLines[i].w : 'a';
+      out.push({ w: w, x: x });
+    });
+    return out;
+  }
+
+  function paintHymns() {
+    var box = KH.$('#hymns-table');
+    if (!D.HYMNS.length) {
+      box.innerHTML = '<div class="hrow"><div class="ord">♪</div><div class="nm"><b>لسه مفيش ألحان</b>' +
+        '<small>اضغط «إضافة لحن» وابدأ بأول لحن — الاسم واللينك ومين بيقوله، وخلاص.</small></div></div>';
+      return;
+    }
+    box.innerHTML = D.HYMNS.map(function (h, i) {
+      var t = KH.track(h.tr);
+      var bits = [t ? t.title : ''];
+      bits.push(h.yt ? 'يوتيوب ✓' : (h.vid ? 'فيديو مرفوع ✓' : 'من غير فيديو'));
+      bits.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
+      if (h.kind) bits.push(h.kind);
+      if (h.lines && h.lines.length) {
+        var nc = h.lines.filter(function (l) { return l.w === 'c'; }).length;
+        bits.push(nc ? (KH.ar(nc) + ' سطر للخورس') : 'مفيش سطر للخورس');
+      }
+      return '<div class="hrow">' +
+        '<div class="ord">' + KH.ar(i + 1) + '</div>' +
+        '<div class="nm"><b>' + KH.esc(h.t) + '</b><small>' + KH.esc(bits.filter(Boolean).join(' · ')) + '</small></div>' +
+        '<div class="acts">' +
+          '<button class="btn small ghost" data-edit="' + h.id + '">تعديل</button>' +
+          (isAdmin() ? '<button class="btn small ghost" data-del="' + h.id + '">حذف</button>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function openHymnForm(h) {
+    editing = h ? h.id : null;
+    KH.$('#hm-title').textContent = h ? 'تعديل لحن' : 'إضافة لحن';
+    KH.$('#hm-name').value = h ? h.t : '';
+    KH.$('#hm-track').value = h ? h.tr : D.TRACKS[0].id;
+    KH.$('#hm-yt').value = h ? (h.yt || '') : '';
+    pendingVid = h ? (h.vid || '') : '';
+    pendingName = h ? (h.vname || '') : '';
+    chosenFile = null;
+    KH.$('#hm-file').value = '';
+    setVMode((h && h.vid) ? 'up' : 'yt');
+    KH.$('#hm-who').value = h ? (h.who || 'a') : 'a';
+    KH.$('#hm-ord').value = h ? (h.ord || '') : (D.HYMNS.length + 1);
+    KH.$('#hm-kind').value = h ? (h.kind || '') : '';
+    KH.$('#hm-voice').value = h ? (h.voice || '') : '';
+    KH.$('#hm-dur').value = (h && h.d) ? KH.fmtTime(h.d) : '';
+    KH.$('#hm-bulk').value = '';
+    editLines = (h && h.lines && h.lines.length) ? h.lines.map(function (l) {
+      return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x) };
+    }) : [];
+    renderLines();
+    hideErr();
+    KH.$('#hmodal').classList.add('on');
+  }
+
+  KH.$('#hymn-add').addEventListener('click', function () { openHymnForm(null); });
+  KH.$('#hm-cancel').addEventListener('click', function () { KH.$('#hmodal').classList.remove('on'); });
+
+  KH.$('#hymns-table').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.getAttribute('data-edit') || b.getAttribute('data-del');
+    var h = KH.hymn(id);
+    if (b.getAttribute('data-edit')) { openHymnForm(h); return; }
+    if (b.getAttribute('data-del')) {
+      if (!h) return;
+      if (confirm('تحذف «' + h.t + '» من اللستة؟')) {
+        var oldVid = h.vid || '';
+        function finishDel() {
+          KH.catalog.remove(id);
+          paintHymns();
+          KH.toast('اتحذف');
+          refreshSpace();
+        }
+        if (oldVid && window.KHCloud && window.KHCloud.on()) {
+          window.KHCloud.removeObject(oldVid).then(function (ok) {
+            finishDel();
+            if (ok === false) KH.toast('اللحن اتحذف، بس ملف الفيديو ماتمسحش — جرّب تحذفه تاني');
+          });
+        } else { finishDel(); }
+      }
+    }
+  });
+
+  /* «4:35» أو «275» -> ثواني */
+  function parseDur(v) {
+    v = String(v || '').trim();
+    if (!v) return 0;
+    var m = v.match(/^(\d{1,2}):([0-5]?\d)$/);
+    if (m) return Number(m[1]) * 60 + Number(m[2]);
+    var n = Number(v.replace(/[^0-9]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+  function basePayload() {
+    return {
+      t: KH.$('#hm-name').value.trim(),
+      tr: KH.$('#hm-track').value,
+      who: KH.$('#hm-who').value,
+      ord: Number(KH.$('#hm-ord').value) || 0,
+      kind: KH.$('#hm-kind').value.trim(),
+      voice: KH.$('#hm-voice').value.trim(),
+      d: parseDur(KH.$('#hm-dur').value),
+      lines: readLines()
+    };
+  }
+
+  function commitHymn(payload, oldVid) {
+    if (editing) { KH.catalog.update(editing, payload); KH.toast('اتعدّل اللحن'); }
+    else { KH.catalog.add(payload); KH.toast('اتضاف اللحن'); }
+    editing = null;
+    chosenFile = null;
+    KH.$('#hmodal').classList.remove('on');
+    paintHymns();
+    paint();
+    refreshSpace();
+    /* لو الفيديو القديم اتشال (اتبدّل أو اللحن بقى يوتيوب) بنمسح ملفه */
+    if (oldVid && oldVid !== payload.vid && window.KHCloud && window.KHCloud.on()) {
+      window.KHCloud.removeObject(oldVid);
+    }
+  }
+
+  KH.$('#hm-save').addEventListener('click', function () {
+    function bad(msg, fid) { showErr(msg, fid || '#f-name'); }
+    var name = KH.$('#hm-name').value.trim();
+    if (!name) { bad('اكتب اسم اللحن الأول.', '#f-name'); return; }
+
+    var ytRaw = KH.$('#hm-yt').value.trim();
+    if (vmode === 'yt' && ytRaw && !KH.ytId(ytRaw)) {
+      bad('لينك اليوتيوب مش مفهوم. الصق لينك فيديو واحد (youtu.be أو watch?v= أو shorts)، مش لينك قايمة تشغيل ولا قناة.', '#f-yt');
+      return;
+    }
+    if (vmode === 'up' && chosenFile) {
+      var problem = checkFile(chosenFile);
+      if (problem) { bad(problem, '#f-up'); return; }
+    }
+    hideErr();
+
+    /* ---------- رفع فيديو جديد ---------- */
+    if (vmode === 'up' && chosenFile) {
+      if (!window.KHCloud || !window.KHCloud.on()) { bad('مفيش اتصال بالسيرفر — الفيديو ماترفعش.', '#f-up'); return; }
+      var file = chosenFile, oldVid = pendingVid;
+      var saveBtn = KH.$('#hm-save');
+      saveBtn.disabled = true;
+      KH.$('#hm-bar').style.display = 'block';
+      KH.$('#hm-ustate').textContent = 'بيترفع…';
+      window.KHCloud.issueTicket('put', fileExt(file)).then(function (t) {
+        if (!t || !t.path) {
+          saveBtn.disabled = false;
+          KH.$('#hm-bar').style.display = 'none';
+          bad('السيرفر رفض الرفع — الكود مش مقبول أو مفيش نت. اطلع وادخل تاني وجرّب.', '#f-up');
+          return;
+        }
+        window.KHCloud.upload(t.path, file, function (pct) {
+          KH.$('#hm-bari').style.width = pct + '%';
+          KH.$('#hm-ustate').textContent = 'بيترفع… ' + KH.ar(pct) + '%';
+        }).then(function (ok) {
+          saveBtn.disabled = false;
+          if (!ok) {
+            KH.$('#hm-bar').style.display = 'none';
+            KH.$('#hm-ustate').textContent = '';
+            bad('الرفع فشل. اتأكد من النت ومن حجم الملف، وجرّب تاني.');
+            return;
+          }
+          KH.$('#hm-bari').style.width = '100%';
+          KH.$('#hm-ustate').textContent = 'اترفع ✓';
+          var payload = basePayload();
+          payload.yt = '';
+          payload.vid = t.path;
+          payload.vname = file.name;
+          commitHymn(payload, oldVid);
+        });
+      });
+      return;
+    }
+
+    /* ---------- يوتيوب أو حفظ من غير ملف جديد ---------- */
+    var p = basePayload();
+    p.yt = vmode === 'yt' ? KH.$('#hm-yt').value : '';
+    p.vid = vmode === 'up' ? pendingVid : '';
+    p.vname = vmode === 'up' ? pendingName : '';
+    commitHymn(p, vmode === 'yt' ? pendingVid : '');
+  });
+
+  document.addEventListener('khors:catalog', paintHymns);
+
+  /* ---------------- اللوحة ---------------- */
+  function copyCode(text, btn) {
+    if (!text) return;
+    function done() {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = 'اتنسخ ✓';
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.mini-copy') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    copyCode(b.getAttribute('data-copy'), b);
+  }, true);
+
+
+  function paint() {
+    var students = KH.store.students();
+    var grades = KH.store.grades();
+    var opens = KH.store.opens();
+
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var openedToday = {};
+    opens.forEach(function (o) { if (o.at >= today.getTime()) openedToday[o.code] = true; });
+
+    /* التعليق من غير درجة مش درجة — مش بيتحسب في المتوسط */
+    var graded = grades.filter(function (g) { return g.grade != null && g.grade !== ''; });
+    var sum = 0; graded.forEach(function (g) { sum += Number(g.grade) || 0; });
+
+    KH.$('#s-students').textContent = KH.ar(students.length);
+    KH.$('#s-today').textContent = KH.ar(Object.keys(openedToday).length);
+    KH.$('#s-grades').textContent = KH.ar(graded.length);
+    KH.$('#s-avg').textContent = graded.length ? KH.ar((sum / graded.length).toFixed(1)) : '—';
+
+    if (!students.length) {
+      KH.$('#table').innerHTML = '<div class="arow"><div></div><div class="nm"><b>لسه مفيش طلبة</b>' +
+        '<small>أول ما حد يسجّل، اسمه وصورته يظهروا هنا.</small></div><div></div></div>';
+      return;
+    }
+
+    KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div class="sc">فتح</div><div class="sc">المتوسط</div></div>' +
+      students.map(function (s) {
+        var mine = grades.filter(function (g) { return g.code === s.code && g.grade != null && g.grade !== ''; });
+        var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
+        var opens = KH.store.opens().filter(function (o) { return o.code === s.code; });
+        var last = opens.length ? KH.hymn(opens[opens.length - 1].hymn) : null;
+        return '<div class="arow" data-code="' + s.code + '">' +
+          '<div class="av">' + (s.photo ? '<img src="' + KH.esc(s.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة') + '</div>' +
+          '<div class="nm"><b>' + KH.esc(s.name) + '</b><small>' + KH.esc(s.stage) + ' · سن ' + KH.ar(s.age) +
+          (last ? ' · آخر لحن: ' + KH.esc(last.t) : '') + '</small>' +
+          '<small class="st-code">الكود: <span dir="ltr">' + KH.esc(s.code) + '</span>' +
+          '<button class="mini-copy" type="button" data-copy="' + KH.esc(s.code) + '">نسخ</button></small></div>' +
+          '<div class="sc">' + KH.ar(opens.length) + '</div>' +
+          '<div class="sc">' + (avg == null ? '—' : KH.ar(avg.toFixed(1))) + '</div>' +
+          '</div>';
+      }).join('');
+
+  KH.$$('#table .arow[data-code]').forEach(function (row) {
+      row.addEventListener('click', function () { openDrawer(row.getAttribute('data-code')); });
+    });
+  }
+
+  /* ---------------- الدرج ---------------- */
+  var current = null;
+  function openDrawer(code) {
+    current = KH.store.byCode(code);
+    if (!current) return;
+    KH.$('#d-av').innerHTML = current.photo ? '<img src="' + KH.esc(current.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة';
+    KH.$('#d-name').textContent = current.name;
+    KH.$('#d-sub').textContent = current.stage + ' · سن ' + KH.ar(current.age) + ' · ' + current.phone;
+    KH.$('#d-code').textContent = current.code;
+    KH.$('#d-copy').setAttribute('data-copy', current.code);
+    blockBtn(current);
+
+    var opened = KH.store.openedBy(code);
+    var graded = {};
+    KH.store.grades().forEach(function (g) { if (g.code === code) graded[g.hymn] = g; });
+
+    var list = D.HYMNS.filter(function (h) { return opened[h.id] || graded[h.id]; });
+    if (!list.length) list = D.HYMNS;
+    if (!list.length) {
+      KH.$('#d-rows').innerHTML = '<div class="empty-card" style="margin:8px 0"><div class="ec-i">♪</div>' +
+        '<b>لسه مفيش ألحان</b><span>ضيف ألحان الأول من قسم «الألحان» تحت، وبعدها تقدر تكتب درجة لكل لحن.</span></div>';
+      KH.$('#scrim').classList.add('on');
+      KH.$('#drawer').classList.add('on');
+      return;
+    }
+
+    KH.$('#d-rows').innerHTML = '<div class="strip-t">الدرجة والتعليق لكل لحن</div>' +
+      list.map(function (h) {
+        var g = graded[h.id] || {};
+        return '<div class="drow" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px">' +
+          '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">' +
+          '<span class="nm">' + KH.esc(h.t) + '</span>' +
+          '<input class="g" data-h="' + h.id + '" type="number" min="0" max="10" step="0.5" placeholder="—" value="' +
+          (g.grade != null ? g.grade : '') + '"></div>' +
+          '<textarea class="c" data-h="' + h.id + '" placeholder="تعليق للمعلم…">' + KH.esc(g.comment || '') + '</textarea>' +
+          '</div>';
+      }).join('');
+
+    KH.$('#scrim').classList.add('on');
+    KH.$('#drawer').classList.add('on');
+  }
+  /* حظر/فك حظر وحذف نهائي — الاتنين بيتنفذوا على السيرفر، وبكود الأدمن بس */
+  function blockBtn(s) {
+    applyRole();
+    var del = KH.$('#d-delete');
+    if (!del) return;
+    del.textContent = 'حذف الحساب';
+    del.onclick = function (e) {
+      e.stopPropagation();
+      if (!window.confirm('حذف حساب ' + s.name + ' نهائياً؟\n\nهيتمسح من السيرفر:\n— بياناته وكود دخوله\n— كل درجاته وتعليقاتك عليها\n— كل تسميعاته\n\nمفيش تراجع بعد الحذف.')) return;
+      del.disabled = true; del.textContent = 'بيتحذف…';
+      window.KHCloud.deleteStudent(s.code).then(function (ok) {
+        del.disabled = false; del.textContent = 'حذف الحساب';
+        if (ok !== true) { KH.toast('الحذف ماحصلش — اتأكد من النت وجرّب تاني'); return; }
+        KH.toast('اتحذف حساب ' + s.name + ' نهائياً');
+        closeDrawer();
+        loadStudents();
+      });
+    };
+    var blk = KH.$('#d-block');
+    if (!blk) return;
+    blk.textContent = s.blocked ? 'فك الحظر' : 'حظر الحساب';
+    blk.onclick = function (e) {
+      e.stopPropagation();
+      var on = !s.blocked;
+      if (on && !window.confirm('تحظر ' + s.name + '؟ مش هيقدر يفتح صفحته ولا الكورس.')) return;
+      KH.store.updateStudent(s.code, { blocked: on });
+      s.blocked = on;
+      blk.textContent = on ? 'فك الحظر' : 'حظر الحساب';
+      KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
+      closeDrawer();
+      loadStudents();
+    };
+  }
+
+  /* ---------------- تصدير نسخة Excel/CSV ---------------- */
+  function csvCell(v) {
+    var s = (v == null ? '' : String(v));
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDT(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function buildCsv() {
+    var students = KH.store.students();
+    var grades = KH.store.grades();
+    var opens = KH.store.opens();
+    var hymns = (D.HYMNS || []).slice();
+    var head = ['الاسم', 'الموبايل', 'المرحلة', 'السن', 'كود الدخول',
+      'عدد الألحان المفتوحة', 'آخر فتح', 'آخر لحن', 'المتوسط'];
+    hymns.forEach(function (h) {
+      head.push('درجة: ' + h.t);
+      head.push('تعليق: ' + h.t);
+    });
+    var rows = [head];
+    students.forEach(function (s) {
+      var mine = grades.filter(function (g) { return g.code === s.code; });
+      var myOpens = opens.filter(function (o) { return o.code === s.code; });
+      var gradedRows = mine.filter(function (g) { return g.grade != null && g.grade !== ''; });
+      var avg = gradedRows.length ? (gradedRows.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / gradedRows.length) : null;
+      var lastAt = null, lastH = null;
+      myOpens.forEach(function (o) {
+        if (o.at && (lastAt === null || o.at > lastAt)) { lastAt = o.at; lastH = o.hymn; }
+      });
+      var lastTitle = '';
+      if (lastH) { for (var i = 0; i < hymns.length; i++) { if (hymns[i].id === lastH) { lastTitle = hymns[i].t; break; } } }
+      var row = [s.name, s.phone, s.stage, s.age, s.code, String(myOpens.length),
+        lastAt ? fmtDT(lastAt) : '', lastTitle, avg == null ? '' : avg.toFixed(1)];
+      hymns.forEach(function (h) {
+        var g = null;
+        for (var i = 0; i < mine.length; i++) { if (mine[i].hymn === h.id) { g = mine[i]; break; } }
+        row.push(g && g.grade != null ? String(g.grade) : '');
+        row.push(g && g.comment ? g.comment : '');
+      });
+      rows.push(row);
+    });
+    return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportCsv() {
+    var btn = KH.$('#export-csv');
+    function doIt() {
+      var csv = buildCsv();
+      if (csv.split('\r\n').length < 2) { KH.toast('مفيش طلبة بعد'); return; }
+      var d = new Date();
+      var name = 'khors-students-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.csv';
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 2000);
+      KH.toast('الملف اتنزّل: ' + name);
+    }
+    /* بنجيب آخر نسخة من السيرفر الأول، عشان الملف يطلع محدث */
+    if (window.KHCloud && window.KHCloud.on()) {
+      if (btn) btn.disabled = true;
+      window.KHCloud.students().then(function (rows) {
+        if (btn) btn.disabled = false;
+        if (Array.isArray(rows)) KH.store.applyAll(rows);
+        doIt();
+      });
+      return;
+    }
+    doIt();
+  }
+
+  function closeDrawer() {
+    KH.$('#scrim').classList.remove('on');
+    KH.$('#drawer').classList.remove('on');
+    current = null;
+  }
+  KH.$('#scrim').addEventListener('click', closeDrawer);
+  KH.$('#d-close').addEventListener('click', closeDrawer);
+  KH.$('#d-x').addEventListener('click', closeDrawer);
+
+  KH.$('#d-save').addEventListener('click', function () {
+    if (!current) return;
+    var n = 0, jobs = [];
+    KH.$$('#d-rows .g').forEach(function (inp) {
+      var hid = inp.getAttribute('data-h');
+      var val = inp.value === '' ? null : Math.max(0, Math.min(10, parseFloat(inp.value)));
+      var cm = KH.$('#d-rows textarea[data-h="' + hid + '"]').value.trim();
+      if (val == null && !cm) return;
+      var p = KH.store.setGrade(current.code, hid, val == null ? '' : val, cm);
+      if (p && p.then) jobs.push(p);
+      if (KH.sync && KH.sync.send) KH.sync.send('grade', { code: current.code, hymn: hid, grade: val, comment: cm });
+      n++;
+    });
+    if (!n) { KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
+    closeDrawer();
+    Promise.all(jobs).then(function (res) {
+      var bad = res.filter(function (x) { return x !== true; }).length;
+      KH.toast(bad ? ('اتحفظ ' + KH.ar(n - bad) + ' من ' + KH.ar(n) + ' — الباقي ماحصلش') : ('اتحفظت ' + KH.ar(n) + ' درجة'));
+      loadStudents();
+    });
+  });
+});
+</script>
+</body>
+</html>
