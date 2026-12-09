@@ -119,8 +119,24 @@ document.addEventListener('DOMContentLoaded', function () {
   /* البوابة: مفيش سماع لأي لحن من غير تسجيل، أو بتصريح معلم ساري.
      أول مرة بتظهر شاشة «سجل الدخول لأول مرة». بعد ما الطالب يسجّل ويدخل
      من «صفحتي»، الصفحة بتفتح على طول ومن غير أي سؤال تاني. */
+  /* المعاينة العامة: اللحن المفتوح بيشتغل لأي زائر من غير تسجيل */
+  var PREV = String((window.KHORS_CONFIG && KHORS_CONFIG.previewHymn) || '').trim();
+  function isPreview() {
+    var pid = new URLSearchParams(location.search).get('h');
+    return !!(PREV && pid === PREV);
+  }
+  function gate() { if (isPreview()) { boot(); return; } showFirstGate(); }
+
   function showFirstGate() {
     KH.$('#firstgate').style.display = 'block';
+    if (PREV && !KH.$('#fg-prev')) {
+      var row = document.createElement('div');
+      row.id = 'fg-prev';
+      row.style.cssText = 'margin-top:14px';
+      row.innerHTML = '<a class="btn ghost" href="hymn.html?h=' + encodeURIComponent(PREV) + '">اسمع اللحن المفتوح في المعاينة</a>';
+      var g0 = KH.$('#firstgate');
+      if (g0) g0.appendChild(row);
+    }
     var back = KH.$('.back'); if (back) back.style.display = 'none';
     var hd = KH.$('.hp-head'); if (hd) hd.style.display = 'none';
     var gr = KH.$('.hp-grid'); if (gr) gr.style.display = 'none';
@@ -502,21 +518,21 @@ document.addEventListener('DOMContentLoaded', function () {
   if (KH.me()) { boot(); return; }
   if (khcode && window.KHCloud && window.KHCloud.on()) {
     window.KHCloud.me(khcode).then(function (d) {
-      if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); showFirstGate(); return; }
+      if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); gate(); return; }
       KH.store.applyMe(d);
       location.reload();
     });
     return;
   }
-  if (khcode) { showFirstGate(); return; }
+  if (khcode) { gate(); return; }
   if (window.KHCloud && window.KHCloud.on() && window.KHCloud.getCode()) {
     window.KHCloud.resume().then(function (r) {
       if (r && r.ok) { teacher = true; boot(); }
-      else showFirstGate();
+      else gate();
     });
     return;
   }
-  showFirstGate();
+  gate();
 });
 </script>
 </body>
