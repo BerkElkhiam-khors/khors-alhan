@@ -245,6 +245,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (hint) hint.textContent = isDone ? 'دوسة تانية تشيل العلامة وترجّع الحالة زي الأول.' : 'لما تخلّصه، علّم عليه عشان يتحسب في تقدمك.';
       }
       paint();
+      if (me && window.KHPOS && KHPOS.sync) {
+        KHPOS.sync().then(function (ok) { if (ok) paint(); });
+      }
       btn.addEventListener('click', function () {
         if (!window.KHPOS) return;
         if (KHPOS.isDone(h.id)) {
