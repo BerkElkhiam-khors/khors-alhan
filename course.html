@@ -67,6 +67,10 @@
       <h2>الألحان</h2>
       <div class="hint" id="list-hint"></div>
     </div>
+    <div class="banner wine" id="guest-note" style="display:none">
+      <span>👀</span>
+      <div><b>دي معاينة.</b> لحن واحد مفتوح تسمعه كامل من غير تسجيل. سجّل مرة واحدة عشان تفتح باقي الألحان وتتحفظ درجاتك.</div>
+    </div>
     <div class="tabs" id="tabs"></div>
     <div class="hymn-list" id="list"></div>
   </section>
@@ -107,6 +111,15 @@ document.addEventListener('DOMContentLoaded', function () {
       /* مش مسجّل: أول زرار يبقى التسجيل مش «ابدأ الكورس» */
       KH.$('#cta-start').textContent = 'سجّل أول مرة';
       KH.$('#cta-start').href = 'register.html';
+    }
+
+    /* الزائر: بيشوف الكورس كله بأسماء الألحان، ولحن واحد مفتوح بس */
+    var isGuest = !me && !teacher;
+    var PREV = String(C.previewHymn || '').trim();
+    if (isGuest) {
+      var gn = KH.$('#guest-note');
+      if (gn) gn.style.display = 'flex';
+      KH.$('#cta-hint').textContent = 'معاينة: لحن واحد مفتوح للاستماع. سجّل عشان تفتح الباقي وتتحفظ درجاتك.';
     }
 
     var opened = me ? KH.store.openedBy(me.code) : {};
@@ -163,7 +176,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
       var list = D.HYMNS.filter(function (h) { return current === 'all' || h.tr === current; });
-      KH.$('#list-hint').textContent = KH.ar(list.length) + ' لحن';
+      KH.$('#list-hint').textContent = KH.ar(list.length) + ' لحن' +
+        (isGuest && PREV ? ' — واحد مفتوح للاستماع' : '');
       if (!list.length) {
         var tr = current === 'all' ? null : KH.track(current);
         KH.$('#list').innerHTML = emptyCard(tr ? tr.title : '');
@@ -172,16 +186,20 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#list').innerHTML = list.map(function (h) {
         var g = me ? KH.store.gradeOf(me.code, h.id) : null;
         var hasGrade = !!(g && g.grade != null && g.grade !== '');
-        var tag = hasGrade ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
+        var isOpen = !isGuest || !PREV || h.id === PREV;
+        var tag = !isOpen ? '<span class="tag lock">🔒 مقفول</span>'
+          : (isGuest ? '<span class="tag open">مفتوح للاستماع</span>'
+          : (hasGrade ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
           : (g && g.comment ? '<span class="tag grade">تعليق</span>'
-          : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>'));
+          : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>'))));
         var tr2 = KH.track(h.tr);
         var sub = (tr2 ? tr2.title : '') +
           (h.kind ? ' · ' + h.kind : '') +
           (h.who && h.who !== 'a' ? ' · ' + KH.whoLabel[h.who] : '') +
           (h.d ? ' · ' + KH.fmtTime(h.d) : '') +
           ((h.yt || h.vid) ? '' : ' · الفيديو لسه');
-        return '<a class="hymn" href="hymn.html?h=' + encodeURIComponent(h.id) + '">' +
+        var href = isOpen ? ('hymn.html?h=' + encodeURIComponent(h.id)) : 'register.html';
+        return '<a class="hymn" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
           '<span class="idx">' + KH.ar(D.HYMNS.indexOf(h) + 1) + '</span>' +
           '<span class="nm">' + KH.esc(h.t) + '<small>' + KH.esc(sub) + '</small></span>' +
           tag + '</a>';
@@ -230,11 +248,12 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.KHCloud && window.KHCloud.on() && window.KHCloud.getCode()) {
     window.KHCloud.resume().then(function (r) {
       if (r && r.ok) boot(1);
-      else location.replace('student.html');
+      else boot(0);
     });
     return;
   }
-  location.replace('student.html');
+  /* مفيش كود خالص: الزائر بيشوف المعاينة بدل ما يتحوّل على صفحة التسجيل */
+  boot(0);
 });
 </script>
 </body>
