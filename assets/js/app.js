@@ -540,7 +540,9 @@
    بتتخزن على الجهاز نفسه، لكل كود طالب على حدة (والزائر باسم guest).
    ============================================================ */
 (function () {
-  var P = 'khors.pos.v1:', D = 'khors.done.v1:';
+  var P = 'khors.pos.v1:', D = 'khors.done.v1:', M = 'khors.donemerged.v1:';
+  /* السيرفر هو الأصل لما الطالب داخل بكوده. المحلي بقى نسخة سريعة للعرض. */
+  function cloud() { return !!(window.KHCloud && window.KHCloud.on && window.KHCloud.on()); }
   function who() {
     var c = '';
     try { c = (window.KH && KH.store && KH.store.session && KH.store.session()) || ''; } catch (e) {}
@@ -553,14 +555,37 @@
     getPos: function () { return get(P + who(), null); },
     setPos: function (o) { set(P + who(), o); },
     done: function () { var a = get(D + who(), []); return Array.isArray(a) ? a : []; },
+    /* دمج علامات الجهاز القديمة مرة واحدة بس، وبعدها السيرفر هو المرجع */
+    sync: function () {
+      var code = who();
+      if (code === 'guest' || !cloud()) return Promise.resolve(false);
+      return window.KHCloud.doneList(code).then(function (rows) {
+        if (!Array.isArray(rows)) return false;
+        var srv = rows.map(function (r) { return r.hymn; });
+        var mine = get(D + code, []);
+        if (!Array.isArray(mine)) mine = [];
+        if (!get(M + code, false)) {
+          var add = mine.filter(function (id) { return srv.indexOf(id) < 0; });
+          set(M + code, true);
+          add.forEach(function (id) { window.KHCloud.setDone(code, id, true); });
+          srv = srv.concat(add);
+        }
+        set(D + code, srv);
+        return true;
+      }).catch(function () { return false; });
+    },
     markDone: function (id) {
       var a = window.KHPOS.done();
       if (a.indexOf(id) < 0) { a.push(id); set(D + who(), a); }
+      var c = who();
+      if (c !== 'guest' && cloud()) window.KHCloud.setDone(c, id, true);
       return a;
     },
     unmarkDone: function (id) {
       var a = window.KHPOS.done().filter(function (x) { return x !== id; });
       set(D + who(), a);
+      var c = who();
+      if (c !== 'guest' && cloud()) window.KHCloud.setDone(c, id, false);
       return a;
     },
     isDone: function (id) { return window.KHPOS.done().indexOf(id) >= 0; }
