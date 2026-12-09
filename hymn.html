@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.title = h.t + ' — ' + C.choirName;
     KH.$('#title').textContent = h.t;
 
-    /* مين بيقول اللحن، ومين بيغني في التسجيل نفسه — الاتنين بيتقالوا بصراحة */
+    /* مين بيقول اللحن، ومين صاحب الصوت في التسجيل نفسه — الاتنين بيتقالوا بصراحة */
     var meta = [tr.title];
     if (h.kind) meta.push(h.kind);
     meta.push(h.voice ? ('التسجيل بصوت ' + h.voice) : 'صوت المعلم');
