@@ -83,6 +83,16 @@
       </div>
 
       <div class="note" id="page-note"></div>
+
+      <div class="cta-row" id="done-row" style="margin-top:14px;display:none">
+        <button class="btn primary" id="btn-done">خلصت اللحن ده</button>
+        <span class="hint" id="done-hint" style="font-size:12px;color:#6d6457">لما تخلّصه، علّم عليه عشان يتحسب في تقدمك.</span>
+      </div>
+      <div class="banner wine" id="resume-chip" style="display:none">
+        <span>⏱</span>
+        <div>وقفت المرة اللي فاتت عند <b id="resume-at">…</b>.
+          <a href="#" id="resume-seek" style="color:inherit;text-decoration:underline;font-weight:800">كمّل من هنا</a></div>
+      </div>
     </div>
 
     <div>
@@ -221,6 +231,28 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجةك تتحفظ</a>';
     }
+
+    /* ---------- خلصت اللحن ده ---------- */
+    (function doneBlock() {
+      var row = KH.$('#done-row'), btn = KH.$('#btn-done'), hint = KH.$('#done-hint');
+      if (!row || !btn) return;
+      row.style.display = 'flex';
+      function paint() {
+        if (!window.KHPOS) return;
+        var isDone = KHPOS.isDone(h.id);
+        btn.textContent = isDone ? 'خلصته ✓' : 'خلصت اللحن ده';
+        btn.classList.toggle('ghost', isDone);
+        if (hint) hint.textContent = isDone ? 'متسجل إنك خلّصت اللحن ده.' : 'لما تخلّصه، علّم عليه عشان يتحسب في تقدمك.';
+      }
+      paint();
+      btn.addEventListener('click', function () {
+        if (!window.KHPOS) return;
+        if (KHPOS.isDone(h.id)) { KH.toast('اللحن ده متسجل إنك خلّصته خلاص'); return; }
+        KHPOS.markDone(h.id);
+        paint();
+        KH.toast('تمام — اللحن اتسجل في تقدمك');
+      });
+    })();
 
     /* ---------- الفيديو ---------- */
     var ytId = (h.yt || '').trim();
@@ -512,6 +544,36 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#btn-audio').style.display = 'none';
     }
   }
+
+    /* ---------- آخر موضع سماع ---------- */
+    (function resumeBlock() {
+      if (!window.KHPOS) return;
+      var pos = KHPOS.getPos();
+      var qsT = Number(new URLSearchParams(location.search).get('t') || 0);
+      var at = qsT || (pos && pos.id === h.id ? Number(pos.at) || 0 : 0);
+      if (!at || at < 10) return;
+      var chip = KH.$('#resume-chip'), lbl = KH.$('#resume-at'), go = KH.$('#resume-seek');
+      if (!chip || !lbl || !go) return;
+      lbl.textContent = KH.fmtTime(Math.round(at));
+      chip.style.display = 'flex';
+      go.addEventListener('click', function (e) {
+        e.preventDefault();
+        var poster = KH.$('#yt-poster');
+        if (poster && getComputedStyle(poster).display !== 'none') poster.click();
+        var tries = 0;
+        var iv = setInterval(function () {
+          tries++;
+          if (playerReady || vel) { vSeek(at); clearInterval(iv); }
+          if (tries > 60) clearInterval(iv);
+        }, 500);
+      });
+    })();
+
+    setInterval(function () {
+      if (!window.KHPOS) return;
+      var t = vTime();
+      if (t > 10) KHPOS.setPos({ id: h.id, at: Math.round(t), ts: Date.now() });
+    }, 5000);
 
   /* ---------- البوابة ---------- */
   var khcode = KH.store.session();
