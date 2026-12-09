@@ -272,8 +272,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#export-csv').addEventListener('click', exportCsv);
   /* الخروج أو إغلاق التاب يلغي التصريح على السيرفر */
-  window.addEventListener('pagehide', function () { if (window.KHCloud) window.KHCloud.lock(); });
-  window.addEventListener('beforeunload', function () { if (window.KHCloud) window.KHCloud.lock(); });
 
   KH.$('#gate-form').addEventListener('submit', function (e) {
     e.preventDefault();
