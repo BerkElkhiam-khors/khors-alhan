@@ -7,12 +7,14 @@
 (function () {
   'use strict';
   var C = (window.KHORS_CONFIG || {}).cloud || {};
-  /* جلسة المعلم: تصريح مؤقت من السيرفر مدته ساعتين، في ذاكرة الصفحة بس.
-     الكود نفسه مش بيتحفظ على الجهاز، والتصريح بيروح أول ما تخرج من الصفحة
-     أو تعمل reload أو تقفل التاب. السيرفر بيلغي التصريح كمان. */
-  var TOK = null;
+  /* جلسة المعلم: تصريح مؤقت من السيرفر مدته ساعتين.
+     بيتحفظ في ذاكرة التاب (sessionStorage) عشان المعلم يقدر يفتح صفحة
+     الكورس وأي لحن وهو داخل، وبيروح أول ما التاب يتقفل.
+     لوحة المعلم نفسها بتطلب الكود تاني في كل تحميل — القفل زي ما هو. */
+  var TOK = null, ROLE = 'teacher', LAST = null;
   var OLD_KEY = 'khors.admincode.v1';
   var OLD_FLAG = 'khors.admin.v1';
+  var TKEY = 'khors.ttok.v1', RKEY = 'khors.trole.v1';
   try { sessionStorage.removeItem(OLD_KEY); sessionStorage.removeItem(OLD_FLAG); } catch (e) {}
   var DEV_KEY = 'khors.dev.v1';
   function devId() {
@@ -23,20 +25,36 @@
     } catch (e) { return 'nodev'; }
   }
 
+  function saveTok(t, role) {
+    TOK = t || null;
+    ROLE = role || 'teacher';
+    try {
+      if (TOK) { sessionStorage.setItem(TKEY, TOK); sessionStorage.setItem(RKEY, ROLE); }
+      else { sessionStorage.removeItem(TKEY); sessionStorage.removeItem(RKEY); }
+    } catch (e) {}
+  }
+  function loadTok() { try { return sessionStorage.getItem(TKEY) || ''; } catch (e) { return ''; } }
+  function loadRole() { try { return sessionStorage.getItem(RKEY) || 'teacher'; } catch (e) { return 'teacher'; } }
+
   function on() { return !!(C.url && C.key); }
   function hdr() {
     return { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' };
   }
-  function getCode() { return TOK || ''; }
+  function getCode() { return TOK || loadTok(); }
+  /* التوكن اللي في ذاكرة الصفحة بس (من غير اللي محفوظ من تاب تاني) */
+  function memCode() { return TOK || ''; }
+  function role() { return TOK ? ROLE : loadRole(); }
+  function isAdmin() { return role() === 'admin'; }
   /* القفل: التصريح بيتلغي على السيرفر فورًا (keepalive عشان يشتغل وقت الخروج) */
   function lock() {
-    var t = TOK; TOK = null;
+    var t = getCode();
+    saveTok(null);
     if (!t || !on()) return;
     try {
       fetch(C.url + '/rest/v1/rpc/teacher_lock', { method: 'POST', keepalive: true, headers: hdr(), body: JSON.stringify({ p_token: t }) }).catch(function () {});
     } catch (e) {}
   }
-  /* setCode اتحذفت وظيفتها: التصريح في الذاكرة بس، ومفيش كود بيتحفظ. */
+  /* setCode اتحذفت وظيفتها: مفيش كود بيتحفظ على الجهاز. */
   function setCode() { }
 
   function rpc(name, body) {
@@ -54,13 +72,34 @@
       .then(function (rows) { return Array.isArray(rows) ? rows.map(function (x) { return x.data; }) : null; })
       .catch(function () { return null; });
   }
-  /* true / false / null(مفيش اتصال) */
+  /* true / false. سبب الرفض بيتحفظ في KHCloud.lastError */
   function check(code) {
+    LAST = null;
     if (String(code || '').length >= 32) return Promise.resolve(false);
     return rpc('teacher_unlock', { p_code: String(code || ''), p_device: devId() }).then(function (r) {
-      if (r && r.ok && r.token) { TOK = r.token; return true; }
+      if (r && r.ok && r.token) { saveTok(r.token, r.role || 'teacher'); LAST = r; return true; }
+      LAST = r || { ok: false, error: 'مفيش اتصال بالسيرفر، جرّب تاني.' };
       return false;
     });
+  }
+  /* استرجاع تصريح ساري محفوظ في نفس التاب — السيرفر هو اللي بيأكده */
+  function resume() {
+    var t = getCode();
+    if (!t) return Promise.resolve({ ok: false });
+    return rpc('teacher_check', { p_token: t, p_device: devId() }).then(function (r) {
+      if (r && r.ok) { saveTok(t, r.role || loadRole()); return { ok: true, role: r.role || 'teacher' }; }
+      saveTok(null);
+      return { ok: false };
+    });
+  }
+
+  /* إعدادات الموقع العامة (عدد ألحان الكورس الكامل مثلًا) */
+  function settings() { return rpc('public_settings', {}); }
+  function setCourseTotal(n) { return rpc('adm_set_course_total', { p_atok: getCode(), p_n: Number(n) }); }
+  /* مدة الفيديو بتتحط أول ما حد يشغّله — السيرفر بيرفض لو فيه مدة أصلًا */
+  function setDuration(id, d) {
+    if (!on()) return Promise.resolve(false);
+    return rpc('set_hymn_duration', { p_id: String(id || ''), p_d: Math.round(Number(d) || 0) });
   }
 
   /* ---------------- فيديو مرفوع على Storage ----------------
@@ -161,8 +200,10 @@
   function remove(id) { return rpc('delete_hymn', { p_code: getCode(), p_id: id }); }
 
   window.KHCloud = {
-    on: on, list: list, check: check, save: save, remove: remove, honor: honor,
-    getCode: getCode, setCode: setCode, lock: lock,
+    on: on, list: list, check: check, resume: resume, save: save, remove: remove, honor: honor,
+    getCode: getCode, memCode: memCode, role: role, isAdmin: isAdmin, lastError: function () { return LAST; },
+    setCode: setCode, lock: lock,
+    settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration,
     reg: reg, me: me, markOpen: markOpen, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET

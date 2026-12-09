@@ -114,358 +114,409 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var C = KH.cfg;
-  /* البوابة: مفيش سماع لأي لحن من غير تسجيل. أول مرة بتظهر شاشة
-     «سجل الدخول لأول مرة». بعد ما الطالب يسجّل ويدخل من «صفحتي»،
-     الصفحة بتفتح على طول ومن غير أي سؤال تاني. */
+  var teacher = false;
+
+  /* البوابة: مفيش سماع لأي لحن من غير تسجيل، أو بتصريح معلم ساري.
+     أول مرة بتظهر شاشة «سجل الدخول لأول مرة». بعد ما الطالب يسجّل ويدخل
+     من «صفحتي»، الصفحة بتفتح على طول ومن غير أي سؤال تاني. */
   function showFirstGate() {
     KH.$('#firstgate').style.display = 'block';
     var back = KH.$('.back'); if (back) back.style.display = 'none';
     var hd = KH.$('.hp-head'); if (hd) hd.style.display = 'none';
     var gr = KH.$('.hp-grid'); if (gr) gr.style.display = 'none';
   }
-  var khcode = KH.store.session();
-  /* المعلم بيدخل من غير كود طالب — زي صفحة الكورس */
-  if (!KH.me() && !KH.store.admin()) {
-    if (khcode && window.KHCloud && window.KHCloud.on()) {
-      window.KHCloud.me(khcode).then(function (d) {
-        if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); showFirstGate(); return; }
-        KH.store.applyMe(d);
-        location.reload();
+
+  function boot() {
+    var id = new URLSearchParams(location.search).get('h');
+    var h = KH.hymn(id);
+
+    /* اللحن مش في النسخة اللي على الجهاز؟ بنستنى قايمة السيرفر. */
+    if (!h) {
+      var mainEl = document.querySelector('main');
+      var backLink = '<a class="back" href="course.html">→ رجوع للكورس</a>';
+      function showNotFound() {
+        mainEl.innerHTML = backLink +
+          '<div class="empty-card" style="margin-top:18px">' +
+            '<div class="ec-i">♪</div>' +
+            '<b>اللحن ده مش موجود</b>' +
+            '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span>' +
+          '</div>';
+      }
+      function showNetError() {
+        mainEl.innerHTML = backLink +
+          '<div class="empty-card" style="margin-top:18px">' +
+            '<div class="ec-i">♪</div>' +
+            '<b>اللحن مش راضي يفتح</b>' +
+            '<span>اتأكد من النت وحدّث الصفحة.</span>' +
+          '</div>';
+      }
+      mainEl.innerHTML = backLink +
+        '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن…</b></div>';
+
+      var gotCatalog = false;
+      var retryKey = 'khors.retry.' + id;
+      document.addEventListener('khors:catalog', function once() {
+        document.removeEventListener('khors:catalog', once);
+        if (KH.hymn(id)) {
+          sessionStorage.setItem(retryKey, '1');
+          location.reload();
+          return;
+        }
+        gotCatalog = true;
+        showNotFound();
       });
+      setTimeout(function () {
+        if (!gotCatalog && !KH.hymn(id)) showNetError();
+      }, 9000);
       return;
     }
-    showFirstGate();
-    return;
-  }
-  var id = new URLSearchParams(location.search).get('h');
-  var h = KH.hymn(id);
 
-  /* اللحن مش في النسخة اللي على الجهاز؟ بنستنى قايمة السيرفر.
-     لو القايمة وصلت واللحن مش فيها، يبقى اللحن مش موجود فعلًا —
-     ولو القايمة نفسها ما وصلتش، يبقى المشكلة في النت. */
-  if (!h) {
-    var mainEl = document.querySelector('main');
-    var backLink = '<a class="back" href="course.html">→ رجوع للكورس</a>';
-    function showNotFound() {
-      mainEl.innerHTML = backLink +
-        '<div class="empty-card" style="margin-top:18px">' +
-          '<div class="ec-i">♪</div>' +
-          '<b>اللحن ده مش موجود</b>' +
-          '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span>' +
-        '</div>';
-    }
-    function showNetError() {
-      mainEl.innerHTML = backLink +
-        '<div class="empty-card" style="margin-top:18px">' +
-          '<div class="ec-i">♪</div>' +
-          '<b>اللحن مش راضي يفتح</b>' +
-          '<span>اتأكد من النت وحدّث الصفحة.</span>' +
-        '</div>';
-    }
-    mainEl.innerHTML = backLink +
-      '<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن…</b></div>';
+    var tr = KH.track(h.tr) || { title: '' };
+    var me = KH.me();
+    var lines = KH.linesOf(h).map(function (l) {
+      l = l || {};
+      return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x), at: l.at };
+    });
+    var idx = KH.indexOf(h);
 
-    var gotCatalog = false;
-    var retryKey = 'khors.retry.' + id;
-    document.addEventListener('khors:catalog', function once() {
-      document.removeEventListener('khors:catalog', once);
-      if (KH.hymn(id)) {
-        sessionStorage.setItem(retryKey, '1');
-        location.reload();
+    document.title = h.t + ' — ' + C.choirName;
+    KH.$('#title').textContent = h.t;
+
+    /* مين بيقول اللحن، ومين بيغني في التسجيل نفسه — الاتنين بيتقالوا بصراحة */
+    var meta = [tr.title];
+    if (h.kind) meta.push(h.kind);
+    meta.push(h.voice ? ('التسجيل بصوت ' + h.voice) : 'صوت المعلم');
+    meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
+    KH.$('#meta').innerHTML = meta.map(function (m) {
+      return '<span class="chip">' + KH.esc(m) + '</span>';
+    }).join('') +
+      '<span class="chip" id="meta-dur"' + (h.d ? '' : ' style="display:none"') + '>المدة ' + (h.d ? KH.fmtTime(h.d) : '') + '</span>' +
+      (me ? '<span class="chip gold">المعلم شاف إنك فتحت اللحن</span>' : '') +
+      (teacher ? '<span class="chip gold">انت داخل كمعلم</span>' : '');
+
+    if (me) {
+      KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">أنت</div>' +
+        '<div style="font-size:14px;font-weight:800">' + KH.esc(me.name) + '</div>';
+      KH.store.markOpen(me.code, h.id);
+      if (KH.sync && KH.sync.send) KH.sync.send('open', { code: me.code, hymn: h.id, at: Date.now() });
+    } else if (teacher) {
+      KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">داخل كمعلم</div>' +
+        '<div style="font-size:14px;font-weight:800"><a href="admin.html" style="color:inherit">لوحة المعلم</a></div>';
+    } else {
+      KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجةك تتحفظ</a>';
+    }
+
+    /* ---------- الفيديو ---------- */
+    var ytId = (h.yt || '').trim();
+    var vid = (h.vid || '').trim();
+    var player = null, playerReady = false, vel = null;
+
+    /* مدة الفيديو: أول ما تتوفر من المشغّل بنحفظها مرة واحدة (لو مش متسجلة) */
+    function noteDuration(sec) {
+      sec = Math.round(Number(sec) || 0);
+      if (!sec || sec < 5 || sec > 14400) return;
+      if (h.d) return;
+      h.d = sec;
+      var chip = KH.$('#meta-dur');
+      if (chip) { chip.textContent = 'المدة ' + KH.fmtTime(sec); chip.style.display = ''; }
+      if (window.KHCloud && window.KHCloud.on()) window.KHCloud.setDuration(h.id, sec);
+    }
+
+    function vPause() {
+      if (vel) { try { vel.pause(); } catch (e) {} return; }
+      if (player && player.pauseVideo) player.pauseVideo();
+    }
+    function vSeek(t) {
+      if (vel) { try { vel.currentTime = t; } catch (e) {} return; }
+      if (player && player.seekTo) player.seekTo(t, true);
+    }
+    function vTime() {
+      if (vel) return vel.currentTime || 0;
+      return (player && player.getCurrentTime) ? (player.getCurrentTime() || 0) : 0;
+    }
+
+    var slowT = null;
+    function vError(code) {
+      var t = 'الفيديو مش راضي يشتغل', d = 'بلّغ المعلم، وفي الوقت ده ذاكر من النص تحت.';
+      if (code === 101 || code === 150 || code === 152 || code === 153) {
+        t = 'صاحب الفيديو مانع تشغيله جوه المواقع';
+      } else if (code === 100) {
+        t = 'الفيديو ده اتشال أو بقى خاص';
+      } else if (code === 2) {
+        t = 'كود الفيديو مش صح';
+      } else if (code === 'slow' || code === 'vslow') {
+        t = 'الفيديو بيتأخر في التحميل';
+        d = 'اتأكد من النت وحدّث الصفحة. لو فضل كده بلّغ المعلم.';
+      } else if (code === 'missing') {
+        t = 'الفيديو مش موجود';
+        d = 'يمكن المعلم شاله أو حصلت مشكلة وهو بيرفع. بلّغ المعلم، وفي الوقت ده ذاكر من النص تحت.';
+      } else if (code === 'novideo') {
+        t = 'المتصفح مش عارف يشغّل الفيديو ده';
+        d = 'جرّب تحدّث الصفحة أو تفتحها من متصفح تاني. لو فضل كده بلّغ المعلم.';
+      }
+      KH.$('#yterr-t').textContent = t;
+      KH.$('#yterr-s').textContent = d;
+      KH.$('#yterr').style.display = 'grid';
+      if (code !== 'slow' && code !== 'vslow') KH.$('#ytbox').style.display = 'none';
+    }
+
+    if (vid) {
+      KH.$('#vmissing').style.display = 'none';
+      KH.$('#ytbox').style.display = 'block';
+      KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
+      var p0 = KH.$('#yt-poster'); if (p0) p0.style.display = 'none';
+      vel = KH.$('#vplayer');
+      vel.style.display = 'block';
+      vel.src = (window.KHCloud && window.KHCloud.videoUrl) ? window.KHCloud.videoUrl(vid) : vid;
+
+      var vSlowT = setTimeout(function () {
+        if (vel && vel.readyState < 2) vError('vslow');
+      }, 15000);
+      vel.addEventListener('loadedmetadata', function () {
+        clearTimeout(vSlowT);
+        KH.$('#yterr').style.display = 'none';
+        noteDuration(vel.duration);
+      });
+      vel.addEventListener('error', function () {
+        clearTimeout(vSlowT);
+        var src = vel.getAttribute('src');
+        if (!src) return;
+        fetch(src, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          vError(r.ok ? 'novideo' : 'missing');
+        }).catch(function () { vError('missing'); });
+      });
+    } else if (ytId) {
+      KH.$('#vmissing').style.display = 'none';
+      KH.$('#ytbox').style.display = 'block';
+      var poster = KH.$('#yt-poster'), thumb = KH.$('#yt-thumb');
+      var started = false;
+      if (thumb) {
+        thumb.onerror = function () { thumb.onerror = null; thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg'; };
+        thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/maxresdefault.jpg';
+      }
+      KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
+
+      function bootPlayer() {
+        if (player || !(window.YT && window.YT.Player)) return;
+        var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 };
+        if (location.protocol.indexOf('http') === 0) opts.origin = location.origin;
+        player = new YT.Player('yt', {
+          videoId: ytId,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: opts,
+          events: {
+            onReady: function () {
+              playerReady = true; clearTimeout(slowT); KH.$('#yterr').style.display = 'none';
+              try { noteDuration(player.getDuration()); } catch (e) {}
+            },
+            onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
+          }
+        });
+      }
+
+      function startPlayer() {
+        if (started) return;
+        started = true;
+        if (poster) poster.style.display = 'none';
+        KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
+        slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
+        window.onYouTubeIframeAPIReady = bootPlayer;
+        var api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(api);
+        var tries = 0;
+        var poll = setInterval(function () {
+          bootPlayer();
+          if (player || ++tries > 40) clearInterval(poll);
+        }, 300);
+      }
+
+      if (poster) poster.addEventListener('click', startPlayer);
+    } else {
+      KH.$('#vmissing').style.display = 'grid';
+    }
+
+    /* ---------- النص ---------- */
+    var lyr = KH.$('#lyrics');
+    lyr.innerHTML = lines.length ? lines.map(function (l, i) {
+      return '<div class="line" data-i="' + i + '">' +
+        '<span class="who ' + l.w + '">' + (l.w === 'm' ? 'المعلم' : l.w === 'c' ? 'الخورس' : 'الكل') + '</span>' +
+        '<span class="tx">' + KH.esc(l.x) + '</span></div>';
+    }).join('') : '<div class="empty-card"><div class="ec-i">✍</div>' +
+      '<b>نص اللحن لسه ما اتحطش</b>' +
+      '<span>المعلم بيضيفه من لوحة المعلم، وأول ما يتحط بيظهر هنا سطر سطر مع علامة مين بيقوله.</span></div>';
+
+    KH.$('#page-note').innerHTML = lines.length ? '' :
+      'النص لسه ما اتحطش. المعلم بيضيفه من لوحة المعلم.';
+
+    var lineEls = KH.$$('.line', lyr);
+    function highlight(i) {
+      lineEls.forEach(function (el, k) {
+        el.classList.toggle('on', k === i);
+        el.classList.toggle('dim', i >= 0 && k !== i);
+      });
+      if (practiceOn && i >= 0 && lineEls[i]) {
+        try { lineEls[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      }
+    }
+    highlight(-1);
+
+    /* ---------- الألحان اللي بعدها ---------- */
+    var after = KH.data.HYMNS.slice(idx + 1, idx + 4);
+    if (!after.length) {
+      after = KH.data.HYMNS.filter(function (x) { return x.id !== h.id; }).slice(0, 3);
+    }
+    if (!after.length) {
+      var sb = KH.$('#next').closest('.side-block');
+      if (sb) sb.style.display = 'none';
+    }
+    KH.$('#next').innerHTML = after.map(function (n) {
+      var t2 = KH.track(n.tr);
+      return '<a class="mini" href="hymn.html?h=' + n.id + '"><b>' + KH.esc(n.t) + '</b>' +
+        '<span>' + (n.d ? (KH.fmtTime(n.d) + ' · ') : '') + KH.esc(t2.title) + '</span></a>';
+    }).join('');
+
+    /* ---------- وضع التمرين ---------- */
+    var practiceOn = false, cur = -1;
+    var chorusAt = -1, hasChorus = false, hasTeacherLine = false;
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].w === 'c') { hasChorus = true; if (chorusAt < 0) chorusAt = i; }
+      if (lines[i].w === 'm') hasTeacherLine = true;
+    }
+
+    /* لحن مفيهوش سطر للخورس لوحده: بنقولها صريحة بدل ما نوهم الطالب
+       إن فيه «دورك انت» جاي في أي لحظة. */
+    if (lines.length && !hasChorus) {
+      var pn = document.createElement('div');
+      pn.className = 'note';
+      pn.id = 'practice-note';
+      pn.innerHTML = 'اللحن ده مفيهوش سطر للخورس لوحده — كل سطوره ' +
+        (hasTeacherLine ? '«المعلم» و«الكل»' : '«الكل»') +
+        '. وضع التمرين بيمشي سطر بسطر مع الفيديو، ومفيش وقفة «دورك انت» لحد ما المعلم يحدد سطور الخورس من لوحة المعلم.';
+      var pc0 = KH.$('#practice');
+      if (pc0 && pc0.parentNode) pc0.parentNode.insertBefore(pn, pc0.nextSibling);
+    }
+    if (teacher && lines.length && !hasChorus) {
+      KH.$('#page-note').innerHTML = 'انت داخل كمعلم: سطور اللحن لسه كلها «الكل» — حدد مين بيقول كل سطر من ' +
+        '<a href="admin.html">لوحة المعلم</a> → الألحان → تعديل.';
+    }
+
+    function setPractice(on) {
+      practiceOn = on;
+      KH.$('#practice').classList.toggle('on', on);
+      KH.$('#btn-practice').textContent = on ? 'اقفل التمرين' : 'وضع التمرين';
+      if (!on) { highlight(-1); return; }
+      cur = 0;
+      highlight(cur);
+      step();
+    }
+
+    function step() {
+      var line = lines[cur];
+      if (!line) { setPractice(false); return; }
+      var isChorus = line.w === 'c';
+      var total = lines.length;
+      var pos = 'سطر ' + KH.ar(cur + 1) + ' من ' + KH.ar(total) + ' — ';
+      KH.$('#practice').classList.toggle('your', isChorus);
+      var title;
+      if (isChorus) title = 'دورك انت — الخورس';
+      else if (!hasChorus) title = 'امشي مع اللحن';
+      else if (line.w === 'm') title = 'دور المعلم';
+      else title = 'الكل مع بعض';
+      KH.$('#p-title').textContent = title;
+      var paused = false;
+      if (isChorus && line.at != null) { vPause(); paused = true; }
+      else if (!isChorus && line.at != null) vSeek(line.at);
+      var nextX = cur < total - 1 ? String(lines[cur + 1].x || '').slice(0, 40) : '';
+      var sub;
+      if (isChorus) {
+        sub = paused ? 'الصفحة وقفت لحد ما تقول دورك' : 'قول السطر ده وبعدين اضغط كمّل';
+      } else if (!hasChorus) {
+        sub = nextX ? ('السطر اللي بعده: ' + nextX) : 'آخر سطر في اللحن — خلصت';
+      } else {
+        sub = nextX ? ('السطر اللي بعده: ' + nextX) : 'آخر سطر في اللحن';
+      }
+      KH.$('#p-sub').textContent = pos + sub;
+    }
+
+    KH.$('#btn-practice').addEventListener('click', function () {
+      if (!lines.length) { KH.toast('وضع التمرين محتاج نص اللحن — ضيفه الأول من لوحة المعلم'); return; }
+      setPractice(!practiceOn);
+    });
+    KH.$('#p-next').addEventListener('click', function () {
+      if (cur < lines.length - 1) { cur++; highlight(cur); step(); }
+      else setPractice(false);
+    });
+    lineEls.forEach(function (el) {
+      el.addEventListener('click', function () {
+        var k = +el.getAttribute('data-i');
+        if (!practiceOn) { highlight(k); return; }
+        cur = k; highlight(k); step();
+      });
+    });
+
+    setInterval(function () {
+      if (!practiceOn || chorusAt < 0) return;
+      var at = lines[chorusAt].at;
+      if (at != null && vTime() >= at) {
+        cur = chorusAt; highlight(cur); step();
+      }
+    }, 500);
+
+    /* ---------- التسميع ---------- */
+    KH.$('#btn-smaa').addEventListener('click', function () {
+      if (!me) {
+        location.href = 'register.html';
         return;
       }
-      gotCatalog = true;
-      showNotFound();
+      var msg = KH.smaaMessage(me, h);
+      var num = KH.waNumber();
+      if (num) {
+        location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+        return;
+      }
+      KH.$('#m-title').textContent = 'رسالة التسميع';
+      KH.$('#m-note').innerHTML = 'رقم المعلم لسه ما اتحطش في <code>assets/js/config.js</code>، ' +
+        'فالرسالة بتتعرض هنا بدل ما تفتح واتساب. لما الرقم يتحط، الزرار بيفتح واتساب على طول.';
+      KH.$('#m-text').textContent = msg;
+      KH.$('#modal').classList.add('on');
     });
-    setTimeout(function () {
-      if (!gotCatalog && !KH.hymn(id)) showNetError();
-    }, 9000);
+    KH.$('#m-close').addEventListener('click', function () { KH.$('#modal').classList.remove('on'); });
+    KH.$('#m-copy').addEventListener('click', function () {
+      var t = KH.$('#m-text').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { KH.toast('اتنستخت'); });
+      else KH.toast('انسخها بإيدك من الصندوق');
+    });
+
+    if (h.a) {
+      KH.$('#btn-audio').addEventListener('click', function () {
+        location.href = (C.audioPath || 'assets/audio/') + h.a;
+      });
+    } else {
+      KH.$('#btn-audio').style.display = 'none';
+    }
+  }
+
+  /* ---------- البوابة ---------- */
+  var khcode = KH.store.session();
+  if (KH.me()) { boot(); return; }
+  if (khcode && window.KHCloud && window.KHCloud.on()) {
+    window.KHCloud.me(khcode).then(function (d) {
+      if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); showFirstGate(); return; }
+      KH.store.applyMe(d);
+      location.reload();
+    });
     return;
   }
-
-  var tr = KH.track(h.tr) || { title: '' };
-  var me = KH.me();
-  var lines = KH.linesOf(h);
-  var idx = KH.indexOf(h);
-
-  document.title = h.t + ' — ' + C.choirName;
-  KH.$('#title').textContent = h.t;
-
-  var meta = [tr.title, 'صوت المعلم'];
-  if (h.d) meta.push('المدة ' + KH.fmtTime(h.d));
-  meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
-  KH.$('#meta').innerHTML = meta.map(function (m) {
-    return '<span class="chip">' + KH.esc(m) + '</span>';
-  }).join('') + (me ? '<span class="chip gold">المعلم شاف إنك فتحت اللحن</span>' : '');
-
-  if (me) {
-    KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">أنت</div>' +
-      '<div style="font-size:14px;font-weight:800">' + KH.esc(me.name) + '</div>';
-    KH.store.markOpen(me.code, h.id);
-    if (KH.sync && KH.sync.send) KH.sync.send('open', { code: me.code, hymn: h.id, at: Date.now() });
-  } else {
-    KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجةك تتحفظ</a>';
-  }
-
-  /* ---------- الفيديو: يوتيوب جوه الصفحة، أو ملف مرفوع ---------- */
-  var ytId = (h.yt || '').trim();
-  var vid = (h.vid || '').trim();
-  var player = null, playerReady = false, vel = null;
-
-  function vPause() {
-    if (vel) { try { vel.pause(); } catch (e) {} return; }
-    if (player && player.pauseVideo) player.pauseVideo();
-  }
-  function vSeek(t) {
-    if (vel) { try { vel.currentTime = t; } catch (e) {} return; }
-    if (player && player.seekTo) player.seekTo(t, true);
-  }
-  function vTime() {
-    if (vel) return vel.currentTime || 0;
-    return (player && player.getCurrentTime) ? (player.getCurrentTime() || 0) : 0;
-  }
-
-  var slowT = null;
-  function vError(code) {
-    var t = 'الفيديو مش راضي يشتغل', d = 'بلّغ المعلم، وفي الوقت ده ذاكر من النص تحت.';
-    if (code === 101 || code === 150 || code === 152 || code === 153) {
-      t = 'صاحب الفيديو مانع تشغيله جوه المواقع';
-    } else if (code === 100) {
-      t = 'الفيديو ده اتشال أو بقى خاص';
-    } else if (code === 2) {
-      t = 'كود الفيديو مش صح';
-    } else if (code === 'slow' || code === 'vslow') {
-      t = 'الفيديو بيتأخر في التحميل';
-      d = 'اتأكد من النت وحدّث الصفحة. لو فضل كده بلّغ المعلم.';
-    } else if (code === 'missing') {
-      t = 'الفيديو مش موجود';
-      d = 'يمكن المعلم شاله أو حصلت مشكلة وهو بيرفع. بلّغ المعلم، وفي الوقت ده ذاكر من النص تحت.';
-    } else if (code === 'novideo') {
-      t = 'المتصفح مش عارف يشغّل الفيديو ده';
-      d = 'جرّب تحدّث الصفحة أو تفتحها من متصفح تاني. لو فضل كده بلّغ المعلم.';
-    }
-    KH.$('#yterr-t').textContent = t;
-    KH.$('#yterr-s').textContent = d;
-    KH.$('#yterr').style.display = 'grid';
-    if (code !== 'slow' && code !== 'vslow') KH.$('#ytbox').style.display = 'none';
-  }
-
-  if (vid) {
-    /* فيديو مرفوع على Storage: نفس الشكل بالظبط، مشغل عادي جوه الصفحة */
-    KH.$('#vmissing').style.display = 'none';
-    KH.$('#ytbox').style.display = 'block';
-    KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
-    var p0 = KH.$('#yt-poster'); if (p0) p0.style.display = 'none';
-    vel = KH.$('#vplayer');
-    vel.style.display = 'block';
-    vel.src = (window.KHCloud && window.KHCloud.videoUrl) ? window.KHCloud.videoUrl(vid) : vid;
-
-    var vSlowT = setTimeout(function () {
-      if (vel && vel.readyState < 2) vError('vslow');
-    }, 15000);
-    vel.addEventListener('loadedmetadata', function () {
-      clearTimeout(vSlowT);
-      KH.$('#yterr').style.display = 'none';
+  if (khcode) { showFirstGate(); return; }
+  if (window.KHCloud && window.KHCloud.on() && window.KHCloud.getCode()) {
+    window.KHCloud.resume().then(function (r) {
+      if (r && r.ok) { teacher = true; boot(); }
+      else showFirstGate();
     });
-    vel.addEventListener('error', function () {
-      clearTimeout(vSlowT);
-      var src = vel.getAttribute('src');
-      if (!src) return;
-      /* مش عارفين الملف اتشال ولا المتصفح مش قادر يشغّله — بنسأل السيرفر */
-      fetch(src, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-        vError(r.ok ? 'novideo' : 'missing');
-      }).catch(function () { vError('missing'); });
-    });
-  } else if (ytId) {
-    /* صورة مصغّرة وزرار تشغيل: مفيش أي طلب لجوجل غير لما الطالب يدوس.
-       قبل كده الصفحة كانت بتحمّل مشغّل يوتيوب كامل مع أول فتحة. */
-    KH.$('#vmissing').style.display = 'none';
-    KH.$('#ytbox').style.display = 'block';
-    var poster = KH.$('#yt-poster'), thumb = KH.$('#yt-thumb');
-    var started = false;
-    if (thumb) {
-      thumb.onerror = function () { thumb.onerror = null; thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg'; };
-      thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/maxresdefault.jpg';
-    }
-    KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
-
-    function bootPlayer() {
-      if (player || !(window.YT && window.YT.Player)) return;
-      var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 };
-      if (location.protocol.indexOf('http') === 0) opts.origin = location.origin;
-      player = new YT.Player('yt', {
-        videoId: ytId,
-        host: 'https://www.youtube-nocookie.com',
-        playerVars: opts,
-        events: {
-          onReady: function () { playerReady = true; clearTimeout(slowT); KH.$('#yterr').style.display = 'none'; },
-          onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
-        }
-      });
-    }
-
-    function startPlayer() {
-      if (started) return;
-      started = true;
-      if (poster) poster.style.display = 'none';
-      KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
-      slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
-      window.onYouTubeIframeAPIReady = bootPlayer;
-      var api = document.createElement('script');
-      api.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(api);
-      // شبكة أمان: لو الـ API اتحمّل قبل ما نحط الدالة، بنحاول كل شوية
-      var tries = 0;
-      var poll = setInterval(function () {
-        bootPlayer();
-        if (player || ++tries > 40) clearInterval(poll);
-      }, 300);
-    }
-
-    if (poster) poster.addEventListener('click', startPlayer);
-  } else {
-    KH.$('#vmissing').style.display = 'grid';
+    return;
   }
-
-  /* ---------- النص ---------- */
-  var lyr = KH.$('#lyrics');
-  lyr.innerHTML = lines.length ? lines.map(function (l, i) {
-    return '<div class="line" data-i="' + i + '">' +
-      '<span class="who ' + l.w + '">' + (l.w === 'm' ? 'المعلم' : l.w === 'c' ? 'الخورس' : 'الكل') + '</span>' +
-      '<span class="tx">' + KH.esc(l.x) + '</span></div>';
-  }).join('') : '<div class="empty-card"><div class="ec-i">✍</div>' +
-    '<b>نص اللحن لسه ما اتحطش</b>' +
-    '<span>المعلم بيضيفه من لوحة المعلم، وأول ما يتحط بيظهر هنا سطر سطر مع علامة مين بيقوله.</span></div>';
-
-  KH.$('#page-note').innerHTML = lines.length ? '' :
-    'النص لسه ما اتحطش. المعلم بيضيفه من لوحة المعلم.';
-
-  var lineEls = KH.$$('.line', lyr);
-  function highlight(i) {
-    lineEls.forEach(function (el, k) {
-      el.classList.toggle('on', k === i);
-      el.classList.toggle('dim', i >= 0 && k !== i);
-    });
-    /* في وضع التمرين بنثبّت السطر الحالي في وسط الشاشة */
-    if (practiceOn && i >= 0 && lineEls[i]) {
-      try { lineEls[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
-    }
-  }
-  highlight(-1);
-
-  /* ---------- الألحان اللي بعدها ---------- */
-  var after = KH.data.HYMNS.slice(idx + 1, idx + 4);
-  if (!after.length) {
-    after = KH.data.HYMNS.filter(function (x) { return x.id !== h.id; }).slice(0, 3);
-  }
-  if (!after.length) {
-    var sb = KH.$('#next').closest('.side-block');
-    if (sb) sb.style.display = 'none';
-  }
-  KH.$('#next').innerHTML = after.map(function (n) {
-    var t2 = KH.track(n.tr);
-    return '<a class="mini" href="hymn.html?h=' + n.id + '"><b>' + KH.esc(n.t) + '</b>' +
-      '<span>' + KH.fmtTime(n.d) + ' · ' + KH.esc(t2.title) + '</span></a>';
-  }).join('');
-
-  /* ---------- وضع التمرين ---------- */
-  var practiceOn = false, cur = -1;
-  var chorusAt = -1;
-  for (var i = 0; i < lines.length; i++) { if (lines[i].w === 'c') { chorusAt = i; break; } }
-
-  function setPractice(on) {
-    practiceOn = on;
-    KH.$('#practice').classList.toggle('on', on);
-    KH.$('#btn-practice').textContent = on ? 'اقفل التمرين' : 'وضع التمرين';
-    if (!on) { highlight(-1); return; }
-    cur = 0;
-    highlight(cur);
-    step();
-  }
-
-  function step() {
-    var line = lines[cur];
-    if (!line) { setPractice(false); return; }
-    var isChorus = line.w === 'c';
-    var total = lines.length;
-    var pos = 'سطر ' + KH.ar(cur + 1) + ' من ' + KH.ar(total) + ' — ';
-    KH.$('#practice').classList.toggle('your', isChorus);
-    KH.$('#p-title').textContent = isChorus ? 'دورك انت — الخورس' : 'كمّل مع المعلم';
-    /* الوقفة الحقيقية بتحصل بس لو السطر له توقيت في الفيديو.
-       من غير توقيت مبنقولش للطالب إن الصفحة وقفت. */
-    var paused = false;
-    if (isChorus && line.at != null) { vPause(); paused = true; }
-    else if (!isChorus && line.at != null) vSeek(line.at);
-    var sub;
-    if (isChorus) {
-      sub = paused ? 'الصفحة وقفت لحد ما تقول دورك' : 'قول السطر ده وبعدين اضغط كمّل';
-    } else {
-      sub = cur < total - 1
-        ? ('السطر اللي بعده: ' + String(lines[cur + 1].x || '').slice(0, 40))
-        : 'آخر سطر في اللحن';
-    }
-    KH.$('#p-sub').textContent = pos + sub;
-  }
-
-  KH.$('#btn-practice').addEventListener('click', function () {
-    if (!lines.length) { KH.toast('وضع التمرين محتاج نص اللحن — ضيفه الأول من لوحة المعلم'); return; }
-    setPractice(!practiceOn);
-  });
-  KH.$('#p-next').addEventListener('click', function () {
-    if (cur < lines.length - 1) { cur++; highlight(cur); step(); }
-    else setPractice(false);
-  });
-  lineEls.forEach(function (el) {
-    el.addEventListener('click', function () {
-      var k = +el.getAttribute('data-i');
-      if (!practiceOn) { highlight(k); return; }
-      cur = k; highlight(k); step();
-    });
-  });
-
-  // لو الفيديو شغال وفيه توقيتات: وقّف عند أول سطر خورس
-  setInterval(function () {
-    if (!practiceOn || chorusAt < 0) return;
-    var at = lines[chorusAt].at;
-    if (at != null && vTime() >= at) {
-      cur = chorusAt; highlight(cur); step();
-    }
-  }, 500);
-
-  /* ---------- التسميع ---------- */
-  KH.$('#btn-smaa').addEventListener('click', function () {
-    if (!me) {
-      location.href = 'register.html';
-      return;
-    }
-    var msg = KH.smaaMessage(me, h);
-    var num = KH.waNumber();
-    if (num) {
-      location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
-      return;
-    }
-    KH.$('#m-title').textContent = 'رسالة التسميع';
-    KH.$('#m-note').innerHTML = 'رقم المعلم لسه ما اتحطش في <code>assets/js/config.js</code>، ' +
-      'فالرسالة بتتعرض هنا بدل ما تفتح واتساب. لما الرقم يتحط، الزرار بيفتح واتساب على طول.';
-    KH.$('#m-text').textContent = msg;
-    KH.$('#modal').classList.add('on');
-  });
-  KH.$('#m-close').addEventListener('click', function () { KH.$('#modal').classList.remove('on'); });
-  KH.$('#m-copy').addEventListener('click', function () {
-    var t = KH.$('#m-text').textContent;
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { KH.toast('اتنستخت'); });
-    else KH.toast('انسخها بإيدك من الصندوق');
-  });
-
-  /* ---------- الصوت ----------
-     الزرار بيظهر بس لو اللحن له ملف صوت محدد في بياناته. */
-  if (h.a) {
-    KH.$('#btn-audio').addEventListener('click', function () {
-      location.href = (C.audioPath || 'assets/audio/') + h.a;
-    });
-  } else {
-    KH.$('#btn-audio').style.display = 'none';
-  }
+  showFirstGate();
 });
 </script>
 </body>

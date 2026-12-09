@@ -656,3 +656,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .site-head,footer,.cta-row,.actions{display:none!important}
   body{background:#fff}
 }
+
+/* ---------- تابّات الكورس: لو لسه فيها سكرول، الفتحة اللي على الشمال بتوضّحه ---------- */
+.tabs.scrollable{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px);
+  mask-image:linear-gradient(to right,transparent 0,#000 40px);
+}
+
+/* ---------- محرر سطور اللحن (لوحة المعلم) ---------- */
+.lbulk{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:11.5px;color:#6d6457}
+.lrow{display:grid;grid-template-columns:26px 1fr auto;gap:6px 8px;align-items:center;
+  padding:9px 0;border-top:1px solid var(--line-2)}
+.lrow:first-child{border-top:0}
+.lrow .ln{grid-row:1;grid-column:1;font-size:11px;font-weight:800;color:#8a6a1e;text-align:center}
+.lrow .lt{grid-row:1;grid-column:2 / span 2;width:100%;font:inherit;font-size:13.5px;line-height:1.8;
+  padding:8px 10px;border:1px solid #dcd1ba;border-radius:9px;background:#fff;resize:none;min-height:40px;overflow:hidden}
+.lrow .lwho{grid-row:2;grid-column:2;display:flex;border:1px solid #dcd1ba;border-radius:9px;overflow:hidden;width:fit-content}
+.lrow .wseg{font:inherit;font-size:11.5px;font-weight:800;padding:6px 12px;border:0;background:#fff;color:#6d6457;cursor:pointer;min-height:34px}
+.lrow .wseg.on[data-w="m"]{background:#b23b4a;color:#fff}
+.lrow .wseg.on[data-w="c"]{background:#2f6b47;color:#fff}
+.lrow .wseg.on[data-w="a"]{background:#b8912f;color:#fff}
+.lrow .ldel{grid-row:2;grid-column:3;justify-self:end;width:34px;height:34px;border-radius:9px;
+  border:1px solid #e6c6c6;background:#fff;color:var(--wine);font:inherit;font-size:14px;cursor:pointer}
+
+/* ---------- إدارة الحساب في الدرج ---------- */
+.d-danger{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.btn.danger{color:var(--wine);border-color:#e6c6c6}
+.btn.danger:hover{background:#fff6f6;border-color:#d9a9a9}

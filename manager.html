@@ -47,7 +47,7 @@
       <div class="chips"><button class="btn small ghost" id="b-lock" type="button">اقفل</button></div></div>
     <div class="tabs" id="tabs">
       <button data-t="students" class="on">الطلاب</button><button data-t="hymns">الألحان</button>
-      <button data-t="codes">الأكواد</button><button data-t="activity">سجل النشاط</button>
+      <button data-t="codes">الأكواد</button><button data-t="settings">الإعدادات</button><button data-t="activity">سجل النشاط</button>
       <button data-t="backup">نسخة احتياطية</button><button data-t="report">تقرير شهري</button>
       <button data-t="honor">لوحة الشرف</button>
     </div>
@@ -157,7 +157,7 @@
     TAB = t;
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     $('#pane').innerHTML = '<div class="note">بيحمّل…</div>';
-    ({ students: pStudents, hymns: pHymns, codes: pCodes, activity: pActivity, backup: pBackup, report: pReport, honor: pHonor })[t]();
+    ({ students: pStudents, hymns: pHymns, codes: pCodes, settings: pSettings, activity: pActivity, backup: pBackup, report: pReport, honor: pHonor })[t]();
   }
   function dead() { ATOK = null; KH.toast('التصريح انتهى — ادخل تاني'); showGate(false); }
 
@@ -281,6 +281,29 @@
     $('#k-ab').onclick = function () {
       rpc('admin_set_admin_code', { p_atok: ATOK, p_old: $('#k-o').value, p_new: $('#k-n').value }).then(function (r) { KH.toast(r && r.ok ? 'اتغيّر كود الأدمن' : ((r && r.error) || 'ماحصلش')); if (r && r.ok) { $('#k-o').value = ''; $('#k-n').value = ''; } });
     };
+  }
+
+  /* الإعدادات العامة */
+  function pSettings() {
+    rpc('public_settings').then(function (s) {
+      var cur = (s && s.course_total) ? s.course_total : 36;
+      $('#pane').innerHTML = '<div class="mbox mf"><h3>عدد ألحان الكورس الكامل</h3>' +
+        '<p class="note">الرقم ده بيحدد نسبة تقدم كل طالب والشارات («5 ألحان»، «100%»). ' +
+        'مش عدد الألحان المرفوعة — دي بتتحسب لوحدها. سايبه 36 لحد ما قايمة الألحان النهائية تثبت.</p>' +
+        '<label>العدد</label><input id="st-total" type="number" min="1" max="500" step="1" value="' + cur + '">' +
+        '<button class="btn primary" id="st-save" style="margin-top:10px">حفظ</button>' +
+        '<div class="note" id="st-now">الحالي: <b>' + cur + '</b></div></div>';
+      $('#st-save').onclick = function () {
+        var v = parseInt($('#st-total').value, 10);
+        if (!v || v < 1 || v > 500) { KH.toast('اكتب رقم بين 1 و 500'); return; }
+        rpc('adm_set_course_total', { p_atok: ATOK, p_n: v }).then(function (r) {
+          if (!r || !r.ok) { KH.toast((r && r.error) || 'ماحصلش'); return; }
+          KH.data.COURSE_TOTAL = v;
+          KH.toast('اتحفظ');
+          $('#st-now').innerHTML = 'الحالي: <b>' + v + '</b>';
+        });
+      };
+    });
   }
 
   /* سجل النشاط */

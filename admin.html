@@ -98,6 +98,14 @@
   <div class="privnote">الصورة والاسم والتليفون بيظهروا للأدمنز الاتنين بس. الصور متخزنة مع بيانات الطالب،
     ومفيش لينك عام يفتحها.</div>
   <button class="btn ghost" id="d-close">قفل</button>
+  <div class="d-danger" id="d-danger">
+    <div class="strip-t">إدارة الحساب</div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small ghost" id="d-block" type="button">حظر الحساب</button>
+      <button class="btn small ghost danger" id="d-delete" type="button">حذف الحساب</button>
+    </div>
+    <div class="privnote" id="d-danger-note" style="display:none;margin-top:8px">الحظر والحذف بكود الأدمن بس. انت داخل بكود المعلم، فمش ظاهرين لك.</div>
+  </div>
 </aside>
 
 <div class="modal" id="hmodal">
@@ -135,9 +143,38 @@
       </select></div>
     <div class="field"><label for="hm-ord">الترتيب في اللستة</label>
       <input id="hm-ord" type="number" min="1" step="1" placeholder="1" inputmode="numeric"></div>
-    <div class="field"><label for="hm-lines">نص اللحن (اختياري)</label>
-      <textarea id="hm-lines" rows="5" placeholder="كل سطر في سطر لوحده"></textarea>
-      <div class="hint" style="font-size:11.5px;color:#6d6457">لو السطر للمعلم ابدأه بـ «م:»، للخورس «خ:»، للكل «ك:» أو سيبه من غير حاجة.</div></div>
+    <div class="field"><label for="hm-kind">نوع اللحن (اختياري)</label>
+      <input id="hm-kind" type="text" list="hm-kinds" placeholder="برمون، ذكصولوجية، مرد إنجيل…" autocomplete="off">
+      <datalist id="hm-kinds">
+        <option>برمون</option><option>ذكصولوجية</option><option>مرد إنجيل</option>
+        <option>مرد مزمور</option><option>هيتينية</option><option>أسبسمس</option><option>توزيع</option>
+      </datalist>
+      <div class="hint" style="font-size:11.5px;color:#6d6457">بيظهر جنب اسم اللحن في صفحة اللحن والكورس.</div></div>
+    <div class="field"><label for="hm-voice">مين بيغني في الفيديو (اختياري)</label>
+      <input id="hm-voice" type="text" placeholder="مثال: بولا منير" autocomplete="off">
+      <div class="hint" style="font-size:11.5px;color:#6d6457">لو سبتها فاضية، الصفحة بتقول «صوت المعلم» من غير اسم. لو الفيديو بصوت حد تاني، اكتب اسمه هنا.</div></div>
+    <div class="field"><label for="hm-dur">مدة الفيديو (اختياري)</label>
+      <input id="hm-dur" type="text" placeholder="4:35" inputmode="numeric" autocomplete="off">
+      <div class="hint" style="font-size:11.5px;color:#6d6457">بتتسجل لوحدها أول ما حد يشغّل الفيديو. اكتبها هنا بس لو عايز تحددها بنفسك.</div></div>
+    <div class="field"><label>مين بيقول كل سطر</label>
+      <div class="hint" style="font-size:11.5px;color:#6d6457;margin-bottom:8px">دي الحاجة اللي بتخلي وضع التمرين يعرف إمتى دور الخورس. اختار لكل سطر: المعلم لوحده، الخورس لوحده، ولا الكل.</div>
+      <div class="lbulk">
+        <span>طبّق على كل السطور:</span>
+        <button type="button" class="btn small ghost" data-all="m">المعلم</button>
+        <button type="button" class="btn small ghost" data-all="c">الخورس</button>
+        <button type="button" class="btn small ghost" data-all="a">الكل</button>
+      </div>
+      <div id="hm-lines-wrap"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn small ghost" id="hm-addline">+ زوّد سطر</button>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="font-size:12px;font-weight:800;color:#5b2c33;cursor:pointer">لصق نص كامل مرة واحدة</summary>
+        <textarea id="hm-bulk" rows="4" placeholder="الصق نص اللحن هنا، كل سطر في سطر لوحده" style="margin-top:8px"></textarea>
+        <div class="hint" style="font-size:11.5px;color:#6d6457">الزرار ده بيضيف السطور دي في آخر اللستة (مش بيلمس السطور اللي فوق). بعد كده تحدد مين بيقول كل سطر.</div>
+        <button type="button" class="btn small ghost" id="hm-bulk-add" style="margin-top:8px">ضيف السطور دي</button>
+      </details>
+    </div>
     <div class="row">
       <button class="btn primary" id="hm-save">حفظ</button>
       <button class="btn ghost" id="hm-cancel">قفل</button>
@@ -157,9 +194,23 @@ document.addEventListener('DOMContentLoaded', function () {
   function openPanel() {
     gate.style.display = 'none';
     panel.style.display = 'block';
+    applyRole();
     loadStudents();
     paintHymns();
     refreshSpace();
+  }
+
+  /* الحذف والحظر والحاجات التخريبية بكود الأدمن بس.
+     لو الكودين زي بعض (زي ما انت مختار)، الكود بيفتح الاتنين — لكن أول ما
+     تفصلهم من «الأكواد» في لوحة الأدمن، كود المعلم بيبقى للدرجات بس. */
+  function isAdmin() { return !!(window.KHCloud && window.KHCloud.isAdmin && window.KHCloud.isAdmin()); }
+  function applyRole() {
+    var adm = isAdmin();
+    var tm = KH.$('#to-manager'); if (tm) tm.style.display = adm ? '' : 'none';
+    var del = KH.$('#d-delete'); if (del) del.style.display = adm ? '' : 'none';
+    var blk = KH.$('#d-block'); if (blk) blk.style.display = adm ? '' : 'none';
+    var note = KH.$('#d-danger-note'); if (note) note.style.display = adm ? 'none' : 'block';
+    var dd = KH.$('#d-danger'); if (dd) dd.style.display = '';
   }
 
   /* الطلبة من السيرفر — مش من الموبايل، عشان تبان من أي جهاز */
@@ -189,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var CLOUD = !!(window.KHCloud && window.KHCloud.on());
 
   try { sessionStorage.removeItem('khors.admin.v1'); } catch (e) {}
-  if (CLOUD && window.KHCloud.getCode()) openPanel();
+  if (CLOUD && window.KHCloud.memCode && window.KHCloud.memCode()) openPanel();
   else {
     gate.style.display = 'block';
     if (!CLOUD) {
@@ -233,18 +284,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (wait > 0) { bad('استنى ' + KH.ar(Math.ceil(wait / 1000)) + ' ثانية وجرّب تاني.'); return; }
     if (!CLOUD) { bad('لوحة المعلم محتاجة اتصال بالسيرفر.'); return; }
     // السيرفر هو اللي بيتأكد من الكود — مفيش كود مخزّن في الموقع نفسه
-    window.KHCloud.check(v).then(function (ok) {
+          window.KHCloud.check(v).then(function (ok) {
       if (ok === true) {
         lockSet({ n: 0, until: 0 });
-        
         KH.$('#f-gate').classList.remove('err');
         openPanel();
-      } else if (ok === false) {
-        var s = lockFail();
-        bad(s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.');
-      } else {
-        bad('مفيش اتصال بالسيرفر، جرّب تاني.');
+        return;
       }
+      var e = (window.KHCloud.lastError && window.KHCloud.lastError()) || {};
+      if (e.locked) { bad(e.error || 'محاولات كتير — استنى شوية وجرّب تاني.'); return; }
+      if (!e.error || e.error.indexOf('مفيش') === 0) { bad(e.error || 'مفيش اتصال بالسيرفر، جرّب تاني.'); return; }
+      var s = lockFail();
+      var left = (e.left != null && e.left > 0) ? (' فاضل ' + KH.ar(e.left) + ' محاولات.') : '';
+      bad((s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.') + left);
     });
   });
 
@@ -358,6 +410,50 @@ document.addEventListener('DOMContentLoaded', function () {
     paintUploadState();
   });
 
+  /* سطور اللحن: اختيار «مين بيقوله» لكل سطر */
+  KH.$('#hm-lines-wrap').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var row = b.closest('.lrow'); if (!row) return;
+    var i = +row.getAttribute('data-i');
+    if (b.hasAttribute('data-del')) {
+      if (!editLines[i]) return;
+      editLines.splice(i, 1);
+      renderLines();
+      return;
+    }
+    var w = b.getAttribute('data-w'); if (!w) return;
+    if (editLines[i]) editLines[i].w = w;
+    Array.prototype.forEach.call(row.querySelectorAll('.wseg'), function (x) { x.classList.toggle('on', x === b); });
+  });
+  KH.$('#hm-lines-wrap').addEventListener('input', function (e) {
+    var t = e.target.closest ? e.target.closest('.lt') : null; if (!t) return;
+    var row = t.closest('.lrow'); var i = +row.getAttribute('data-i');
+    if (editLines[i]) editLines[i].x = t.value;
+    t.style.height = 'auto';
+    t.style.height = Math.min(160, t.scrollHeight) + 'px';
+  });
+  KH.$('#hm-addline').addEventListener('click', function () {
+    editLines.push({ w: 'a', x: '' });
+    renderLines();
+    var rows = KH.$$('#hm-lines-wrap .lrow');
+    var last = rows[rows.length - 1];
+    if (last) { var t = last.querySelector('.lt'); if (t) t.focus(); }
+  });
+  KH.$('.lbulk').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var w = b.getAttribute('data-all'); if (!w) return;
+    if (!editLines.length) { KH.toast('مفيش سطور تحددها'); return; }
+    setAllLines(w);
+  });
+  KH.$('#hm-bulk-add').addEventListener('click', function () {
+    var add = parseLines(KH.$('#hm-bulk').value);
+    if (!add.length) { KH.toast('مفيش نص'); return; }
+    editLines = editLines.concat(add);
+    KH.$('#hm-bulk').value = '';
+    renderLines();
+    KH.toast('اتضاف ' + KH.ar(add.length) + ' سطر — لسه محتاج تحفظ');
+  });
+
   KH.$('#hm-track').innerHTML = D.TRACKS.map(function (t) {
     return '<option value="' + t.id + '">' + KH.esc(t.title) + '</option>';
   }).join('');
@@ -371,10 +467,43 @@ document.addEventListener('DOMContentLoaded', function () {
         return { w: w, x: l };
       });
   }
-  function linesToText(lines) {
-    return lines.map(function (l) {
-      return (l.w === 'm' ? 'م: ' : (l.w === 'c' ? 'خ: ' : 'ك: ')) + l.x;
-    }).join('\n');
+  /* ---------- سطور اللحن: كل سطر ومعاه اختيار «مين بيقوله» ---------- */
+  var editLines = [];
+  function renderLines() {
+    var box = KH.$('#hm-lines-wrap');
+    if (!box) return;
+    if (!editLines.length) {
+      box.innerHTML = '<div class="hint" style="font-size:12px;color:#6d6457;padding:10px 0">لسه مفيش سطور. زوّد سطر أو الصق النص كله تحت.</div>';
+      return;
+    }
+    box.innerHTML = editLines.map(function (l, i) {
+      return '<div class="lrow" data-i="' + i + '">' +
+        '<span class="ln">' + KH.ar(i + 1) + '</span>' +
+        '<textarea class="lt" rows="1" aria-label="نص السطر ' + KH.ar(i + 1) + '">' + KH.esc(l.x) + '</textarea>' +
+        '<span class="lwho">' +
+          '<button type="button" class="wseg m' + (l.w === 'm' ? ' on' : '') + '" data-w="m">المعلم</button>' +
+          '<button type="button" class="wseg c' + (l.w === 'c' ? ' on' : '') + '" data-w="c">الخورس</button>' +
+          '<button type="button" class="wseg a' + (l.w === 'a' ? ' on' : '') + '" data-w="a">الكل</button>' +
+        '</span>' +
+        '<button type="button" class="ldel" aria-label="امسح السطر" data-del="' + i + '">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+  function setAllLines(w) {
+    editLines.forEach(function (l) { l.w = w; });
+    renderLines();
+    KH.toast('كل السطور بقت «' + KH.whoLabel[w] + '» — لسه محتاج تحفظ');
+  }
+  function readLines() {
+    var out = [];
+    KH.$$('#hm-lines-wrap .lrow').forEach(function (row, i) {
+      var t = row.querySelector('.lt');
+      var x = t ? String(t.value || '').trim() : '';
+      if (!x) return;
+      var w = editLines[i] ? editLines[i].w : 'a';
+      out.push({ w: w, x: x });
+    });
+    return out;
   }
 
   function paintHymns() {
@@ -389,13 +518,17 @@ document.addEventListener('DOMContentLoaded', function () {
       var bits = [t ? t.title : ''];
       bits.push(h.yt ? 'يوتيوب ✓' : (h.vid ? 'فيديو مرفوع ✓' : 'من غير فيديو'));
       bits.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
-      if (h.lines && h.lines.length) bits.push('فيه نص');
+      if (h.kind) bits.push(h.kind);
+      if (h.lines && h.lines.length) {
+        var nc = h.lines.filter(function (l) { return l.w === 'c'; }).length;
+        bits.push(nc ? (KH.ar(nc) + ' سطر للخورس') : 'مفيش سطر للخورس');
+      }
       return '<div class="hrow">' +
         '<div class="ord">' + KH.ar(i + 1) + '</div>' +
         '<div class="nm"><b>' + KH.esc(h.t) + '</b><small>' + KH.esc(bits.filter(Boolean).join(' · ')) + '</small></div>' +
         '<div class="acts">' +
           '<button class="btn small ghost" data-edit="' + h.id + '">تعديل</button>' +
-          '<button class="btn small ghost" data-del="' + h.id + '">حذف</button>' +
+          (isAdmin() ? '<button class="btn small ghost" data-del="' + h.id + '">حذف</button>' : '') +
         '</div></div>';
     }).join('');
   }
@@ -413,7 +546,14 @@ document.addEventListener('DOMContentLoaded', function () {
     setVMode((h && h.vid) ? 'up' : 'yt');
     KH.$('#hm-who').value = h ? (h.who || 'a') : 'a';
     KH.$('#hm-ord').value = h ? (h.ord || '') : (D.HYMNS.length + 1);
-    KH.$('#hm-lines').value = (h && h.lines && h.lines.length) ? linesToText(h.lines) : '';
+    KH.$('#hm-kind').value = h ? (h.kind || '') : '';
+    KH.$('#hm-voice').value = h ? (h.voice || '') : '';
+    KH.$('#hm-dur').value = (h && h.d) ? KH.fmtTime(h.d) : '';
+    KH.$('#hm-bulk').value = '';
+    editLines = (h && h.lines && h.lines.length) ? h.lines.map(function (l) {
+      return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x) };
+    }) : [];
+    renderLines();
     hideErr();
     KH.$('#hmodal').classList.add('on');
   }
@@ -446,13 +586,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  /* «4:35» أو «275» -> ثواني */
+  function parseDur(v) {
+    v = String(v || '').trim();
+    if (!v) return 0;
+    var m = v.match(/^(\d{1,2}):([0-5]?\d)$/);
+    if (m) return Number(m[1]) * 60 + Number(m[2]);
+    var n = Number(v.replace(/[^0-9]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
   function basePayload() {
     return {
       t: KH.$('#hm-name').value.trim(),
       tr: KH.$('#hm-track').value,
       who: KH.$('#hm-who').value,
       ord: Number(KH.$('#hm-ord').value) || 0,
-      lines: parseLines(KH.$('#hm-lines').value)
+      kind: KH.$('#hm-kind').value.trim(),
+      voice: KH.$('#hm-voice').value.trim(),
+      d: parseDur(KH.$('#hm-dur').value),
+      lines: readLines()
     };
   }
 
@@ -656,24 +808,11 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#scrim').classList.add('on');
     KH.$('#drawer').classList.add('on');
   }
-  /* حظر/فك حظر وحذف نهائي — الاتنين بيتنفذوا على السيرفر */
+  /* حظر/فك حظر وحذف نهائي — الاتنين بيتنفذوا على السيرفر، وبكود الأدمن بس */
   function blockBtn(s) {
-    var wrap = KH.$('#d-actions');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'd-actions';
-      wrap.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
-      var a = KH.$('#d-copy');
-      (a && a.parentNode ? a.parentNode : KH.$('#d-rows')).appendChild(wrap);
-    }
+    applyRole();
     var del = KH.$('#d-delete');
-    if (!del) {
-      del = document.createElement('button');
-      del.id = 'd-delete'; del.type = 'button';
-      del.className = 'btn small ghost';
-      del.style.fontSize = '12px';
-      wrap.appendChild(del);
-    }
+    if (!del) return;
     del.textContent = 'حذف الحساب';
     del.onclick = function (e) {
       e.stopPropagation();
@@ -688,13 +827,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     };
     var blk = KH.$('#d-block');
-    if (!blk) {
-      blk = document.createElement('button');
-      blk.id = 'd-block'; blk.type = 'button';
-      blk.className = 'btn small ghost';
-      blk.style.fontSize = '12px';
-      wrap.appendChild(blk);
-    }
+    if (!blk) return;
     blk.textContent = s.blocked ? 'فك الحظر' : 'حظر الحساب';
     blk.onclick = function (e) {
       e.stopPropagation();

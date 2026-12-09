@@ -200,8 +200,9 @@
       for (var i = 0; i < o.length; i++) if (o[i].code === code) out[o[i].hymn] = true;
       return out;
     },
-    admin: function () { return sessionStorage.getItem(K.admin) === '1'; },
-    setAdmin: function (on) { sessionStorage.setItem(K.admin, on ? '1' : '0'); }
+    /* المعلم بقى بيتعرف عليه من تصريح السيرفر، مش من علم في المتصفح */
+    admin: function () { return !!(window.KHCloud && window.KHCloud.getCode()); },
+    setAdmin: function () { }
   };
 
   /* ---------- كتالوج الألحان ----------
@@ -241,7 +242,12 @@
       ord: Number(h.ord) || 0,
       d: Number(h.d) || 0,
       a: String(h.a || ''),
-      lines: Array.isArray(h.lines) ? h.lines : []
+      kind: String(h.kind || '').trim(),
+      voice: String(h.voice || '').trim(),
+      lines: (Array.isArray(h.lines) ? h.lines : []).map(function (l) {
+        l = l || {};
+        return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x) };
+      })
     };
   }
 
@@ -310,6 +316,28 @@
   // أول ما الصفحة تفتح، بنحط اللي عندنا قبل أي رسم
   DATA.HYMNS = catalog.list();
   window.__khCount = DATA.HYMNS.length;
+
+  /* ---------- إعدادات الموقع ----------
+     عدد ألحان الكورس الكامل بقى إعداد في لوحة الأدمن (افتراضي 36).
+     بنحفظ آخر قيمة على الجهاز عشان الصفحة تفتح بنفس الرقم من غير نت. */
+  var TOTAL_KEY = 'khors.total.v1';
+  (function () {
+    var t = Number(read(TOTAL_KEY, 0));
+    if (t > 0) DATA.COURSE_TOTAL = t;
+  })();
+  var settingsReady = null;
+  function loadSettings() {
+    if (!(window.KHCloud && window.KHCloud.on())) return Promise.resolve();
+    settingsReady = window.KHCloud.settings().then(function (s) {
+      var n = s && Number(s.course_total);
+      if (!n || n < 1) return;
+      if (n === Number(DATA.COURSE_TOTAL)) return;
+      DATA.COURSE_TOTAL = n;
+      write(TOTAL_KEY, n);
+      document.dispatchEvent(new CustomEvent('khors:settings'));
+    }).catch(function () {});
+    return settingsReady;
+  }
 
   /* لو الجهاز كان محتفظ بنسخة قديمة، الألحان بتوصل من السيرفر بعد الرسم.
      بنعيد الرسم مرة واحدة بس عشان الأرقام (1 من 5 مثلاً) تبقى مظبوطة. */
@@ -412,7 +440,8 @@
     store: store, hymn: hymn, track: track, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
     catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns,
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
-    me: me, requireMe: requireMe, sync: window.KHSheet || null
+    me: me, requireMe: requireMe, sync: window.KHSheet || null,
+    loadSettings: loadSettings, settingsReady: function () { return settingsReady; }
   };
 
   document.addEventListener('visibilitychange', function () {
@@ -423,6 +452,7 @@
     renderShell();
     // لو جوجل شيت مفعّل: بيجيب الألحان منه ويحدّث الصفحة لما توصل
     catalog.reload();
+    loadSettings();
 
     /* تحقق أمني: لو الجهاز فاكر طالب والسيرفر بيقول إنه مش موجود
        (اتحذف أو كان كود تجريبي)، نمسح أثره من الجهاز ونعيد تحميل الصفحة نضيفة.

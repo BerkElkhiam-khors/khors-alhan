@@ -233,7 +233,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#logout').addEventListener('click', function () {
     KH.store.clear();
-    location.href = "course.html";
+    /* الخروج بيرجّع للستة الكورسات، مش لصفحة الدخول */
+    location.href = 'index.html';
   });
 });
 </script>
