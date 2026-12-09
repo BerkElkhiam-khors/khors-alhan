@@ -79,15 +79,15 @@
   function hKey(x) { return typeof x === 'string' ? x : ((x && (x.hymn || x.id)) || ''); }
   function hAt(x) { return (x && x.at) ? (Date.parse(x.at) || 0) : 0; }
   function flat(kind) {
-    var out = [];
+    var out = [], key = kind === 'g' ? 'grades' : (kind === 'd' ? 'done' : 'opens');
     function push(code, arr) {
       (arr || []).forEach(function (x) {
         if (kind === 'g') out.push({ code: code, hymn: hKey(x), grade: x.grade, comment: x.comment || '', at: hAt(x) });
         else out.push({ code: code, hymn: hKey(x), at: hAt(x) });
       });
     }
-    if (SC.me) push(SC.me.student.code, SC.me[kind === 'g' ? 'grades' : 'opens']);
-    if (SC.all) SC.all.forEach(function (s) { push(s.code, s[kind === 'g' ? 'grades' : 'opens']); });
+    if (SC.me) push(SC.me.student.code, SC.me[key]);
+    if (SC.all) SC.all.forEach(function (s) { push(s.code, s[key]); });
     return out;
   }
   function putIn(arr, key, obj) {
@@ -194,6 +194,13 @@
       if (!hit) { o.push({ code: code, hymn: hymnId, at: Date.now() }); write(K.opens, o); }
       if (SC.me) putIn(SC.me.opens, hymnId, { hymn: hymnId, at: new Date().toISOString() });
       if (CLOUD) return window.KHCloud.markOpen(code, hymnId);
+    },
+    /* علامات «خلصت اللحن» جاية من السيرفر جوّه admin_students للمعلم */
+    done: function () { return flat('d'); },
+    doneBy: function (code) {
+      var out = [], want = String(code || '').toUpperCase();
+      store.done().forEach(function (d) { if (String(d.code || '').toUpperCase() === want) out.push(d); });
+      return out;
     },
     openedBy: function (code) {
       var o = store.opens(), out = {};
