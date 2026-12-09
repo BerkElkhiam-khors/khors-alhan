@@ -240,14 +240,19 @@ document.addEventListener('DOMContentLoaded', function () {
       function paint() {
         if (!window.KHPOS) return;
         var isDone = KHPOS.isDone(h.id);
-        btn.textContent = isDone ? 'خلصته ✓' : 'خلصت اللحن ده';
+        btn.textContent = isDone ? 'متعلّم ✓' : 'خلصت اللحن ده';
         btn.classList.toggle('ghost', isDone);
-        if (hint) hint.textContent = isDone ? 'متسجل إنك خلّصت اللحن ده.' : 'لما تخلّصه، علّم عليه عشان يتحسب في تقدمك.';
+        if (hint) hint.textContent = isDone ? 'دوسة تانية تشيل العلامة وترجّع الحالة زي الأول.' : 'لما تخلّصه، علّم عليه عشان يتحسب في تقدمك.';
       }
       paint();
       btn.addEventListener('click', function () {
         if (!window.KHPOS) return;
-        if (KHPOS.isDone(h.id)) { KH.toast('اللحن ده متسجل إنك خلّصته خلاص'); return; }
+        if (KHPOS.isDone(h.id)) {
+          KHPOS.unmarkDone(h.id);
+          paint();
+          KH.toast('شيلت العلامة — اللحن رجع زي الأول');
+          return;
+        }
         KHPOS.markDone(h.id);
         paint();
         KH.toast('تمام — اللحن اتسجل في تقدمك');
