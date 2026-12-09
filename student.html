@@ -191,6 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function enter(d) {
     KH.store.applyMe(d);
     paint(KH.store.byCode(d.student.code));
+    /* أول دخول بعد التحديث: نرفع علامات الجهاز القديمة على حسابه مرة واحدة */
+    if (window.KHPOS && KHPOS.sync) KHPOS.sync();
   }
 
   var scode = KH.store.session();
