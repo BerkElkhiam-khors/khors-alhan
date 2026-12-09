@@ -71,6 +71,14 @@
       <span>👀</span>
       <div><b>دي معاينة.</b> لحن واحد مفتوح تسمعه كامل من غير تسجيل. سجّل مرة واحدة عشان تفتح باقي الألحان وتتحفظ درجاتك.</div>
     </div>
+    <div class="banner wine" id="resume-note" style="display:none">
+      <span>⏱</span>
+      <div><b>كمّل من حيث وقفت:</b> <span id="resume-t">…</span>
+        <a id="resume-go" href="#" style="color:inherit;text-decoration:underline;font-weight:800">افتح اللحن</a></div>
+    </div>
+    <div class="field" id="q-wrap" style="margin:4px 0 10px">
+      <input id="q" type="search" placeholder="دوّر على لحن بالاسم أو بكلمة من نصه" autocomplete="off">
+    </div>
     <div class="tabs" id="tabs"></div>
     <div class="hymn-list" id="list"></div>
   </section>
@@ -124,6 +132,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var opened = me ? KH.store.openedBy(me.code) : {};
     var current = 'all';
+    var query = '';
+
+    /* «كمّل من حيث وقفت»: آخر لحن وآخر ثانية، بيتخزن على الجهاز */
+    (function resumeCard() {
+      var pos = window.KHPOS ? KHPOS.getPos() : null;
+      var h = pos && pos.id ? KH.hymn(pos.id) : null;
+      if (!h || !pos.at) return;
+      var box = KH.$('#resume-note'), t = KH.$('#resume-t'), go = KH.$('#resume-go');
+      if (!box) return;
+      t.textContent = h.t + ' — وقفت عند ' + KH.fmtTime(Math.round(pos.at));
+      go.href = 'hymn.html?h=' + encodeURIComponent(h.id) + '&t=' + Math.round(pos.at);
+      box.style.display = 'flex';
+    })();
+
+    function doneIn(trId) {
+      if (!me || !window.KHPOS) return 0;
+      return D.HYMNS.filter(function (h) { return h.tr === trId && KHPOS.isDone(h.id); }).length;
+    }
 
     function countIn(trId) {
       return D.HYMNS.filter(function (h) { return h.tr === trId; }).length;
@@ -149,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="cnt">' + (total ? (KH.ar(total) + ' لحن') : 'لسه فاضي') + '</div>' +
           '<p>' + KH.esc(t.desc) + '</p>' +
           '<div class="bar"><i style="width:' + pc + '%"></i></div>' +
-          '<div class="pc">' + (!total ? 'مستني أول لحن' : (me ? ('فتحت ' + KH.ar(c) + ' من ' + KH.ar(total) + ' متاح') : 'لسه ما بدأتش')) + '</div>' +
+          '<div class="pc">' + (!total ? 'مستني أول لحن' : (me ? ('خلّص ' + KH.ar(doneIn(t.id)) + ' من ' + KH.ar(total) + ' — فتحت ' + KH.ar(c)) : 'لسه ما بدأتش')) + '</div>' +
           '</div>';
       }).join('');
     }
@@ -176,8 +202,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
       var list = D.HYMNS.filter(function (h) { return current === 'all' || h.tr === current; });
-      KH.$('#list-hint').textContent = KH.ar(list.length) + ' لحن' +
+      if (query) {
+        var q = query.toLowerCase();
+        list = list.filter(function (h) {
+          if (String(h.t || '').toLowerCase().indexOf(q) >= 0) return true;
+          var ls = h.lines || [];
+          for (var i = 0; i < ls.length; i++) {
+            if (String((ls[i] && ls[i].x) || '').toLowerCase().indexOf(q) >= 0) return true;
+          }
+          return false;
+        });
+      }
+      KH.$('#list-hint').textContent = (query ? 'نتايج البحث: ' : '') + KH.ar(list.length) + ' لحن' +
         (isGuest && PREV ? ' — واحد مفتوح للاستماع' : '');
+      if (!list.length && query) {
+        KH.$('#list').innerHTML = '<div class="empty-card"><div class="ec-i">🔍</div><b>مفيش لحن بالاسم ده</b>' +
+          '<span>جرّب كلمة أقل، أو امسح البحث وشوف كل الألحان.</span></div>';
+        return;
+      }
       if (!list.length) {
         var tr = current === 'all' ? null : KH.track(current);
         KH.$('#list').innerHTML = emptyCard(tr ? tr.title : '');
@@ -187,11 +229,15 @@ document.addEventListener('DOMContentLoaded', function () {
         var g = me ? KH.store.gradeOf(me.code, h.id) : null;
         var hasGrade = !!(g && g.grade != null && g.grade !== '');
         var isOpen = !isGuest || !PREV || h.id === PREV;
-        var tag = !isOpen ? '<span class="tag lock">🔒 مقفول</span>'
-          : (isGuest ? '<span class="tag open">مفتوح للاستماع</span>'
-          : (hasGrade ? '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>'
-          : (g && g.comment ? '<span class="tag grade">تعليق</span>'
-          : (opened[h.id] ? '<span class="tag open">اتفتح</span>' : '<span class="tag new">لسه</span>'))));
+        var isDone = me && window.KHPOS && KHPOS.isDone(h.id);
+        var tag;
+        if (!isOpen) tag = '<span class="tag lock">🔒 مقفول</span>';
+        else if (isGuest) tag = '<span class="tag open">مفتوح للاستماع</span>';
+        else if (isDone) tag = '<span class="tag grade">خلصته ✓</span>';
+        else if (hasGrade) tag = '<span class="tag grade">' + KH.ar(g.grade) + ' من 10</span>';
+        else if (g && g.comment) tag = '<span class="tag grade">تعليق</span>';
+        else if (opened[h.id]) tag = '<span class="tag open">اتفتح</span>';
+        else tag = '<span class="tag new">لسه</span>';
         var tr2 = KH.track(h.tr);
         var sub = (tr2 ? tr2.title : '') +
           (h.kind ? ' · ' + h.kind : '') +
@@ -216,6 +262,12 @@ document.addEventListener('DOMContentLoaded', function () {
       var b = e.target.closest('button'); if (!b) return;
       current = b.getAttribute('data-id');
       KH.$$('button', KH.$('#tabs')).forEach(function (x) { x.classList.toggle('on', x === b); });
+      render();
+    });
+
+    var qEl = KH.$('#q');
+    if (qEl) qEl.addEventListener('input', function () {
+      query = String(qEl.value || '').trim();
       render();
     });
 
