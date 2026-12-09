@@ -492,3 +492,44 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
   else paint();
 })();
+
+/* ============================================================
+   ٣٦٠: الجداول بتتحول لكروت على الموبايل.
+   بيقرا اسم كل عمود من صف العناوين ويحطه على الخلية (data-l)،
+   والـCSS بيرسمه كسطر «الاسم: القيمة». مفيش أي تغيير في شكل
+   الصفحة على الشاشات الكبيرة، ومفيش أي بيانات بتتشال.
+   ============================================================ */
+(function () {
+  var W = 560;
+  function labelTables() {
+    if (window.innerWidth > W) return;
+    var tables = document.querySelectorAll('.atable table, .tw table, #pane table');
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i], rows = t.rows, head = null, hi = -1;
+      for (var r = 0; r < rows.length; r++) {
+        if (rows[r].querySelector('th')) { head = rows[r]; hi = r; break; }
+      }
+      if (!head) continue;
+      head.className += ' kh-head';
+      var labels = [];
+      for (var c = 0; c < head.cells.length; c++) labels.push((head.cells[c].textContent || '').trim());
+      for (var k = hi + 1; k < rows.length; k++) {
+        var cells = rows[k].cells;
+        for (var m = 0; m < cells.length; m++) {
+          var cell = cells[m];
+          if (cell.getAttribute('data-l') === null) cell.setAttribute('data-l', labels[m] || '');
+        }
+      }
+    }
+  }
+  function soon() { try { labelTables(); } catch (e) { window.__khLblErr = String(e); } }
+  window.KH_labelTables = soon;
+  document.addEventListener('DOMContentLoaded', function () {
+    soon();
+    try {
+      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    window.addEventListener('load', soon);
+    window.addEventListener('resize', soon);
+  });
+})();
