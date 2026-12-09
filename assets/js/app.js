@@ -467,3 +467,28 @@
     }
   });
 })();
+
+/* ============================================================
+   ذكرى بداية الموقع — بيتحط في الفوتر في كل الصفحات
+   ============================================================ */
+(function () {
+  'use strict';
+  var START = { g: '3 ديسمبر 2026', c: '24 هاتور 1743' };
+
+  function paint() {
+    var foot = document.querySelector('footer');
+    if (!foot || foot.querySelector('.f-origin')) return;
+    var box = document.createElement('div');
+    box.className = 'f-origin';
+    box.innerHTML =
+      '<span class="fo-k">بداية الموقع</span>' +
+      '<span class="fo-g">' + START.g + '</span>' +
+      '<span class="fo-c">' + START.c + '</span>';
+    var anchor = foot.querySelector('.f-priv');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor);
+    else foot.appendChild(box);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+  else paint();
+})();
