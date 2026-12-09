@@ -750,6 +750,24 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
+    /* علامات «خلّص» بتيجي مع نفس استدعاء الطلبة من السيرفر */
+    var doneByCode = {};
+    KH.store.done().forEach(function (d) { (doneByCode[d.code] = doneByCode[d.code] || []).push(d.hymn); });
+    function doneNames(s) {
+      return (doneByCode[s.code] || []).map(function (id) { var h = KH.hymn(id); return h ? h.t : id; });
+    }
+    function doneLine(s) {
+      var names = doneNames(s);
+      if (!names.length) return 'لسه ما خلّصش ولا لحن';
+      var total = D.HYMNS.length;
+      var head = 'خلّص ' + KH.ar(names.length) + (total ? (' من ' + KH.ar(total)) : '') + ' · ';
+      return head + names.slice(0, 3).join('، ') + (names.length > 3 ? (' +' + KH.ar(names.length - 3)) : '');
+    }
+    /* اللي خلّصوا أكتر فوق، وباقي الترتيب زي ما هو */
+    students = students.slice().sort(function (a, b) {
+      return (doneByCode[b.code] || []).length - (doneByCode[a.code] || []).length;
+    });
+
     KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div class="sc">فتح</div><div class="sc">المتوسط</div></div>' +
       students.map(function (s) {
         var mine = grades.filter(function (g) { return g.code === s.code && g.grade != null && g.grade !== ''; });
@@ -760,6 +778,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="av">' + (s.photo ? '<img src="' + KH.esc(s.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة') + '</div>' +
           '<div class="nm"><b>' + KH.esc(s.name) + '</b><small>' + KH.esc(s.stage) + ' · سن ' + KH.ar(s.age) +
           (last ? ' · آخر لحن: ' + KH.esc(last.t) : '') + '</small>' +
+          '<small style="color:var(--wine);font-weight:800">' + KH.esc(doneLine(s)) + '</small>' +
           '<small class="st-code">الكود: <span dir="ltr">' + KH.esc(s.code) + '</span>' +
           '<button class="mini-copy" type="button" data-copy="' + KH.esc(s.code) + '">نسخ</button></small></div>' +
           '<div class="sc">' + KH.ar(opens.length) + '</div>' +
@@ -787,8 +806,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var opened = KH.store.openedBy(code);
     var graded = {};
     KH.store.grades().forEach(function (g) { if (g.code === code) graded[g.hymn] = g; });
+    var doneSet = {};
+    KH.store.doneBy(code).forEach(function (d) { doneSet[d.hymn] = true; });
 
-    var list = D.HYMNS.filter(function (h) { return opened[h.id] || graded[h.id]; });
+    var list = D.HYMNS.filter(function (h) { return opened[h.id] || graded[h.id] || doneSet[h.id]; });
     if (!list.length) list = D.HYMNS;
     if (!list.length) {
       KH.$('#d-rows').innerHTML = '<div class="empty-card" style="margin:8px 0"><div class="ec-i">♪</div>' +
@@ -803,7 +824,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var g = graded[h.id] || {};
         return '<div class="drow" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px">' +
           '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">' +
-          '<span class="nm">' + KH.esc(h.t) + '</span>' +
+          '<span class="nm">' + KH.esc(h.t) + (doneSet[h.id] ? ' <span class="tag grade" style="font-size:11px">خلصه ✓</span>' : '') + '</span>' +
           '<input class="g" data-h="' + h.id + '" type="number" min="0" max="10" step="0.5" placeholder="—" value="' +
           (g.grade != null ? g.grade : '') + '"></div>' +
           '<textarea class="c" data-h="' + h.id + '" placeholder="تعليق للمعلم…">' + KH.esc(g.comment || '') + '</textarea>' +
