@@ -558,6 +558,11 @@
       if (a.indexOf(id) < 0) { a.push(id); set(D + who(), a); }
       return a;
     },
+    unmarkDone: function (id) {
+      var a = window.KHPOS.done().filter(function (x) { return x !== id; });
+      set(D + who(), a);
+      return a;
+    },
     isDone: function (id) { return window.KHPOS.done().indexOf(id) >= 0; }
   };
 })();
