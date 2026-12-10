@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
     CUR = st;
     KH.$('#login').style.display = 'none';
     KH.$('#page').style.display = 'block';
+    /* الزرار بيظهر مع الرسمة نفسها، مش مستني الـprobe يخلص */
+    if (PHOTO_API) KH.$('#ph-btn').style.display = '';
 
     KH.$('#hello').textContent = 'أهلاً ' + st.name;
     KH.$('#sub').innerHTML = KH.esc(st.stage) + ' · صفحتك انت بس اللي بتشوفها' +
