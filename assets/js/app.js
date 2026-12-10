@@ -67,15 +67,6 @@
       at: s.created_at ? (Date.parse(s.created_at) || 0) : (typeof s.at === 'number' ? s.at : 0)
     };
   }
-  /* مسار «البرمون» اتشال من الكورس. أي لحن لسه متسجل عليه
-     بيتحول لمسار «رفع بخور عشية وباكر» بدل ما يختفي من اللستة. */
-  function normTr(h) {
-    if (!h || h.tr !== 'baramon') return h;
-    var c = {};
-    for (var k in h) c[k] = h[k];
-    c.tr = 'ashiya';
-    return c;
-  }
   function hKey(x) { return typeof x === 'string' ? x : ((x && (x.hymn || x.id)) || ''); }
   function hAt(x) { return (x && x.at) ? (Date.parse(x.at) || 0) : 0; }
   function flat(kind) {
@@ -238,10 +229,9 @@
     });
   }
   function cleanHymn(h) {
-    return {
+    var o = {
       id: h.id || ('x' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100)),
       t: String(h.t || '').trim(),
-      tr: h.tr || 'ashiya',
       yt: ytId(h.yt),
       vid: String(h.vid || '').trim(),
       vname: String(h.vname || '').trim(),
@@ -256,6 +246,9 @@
         return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x) };
       })
     };
+    /* خانة tr قديمة من زمن المسارات — بنحافظ عليها في البيانات ومش بنستخدمها */
+    if (h.tr) o.tr = String(h.tr);
+    return o;
   }
 
   /* بعد أي تغيير: لو السيرفر رفض أو مش متاح، نقول للمعلم ونرجّع اللي على السيرفر */
@@ -271,7 +264,7 @@
   function cloudSave(item) { cloudDo(window.KHCloud && window.KHCloud.save(item)); }
 
   var catalog = {
-    list: function () { return sortHymns(read(CAT, []).map(normTr)); },
+    list: function () { return sortHymns(read(CAT, [])); },
     save: function (list) {
       write(CAT, list);
       DATA.HYMNS = sortHymns(list);
@@ -303,7 +296,7 @@
     reload: function () {
       DATA.HYMNS = catalog.list();
       function apply(rows) {
-        rows = (Array.isArray(rows) ? rows : []).map(normTr);
+        rows = Array.isArray(rows) ? rows : [];
         write(CAT, rows);
         DATA.HYMNS = sortHymns(rows);
         document.dispatchEvent(new CustomEvent('khors:catalog'));
@@ -359,10 +352,6 @@
   /* ---------- اللحن ---------- */
   function hymn(id) {
     for (var i = 0; i < DATA.HYMNS.length; i++) if (DATA.HYMNS[i].id === id) return DATA.HYMNS[i];
-    return null;
-  }
-  function track(id) {
-    for (var i = 0; i < DATA.TRACKS.length; i++) if (DATA.TRACKS[i].id === id) return DATA.TRACKS[i];
     return null;
   }
   function linesOf(h) {
@@ -444,7 +433,7 @@
   /* ---------- تصدير ---------- */
   window.KH = {
     cfg: CFG, data: DATA, $: $, $$: $$, ar: ar, esc: esc, fmtTime: fmtTime, toast: toast,
-    store: store, hymn: hymn, track: track, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
+    store: store, hymn: hymn, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
     catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns,
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
     me: me, requireMe: requireMe, sync: window.KHSheet || null,
