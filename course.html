@@ -36,7 +36,7 @@
     </div>
     <div class="eyebrow">كورس ألحان قداس عيد الميلاد 2027</div>
     <h1>كل لحن بصوت المعلم،<br>وكل سطر عارف مين بيقوله</h1>
-    <p class="lead">ألحان قداس عيد الميلاد على مسارين. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
+    <p class="lead">كل ألحان قداس عيد الميلاد في قايمة واحدة على ترتيب الخدمة. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
       ووضع التمرين بيقولك إمتى دورك، والتسميع على واتساب، والدرجة والتعليق من المعلم.</p>
     <div class="chips">
       <span class="chip gold" id="chip-count">…</span>
@@ -57,11 +57,6 @@
     </div>
   </section>
 
-  <section class="sec">
-    <div class="sec-head"><h2>المسارات</h2><div class="hint">القايمة على ترتيب الخدمة</div></div>
-    <div class="tracks" id="tracks"></div>
-  </section>
-
   <section class="sec" id="hymns">
     <div class="sec-head">
       <h2>الألحان</h2>
@@ -79,7 +74,6 @@
     <div class="field" id="q-wrap" style="margin:4px 0 10px">
       <input id="q" type="search" placeholder="دوّر على لحن بالاسم أو بكلمة من نصه" autocomplete="off">
     </div>
-    <div class="tabs" id="tabs"></div>
     <div class="hymn-list" id="list"></div>
   </section>
 </main>
@@ -131,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var opened = me ? KH.store.openedBy(me.code) : {};
-    var current = 'all';
     var query = '';
 
     /* «كمّل من حيث وقفت»: آخر لحن وآخر ثانية، بيتخزن على الجهاز */
@@ -146,62 +139,17 @@ document.addEventListener('DOMContentLoaded', function () {
       box.style.display = 'flex';
     })();
 
-    function doneIn(trId) {
-      if (!me || !window.KHPOS) return 0;
-      return D.HYMNS.filter(function (h) { return h.tr === trId && KHPOS.isDone(h.id); }).length;
-    }
-
-    function countIn(trId) {
-      return D.HYMNS.filter(function (h) { return h.tr === trId; }).length;
-    }
-
-    function emptyCard(trName) {
+    function emptyCard() {
       return '<div class="empty-card">' +
         '<div class="ec-i">♪</div>' +
-        '<b>' + (trName ? ('لسه مفيش ألحان في ' + KH.esc(trName)) : 'لسه مفيش ألحان') + '</b>' +
-        '<span>المعلم لسه ما رفعش ألحان هنا. أول ما يضيف لحن، هتلاقيه في اللستة على طول.</span>' +
+        '<b>لسه مفيش ألحان</b>' +
+        '<span>المعلم لسه ما رفعش ألحان في الكورس. أول ما يضيف لحن، هتلاقيه في القايمة على طول.</span>' +
         '<span class="ec-h">لو انت المعلم: افتح <a href="admin.html">لوحة المعلم</a> واضغط «إضافة لحن».</span>' +
         '</div>';
     }
 
-    function paintTracks() {
-      KH.$('#tracks').innerHTML = D.TRACKS.map(function (t) {
-        var total = countIn(t.id);
-        var c = D.HYMNS.filter(function (h) { return h.tr === t.id && opened[h.id]; }).length;
-        var pc = total ? Math.round(c / total * 100) : 0;
-        return '<div class="track">' +
-          '<div class="num">' + KH.ar(t.n) + '</div>' +
-          '<h3>' + KH.esc(t.title) + '</h3>' +
-          '<div class="cnt">' + (total ? (KH.ar(total) + ' لحن') : 'لسه فاضي') + '</div>' +
-          '<p>' + KH.esc(t.desc) + '</p>' +
-          '<div class="bar"><i style="width:' + pc + '%"></i></div>' +
-          '<div class="pc">' + (!total ? 'مستني أول لحن' : (me ? ('خلّص ' + KH.ar(doneIn(t.id)) + ' من ' + KH.ar(total) + ' — فتحت ' + KH.ar(c)) : 'لسه ما بدأتش')) + '</div>' +
-          '</div>';
-      }).join('');
-    }
-
-    /* التابات: أسماء قصيرة عشان التلاتة يبانوا على شاشة 360 من غير سكرول */
-    function paintTabs() {
-      var tabs = [{ id: 'all', label: 'كل الألحان' }].concat(D.TRACKS.map(function (t) {
-        return { id: t.id, label: t.short || t.title, full: t.title };
-      }));
-      KH.$('#tabs').innerHTML = tabs.map(function (t) {
-        return '<button data-id="' + t.id + '" class="' + (t.id === current ? 'on' : '') + '"' +
-          (t.full ? ' title="' + KH.esc(t.full) + '"' : '') + '>' + KH.esc(t.label) + '</button>';
-      }).join('');
-      markTabsScroll();
-    }
-
-    /* لو التابات لسه أطول من الشاشة، بنبيّن إن فيه سكرول */
-    function markTabsScroll() {
-      var el = KH.$('#tabs');
-      if (!el) return;
-      var over = el.scrollWidth > el.clientWidth + 2;
-      el.classList.toggle('scrollable', over);
-    }
-
     function render() {
-      var list = D.HYMNS.filter(function (h) { return current === 'all' || h.tr === current; });
+      var list = D.HYMNS.slice();
       if (query) {
         var q = query.toLowerCase();
         list = list.filter(function (h) {
@@ -221,8 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
       if (!list.length) {
-        var tr = current === 'all' ? null : KH.track(current);
-        KH.$('#list').innerHTML = emptyCard(tr ? tr.title : '');
+        KH.$('#list').innerHTML = emptyCard();
         return;
       }
       KH.$('#list').innerHTML = list.map(function (h) {
@@ -238,12 +185,12 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (g && g.comment) tag = '<span class="tag grade">تعليق</span>';
         else if (opened[h.id]) tag = '<span class="tag open">اتفتح</span>';
         else tag = '<span class="tag new">لسه</span>';
-        var tr2 = KH.track(h.tr);
-        var sub = (tr2 ? tr2.title : '') +
-          (h.kind ? ' · ' + h.kind : '') +
-          (h.who && h.who !== 'a' ? ' · ' + KH.whoLabel[h.who] : '') +
-          (h.d ? ' · ' + KH.fmtTime(h.d) : '') +
-          ((h.yt || h.vid) ? '' : ' · الفيديو لسه');
+        var subBits = [];
+        if (h.kind) subBits.push(h.kind);
+        if (h.who && h.who !== 'a') subBits.push(KH.whoLabel[h.who]);
+        if (h.d) subBits.push(KH.fmtTime(h.d));
+        if (!(h.yt || h.vid)) subBits.push('الفيديو لسه');
+        var sub = subBits.join(' · ');
         var href = isOpen ? ('hymn.html?h=' + encodeURIComponent(h.id)) : 'register.html';
         return '<a class="hymn" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
           '<span class="idx">' + KH.ar(D.HYMNS.indexOf(h) + 1) + '</span>' +
@@ -255,15 +202,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function paintAll() {
       var n = D.HYMNS.length;
       KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'لسه بيتبني';
-      paintTracks(); paintTabs(); render();
-    }
-
-    KH.$('#tabs').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      current = b.getAttribute('data-id');
-      KH.$$('button', KH.$('#tabs')).forEach(function (x) { x.classList.toggle('on', x === b); });
       render();
-    });
+    }
 
     var qEl = KH.$('#q');
     if (qEl) qEl.addEventListener('input', function () {
@@ -272,7 +212,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.addEventListener('khors:catalog', paintAll);
-    window.addEventListener('resize', markTabsScroll);
     paintAll();
     /* علامات «خلصت» بقت على السيرفر: بنقراها وبعدين نرسم تاني */
     if (me && window.KHPOS && KHPOS.sync) {
