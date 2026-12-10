@@ -221,12 +221,11 @@
   function pHymns() {
     window.KHCloud.list().then(function (rows) {
       if (!Array.isArray(rows)) { $('#pane').innerHTML = '<div class="note">مش قادر يجيب الألحان.</div>'; return; }
-      HY = rows.slice().sort(function (a, b) { return (a.tr === b.tr ? 0 : (a.tr < b.tr ? -1 : 1)) || (a.ord || 0) - (b.ord || 0); });
-      var tn = {}; KH.data.TRACKS.forEach(function (t) { tn[t.id] = t.title; });
+      HY = rows.slice().sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); });
       $('#pane').innerHTML = '<div class="m-tools"><button class="btn small primary" id="h-add">+ لحن جديد</button><span class="chip">' + HY.length + ' لحن</span></div>' +
-        '<div class="tw"><table class="mt"><tr><th>#</th><th>اللحن</th><th>المسار</th><th>فيديو (يوتيوب)</th><th></th></tr>' +
+        '<div class="tw"><table class="mt"><tr><th>#</th><th>اللحن</th><th>فيديو (يوتيوب)</th><th></th></tr>' +
         HY.map(function (h, i) {
-          return '<tr><td>' + esc(h.ord || '') + '</td><td>' + esc(h.t) + '</td><td>' + esc(tn[h.tr] || h.tr || '') + '</td><td dir="ltr">' + esc(h.yt || '—') + '</td>' +
+          return '<tr><td>' + esc(h.ord || '') + '</td><td>' + esc(h.t) + '</td><td dir="ltr">' + esc(h.yt || '—') + '</td>' +
             '<td><div class="bx" data-i="' + i + '"><button data-a="up">⬆</button><button data-a="dn">⬇</button><button data-a="ed">تعديل</button><button class="d" data-a="rm">حذف</button></div></td></tr>';
         }).join('') + '</table></div>';
       $('#h-add').onclick = function () { hymnForm(null); };
@@ -246,24 +245,22 @@
       return;
     }
     var j = a === 'up' ? i - 1 : i + 1, o = HY[j];
-    if (!o || o.tr !== h.tr) return;
+    if (!o) return;
     var x = h.ord, y = o.ord;
     if (x === y || x == null || y == null) { x = i + 1; y = j + 1; }
     h.ord = y; o.ord = x;
     saveHymn(h).then(function () { return saveHymn(o); }).then(pHymns);
   }
   function hymnForm(h) {
-    var isNew = !h; h = h || { id: 'h' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), tr: 'ashiya', ord: HY.length + 1 };
-    modal('<h3>' + (isNew ? 'لحن جديد' : 'تعديل اللحن') + '</h3><div class="mf"><label>اسم اللحن</label><input id="f-t" value="' + esc(h.t || '') + '"><label>المسار</label><select id="f-tr">' +
-      KH.data.TRACKS.map(function (t) { return '<option value="' + t.id + '"' + (t.id === h.tr ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('') +
-      '</select><label>الترتيب</label><input id="f-o" type="number" value="' + esc(h.ord || '') + '"><label>كود فيديو يوتيوب (أو لينك)</label><input id="f-yt" dir="ltr" value="' + esc(h.yt || '') + '"></div>' +
+    var isNew = !h; h = h || { id: 'h' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), ord: HY.length + 1 };
+    modal('<h3>' + (isNew ? 'لحن جديد' : 'تعديل اللحن') + '</h3><div class="mf"><label>اسم اللحن</label><input id="f-t" value="' + esc(h.t || '') + '"><label>الترتيب</label><input id="f-o" type="number" value="' + esc(h.ord || '') + '"><label>كود فيديو يوتيوب (أو لينك)</label><input id="f-yt" dir="ltr" value="' + esc(h.yt || '') + '"></div>' +
       '<div class="row"><button class="btn primary" id="f-ok">حفظ</button><button class="btn ghost" id="f-no">إلغاء</button></div>');
     $('#f-no').onclick = closeM;
     $('#f-ok').onclick = function () {
       var t = $('#f-t').value.trim(); if (!t) { KH.toast('اكتب اسم اللحن'); return; }
       var yt = $('#f-yt').value.trim(), m = yt.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/); if (m) yt = m[1];
       var n = {}; for (var k in h) n[k] = h[k];
-      n.t = t; n.tr = $('#f-tr').value; n.ord = parseInt($('#f-o').value, 10) || 0; n.yt = yt;
+      n.t = t; n.ord = parseInt($('#f-o').value, 10) || 0; n.yt = yt;
       saveHymn(n).then(function (r) { if (r !== true) { KH.toast('ماحصلش'); return; } closeM(); KH.toast('اتحفظ'); pHymns(); });
     };
   }
