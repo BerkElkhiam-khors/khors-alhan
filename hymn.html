@@ -551,8 +551,6 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       KH.$('#btn-audio').style.display = 'none';
     }
-  }
-
     /* ---------- آخر موضع سماع ---------- */
     (function resumeBlock() {
       if (!window.KHPOS) return;
@@ -582,6 +580,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var t = vTime();
       if (t > 10) KHPOS.setPos({ id: h.id, at: Math.round(t), ts: Date.now() });
     }, 5000);
+  }
 
   /* ---------- البوابة ---------- */
   var khcode = KH.store.session();
