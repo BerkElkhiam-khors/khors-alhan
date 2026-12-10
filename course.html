@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (me) { boot(0); return; }
   if (khcode && window.KHCloud && window.KHCloud.on()) {
     window.KHCloud.me(khcode).then(function (d) {
-      if (!d) { KH.store.clear(); location.replace('student.html'); return; }
+      if (!d) { location.replace('student.html'); return; }
       KH.store.applyMe(d);
       location.reload();
     });
