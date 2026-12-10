@@ -59,11 +59,6 @@
     <div class="badges" id="badges"></div>
 
     <div class="sec">
-      <div class="sec-head"><h2>المسارات</h2><div class="hint">التقدم بيتحسب من الألحان اللي فتحتها</div></div>
-      <div class="tracks" id="tracks"></div>
-    </div>
-
-    <div class="sec">
       <div class="sec-head"><h2>درجاتك وتعليقات المعلم</h2><div class="hint">دي ليك انت بس</div></div>
       <div class="grades" id="grades"></div>
     </div>
@@ -120,31 +115,16 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#b-avg').style.width = (avg == null ? 0 : avg * 10) + '%';
 
     // شارات
-    /* «مسار كامل» مش هيتفتح على لحن أو اتنين — محتاج 3 ألحان على الأقل في المسار */
-    var fullTrack = D.TRACKS.some(function (t) {
-      var inT = D.HYMNS.filter(function (h) { return h.tr === t.id; });
-      return inT.length >= 3 && inT.every(function (h) { return opened[h.id]; });
-    });
+    /* الشارات على عدد الألحان اللي فتحها من إجمالي ألحان الكورس */
+    var halfCourse = total > 0 && nOpened >= Math.ceil(total / 2) && nOpened < total;
     var badges = [
       { on: nOpened >= 1, t: 'أول لحن' },
       { on: nOpened >= 5, t: '5 ألحان' },
-      { on: fullTrack, t: 'مسار كامل' },
+      { on: halfCourse, t: 'نص الكورس' },
       { on: total > 0 && nOpened >= total, t: '100%' }
     ];
     KH.$('#badges').innerHTML = badges.map(function (b) {
       return '<div class="badge ' + (b.on ? 'on' : '') + '"><span class="dot">' + (b.on ? '✓' : '') + '</span>' + b.t + '</div>';
-    }).join('');
-
-    // مسارات
-    KH.$('#tracks').innerHTML = D.TRACKS.map(function (t) {
-      var inT = D.HYMNS.filter(function (h) { return h.tr === t.id; });
-      var c = inT.filter(function (h) { return opened[h.id]; }).length;
-      var tot = inT.length;
-      return '<div class="track"><div class="num">' + KH.ar(t.n) + '</div>' +
-        '<h3>' + KH.esc(t.title) + '</h3><div class="cnt">' + (tot ? (KH.ar(c) + ' من ' + KH.ar(tot) + ' متاح') : 'لسه فاضي') + '</div>' +
-        '<div class="bar"><i style="width:' + (tot ? Math.round(c / tot * 100) : 0) + '%"></i></div>' +
-        '<div class="pc' + ((tot && c === tot && tot >= 3) ? ' done' : '') + '">' +
-          (!tot ? 'مستني أول لحن' : ((c === tot && tot >= 3) ? '✓ خلصته' : 'كمّل')) + '</div></div>';
     }).join('');
 
     // الدرجات
