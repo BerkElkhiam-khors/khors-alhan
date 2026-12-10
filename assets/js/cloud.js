@@ -181,6 +181,11 @@
   }
 
   /* في حساب بنفس رقم الموبايل؟ true / false، أو null لو الدالة مش متاحة */
+  /* تغيير صورة الطالب — محتاجة دالة student_set_photo على السيرفر */
+  function setPhoto(code, photo) {
+    return rpc('student_set_photo', { p_code: String(code || ''), p_photo: String(photo || '') });
+  }
+
   function findPhone(phone) {
     return rpc('find_student_phone', { p_phone: String(phone || '') });
   }
@@ -210,7 +215,7 @@
     getCode: getCode, memCode: memCode, role: role, isAdmin: isAdmin, lastError: function () { return LAST; },
     setCode: setCode, lock: lock,
     settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration,
-    reg: reg, me: me, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone,
+    reg: reg, me: me, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone, setPhoto: setPhoto,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
