@@ -108,6 +108,18 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
+/* مسجّل دخول بالفعل؟ يروح صفحته على طول بدل صفحة «تسجيل أول مرة» */
+(function () {
+  function go() {
+    try { if (window.KH && KH.me && KH.me()) { location.replace('student.html'); return true; } } catch (e) {}
+    return false;
+  }
+  if (go()) return;
+  document.addEventListener('DOMContentLoaded', go);
+  setTimeout(go, 700);
+})();
+</script>
+<script>
 document.addEventListener('DOMContentLoaded', function () {
   var me = KH.me();
   if (me) {
