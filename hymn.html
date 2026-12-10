@@ -588,7 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (KH.me()) { boot(); return; }
   if (khcode && window.KHCloud && window.KHCloud.on()) {
     window.KHCloud.me(khcode).then(function (d) {
-      if (!d) { KH.store.purgeLocal(khcode); KH.store.clear(); gate(); return; }
+      if (!d) { gate(); return; }
       KH.store.applyMe(d);
       location.reload();
     });
