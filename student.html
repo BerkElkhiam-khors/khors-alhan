@@ -48,7 +48,7 @@
     </div>
 
     <div class="cards">
-      <div class="card k"><div class="k">تقدمك في الكورس</div><div class="v"><b id="v-progress">0</b><small>%</small></div>
+      <div class="card k"><div class="k">تقدمك في الكورس (اللي خلصتها)</div><div class="v"><b id="v-progress">0</b><small>%</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-progress" style="width:0%"></i></div></div>
       <div class="card k"><div class="k">ألحان فتحتها</div><div class="v"><b id="v-opened">0</b><small id="v-total">من 0</small></div>
         <div class="bar" style="margin-top:10px"><i id="b-opened" style="width:0%"></i></div></div>
@@ -95,9 +95,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var opened = KH.store.openedBy(st.code);
     var nOpened = Object.keys(opened).length;
-    /* النسبة على عدد ألحان الكورس الكامل، مش على اللي اترفع بس */
+    /* التقدم بيتحسب من «خلصت اللحن ده» بس — فتح الفيديو مش إنهاء */
+    var doneIds = (window.KHPOS ? KHPOS.done() : []) || [];
+    var nDone = doneIds.length;
     var total = KH.courseTotal();
-    var pct = total ? Math.min(100, Math.round(nOpened / total * 100)) : 0;
+    var pct = total ? Math.min(100, Math.round(nDone / total * 100)) : 0;
 
     var grades = KH.store.grades().filter(function (g) { return g.code === st.code; });
     /* الدرجات الفاضية (تعليق من غير درجة) مش بتتحسب في المتوسط */
@@ -111,17 +113,19 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#v-opened').textContent = KH.ar(nOpened);
     KH.$('#v-total').textContent = 'من ' + KH.ar(total);
     KH.$('#b-opened').style.width = pct + '%';
-    KH.$('#v-avg').textContent = (avg == null ? '—' : KH.ar(avg.toFixed(1)));
+    var avgEl = KH.$('#v-avg'), avgSm = avgEl.parentNode.querySelector('small');
+    if (avg == null) { avgEl.textContent = 'مفيش'; if (avgSm) avgSm.style.display = 'none'; }
+    else { avgEl.textContent = KH.ar(avg.toFixed(1)); if (avgSm) avgSm.style.display = ''; }
     KH.$('#b-avg').style.width = (avg == null ? 0 : avg * 10) + '%';
 
     // شارات
     /* الشارات على عدد الألحان اللي فتحها من إجمالي ألحان الكورس */
-    var halfCourse = total > 0 && nOpened >= Math.ceil(total / 2) && nOpened < total;
+    var halfCourse = total > 0 && nDone >= Math.ceil(total / 2) && nDone < total;
     var badges = [
-      { on: nOpened >= 1, t: 'أول لحن' },
-      { on: nOpened >= 5, t: '5 ألحان' },
+      { on: nDone >= 1, t: 'أول لحن' },
+      { on: nDone >= 5, t: '5 ألحان' },
       { on: halfCourse, t: 'نص الكورس' },
-      { on: total > 0 && nOpened >= total, t: '100%' }
+      { on: total > 0 && nDone >= total, t: '100%' }
     ];
     KH.$('#badges').innerHTML = badges.map(function (b) {
       return '<div class="badge ' + (b.on ? 'on' : '') + '"><span class="dot">' + (b.on ? '✓' : '') + '</span>' + b.t + '</div>';
@@ -172,14 +176,17 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.store.applyMe(d);
     paint(KH.store.byCode(d.student.code));
     /* أول دخول بعد التحديث: نرفع علامات الجهاز القديمة على حسابه مرة واحدة */
-    if (window.KHPOS && KHPOS.sync) KHPOS.sync();
+    if (window.KHPOS && KHPOS.sync) KHPOS.sync().then(function (ok) { if (ok) paint(KH.store.byCode(d.student.code)); });
   }
 
   var scode = KH.store.session();
   if (CLOUD && scode) {
     /* الجهاز ده ممكن يكون جديد: بنجيب بياناته من السيرفر */
     window.KHCloud.me(scode).then(function (d) {
-      if (d) enter(d); else { KH.store.purgeLocal(scode); KH.store.clear(); showLogin(); }
+      if (d) { enter(d); return; }
+      /* مفيش رد من السيرفر مش معناه إن الكود غلط — منمسحش الجلسة */
+      showLogin();
+      if (KH.toast) KH.toast('مش قادرين نفتح صفحتك دلوقتي — اتأكد من النت وحدّث الصفحة');
     });
   } else {
     var st = KH.me();
