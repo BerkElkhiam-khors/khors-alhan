@@ -92,7 +92,9 @@
 <aside class="drawer" id="drawer">
   <div class="dhead">
     <div class="avatar" id="d-av">صورة</div>
-    <div><h4 id="d-name">…</h4><div class="sub" id="d-sub"></div></div>
+    <div><h4 id="d-name">…</h4><div class="sub" id="d-sub"></div>
+      <button class="btn small ghost" id="d-ph" type="button" style="margin-top:6px">غيّر الصورة</button>
+      <input id="d-pf" type="file" accept="image/*" style="display:none"></div>
     <button class="x" id="d-x" aria-label="قفل">✕</button>
   </div>
   <div class="dcode">
@@ -788,6 +790,41 @@ document.addEventListener('DOMContentLoaded', function () {
     current = KH.store.byCode(code);
     if (!current) return;
     KH.$('#d-av').innerHTML = current.photo ? '<img src="' + KH.esc(current.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة';
+
+    /* تغيير صورة الطالب من لوحة الأدمن */
+    var pb = KH.$('#d-ph'), pf = KH.$('#d-pf');
+    if (pb && pf) {
+      pb.onclick = function () { pf.click(); };
+      pf.onchange = function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        if (f.size > 12 * 1024 * 1024) { KH.toast('الصورة كبيرة أوي — اختار صورة أصغر'); return; }
+        var rd = new FileReader();
+        rd.onerror = function () { KH.toast('الصورة دي مش مقروءة'); };
+        rd.onload = function () {
+          var img = new Image();
+          img.onerror = function () { KH.toast('الصورة دي مش مقروءة'); };
+          img.onload = function () {
+            var max = 320, w = img.width, h = img.height, sc = Math.min(1, max / Math.max(w, h));
+            var cv = document.createElement('canvas');
+            cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            var data = cv.toDataURL('image/jpeg', 0.8);
+            if (!(window.KHCloud && KHCloud.setPhoto)) { KH.toast('تغيير الصورة محتاج تفعيل من السيرفر'); return; }
+            KHCloud.setPhoto(current.code, data).then(function (res) {
+              if (!res || !res.ok) { KH.toast((res && res.error) || 'الصورة ما اتحفظتش — جرّب تاني'); return; }
+              current.photo = data;
+              if (KH.store && KH.store.updateStudent) KH.store.updateStudent(current.code, { photo: data });
+              KH.$('#d-av').innerHTML = '<img src="' + data + '" alt="">';
+              KH.toast('صورته اتحفظت');
+              if (typeof paint === 'function') paint();
+            });
+          };
+          img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+      };
+    }
     KH.$('#d-name').textContent = current.name;
     KH.$('#d-sub').textContent = current.stage + ' · سن ' + KH.ar(current.age) + ' · ' + current.phone;
     KH.$('#d-code').textContent = current.code;
