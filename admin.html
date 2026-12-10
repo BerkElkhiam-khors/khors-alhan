@@ -121,8 +121,6 @@
     <div class="field" id="f-name"><label for="hm-name">اسم اللحن</label>
       <input id="hm-name" type="text" placeholder="مثال: أيبارثينوس" autocomplete="off">
       <div class="errmsg" id="hm-err"></div></div>
-    <div class="field"><label for="hm-track">المسار</label>
-      <select id="hm-track"></select></div>
     <div class="field"><label>الفيديو</label>
       <div id="hm-vmode" style="display:flex;border:1px solid #ddd3bf;border-radius:10px;overflow:hidden;background:#fff">
         <button type="button" class="vseg on" data-mode="yt"
@@ -459,10 +457,6 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.toast('اتضاف ' + KH.ar(add.length) + ' سطر — لسه محتاج تحفظ');
   });
 
-  KH.$('#hm-track').innerHTML = D.TRACKS.map(function (t) {
-    return '<option value="' + t.id + '">' + KH.esc(t.title) + '</option>';
-  }).join('');
-
   function parseLines(txt) {
     return String(txt || '').split(/\r?\n/).map(function (l) { return l.trim(); })
       .filter(Boolean).map(function (l) {
@@ -519,8 +513,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     box.innerHTML = D.HYMNS.map(function (h, i) {
-      var t = KH.track(h.tr);
-      var bits = [t ? t.title : ''];
+      var bits = [];
       bits.push(h.yt ? 'يوتيوب ✓' : (h.vid ? 'فيديو مرفوع ✓' : 'من غير فيديو'));
       bits.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
       if (h.kind) bits.push(h.kind);
@@ -542,7 +535,6 @@ document.addEventListener('DOMContentLoaded', function () {
     editing = h ? h.id : null;
     KH.$('#hm-title').textContent = h ? 'تعديل لحن' : 'إضافة لحن';
     KH.$('#hm-name').value = h ? h.t : '';
-    KH.$('#hm-track').value = h ? h.tr : D.TRACKS[0].id;
     KH.$('#hm-yt').value = h ? (h.yt || '') : '';
     pendingVid = h ? (h.vid || '') : '';
     pendingName = h ? (h.vname || '') : '';
@@ -603,7 +595,6 @@ document.addEventListener('DOMContentLoaded', function () {
   function basePayload() {
     return {
       t: KH.$('#hm-name').value.trim(),
-      tr: KH.$('#hm-track').value,
       who: KH.$('#hm-who').value,
       ord: Number(KH.$('#hm-ord').value) || 0,
       kind: KH.$('#hm-kind').value.trim(),
