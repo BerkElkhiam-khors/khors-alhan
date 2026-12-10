@@ -32,7 +32,7 @@
         ووضع التمرين جوه صفحته.</p>
       <div class="cta-row">
         <a class="btn gold" href="course.html">افتح الكورس</a>
-        <a class="btn ghost" href="register.html">تسجيل أول مرة</a>
+        <a class="btn ghost" id="cta-reg" href="register.html">تسجيل أول مرة</a>
       </div>
     </div>
     <div class="poster-strip">
@@ -91,6 +91,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var n = D.HYMNS.length;
     KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'الألحان بتتضاف من لوحة المعلم';
     var me = KH.me();
+    var reg = KH.$('#cta-reg');
+    if (reg) {
+      if (me) { reg.textContent = 'صفحتي'; reg.href = 'student.html'; }
+      else { reg.textContent = 'تسجيل أول مرة'; reg.href = 'register.html'; }
+    }
     var opened = me ? KH.store.openedBy(me.code) : {};
     var done = D.HYMNS.filter(function (h) { return opened[h.id]; }).length;
     var pct = n ? Math.round(done / n * 100) : 0;
