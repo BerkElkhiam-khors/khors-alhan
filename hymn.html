@@ -197,7 +197,6 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    var tr = KH.track(h.tr) || { title: '' };
     var me = KH.me();
     var lines = KH.linesOf(h).map(function (l) {
       l = l || {};
@@ -209,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#title').textContent = h.t;
 
     /* مين بيقول اللحن، ومين صاحب الصوت في التسجيل نفسه — الاتنين بيتقالوا بصراحة */
-    var meta = [tr.title];
+    var meta = [];
     if (h.kind) meta.push(h.kind);
     meta.push(h.voice ? ('التسجيل بصوت ' + h.voice) : 'صوت المعلم');
     meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
@@ -427,9 +426,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (sb) sb.style.display = 'none';
     }
     KH.$('#next').innerHTML = after.map(function (n) {
-      var t2 = KH.track(n.tr);
+      var bits = [];
+      if (n.kind) bits.push(n.kind);
+      if (n.d) bits.push(KH.fmtTime(n.d));
       return '<a class="mini" href="hymn.html?h=' + n.id + '"><b>' + KH.esc(n.t) + '</b>' +
-        '<span>' + (n.d ? (KH.fmtTime(n.d) + ' · ') : '') + KH.esc(t2.title) + '</span></a>';
+        '<span>' + KH.esc(bits.join(' · ')) + '</span></a>';
     }).join('');
 
     /* ---------- وضع التمرين ---------- */
