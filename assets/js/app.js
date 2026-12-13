@@ -400,7 +400,7 @@
     head.innerHTML =
       '<div class="wrap in">' +
         '<a class="brand" href="index.html">' +
-          '<img class="mark" src="assets/img/12-logo-44.webp" alt="" width="44" height="44" sizes="44px" ' +
+          '<img class="mark" src="assets/img/12-logo-44.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="44" height="44" sizes="44px" ' +
             'srcset="assets/img/12-logo-44.webp 1x, assets/img/13-logo-88.webp 2x, assets/img/14-logo-132.webp 3x" ' +
             'decoding="async">' +
           '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
@@ -414,7 +414,7 @@
     var foot = document.createElement('footer');
     foot.innerHTML =
       '<div class="wrap">' +
-        '<div class="f-brand"><img src="assets/img/12-logo-44.webp" alt="" width="30" height="30" decoding="async">' +
+        '<div class="f-brand"><img src="assets/img/12-logo-44.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="30" height="30" decoding="async">' +
           '<span class="f-name">' + esc(CFG.choirName) + '</span></div>' +
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
