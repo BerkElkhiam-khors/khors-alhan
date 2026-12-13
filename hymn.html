@@ -235,6 +235,8 @@ document.addEventListener('DOMContentLoaded', function () {
     (function doneBlock() {
       var row = KH.$('#done-row'), btn = KH.$('#btn-done'), hint = KH.$('#done-hint');
       if (!row || !btn) return;
+      /* الزائر من غير حساب ميفتحش «خلصت اللحن ده» — مش بيتحفظ على السيرفر */
+      if (!me) return;
       row.style.display = 'flex';
       function paint() {
         if (!window.KHPOS) return;
@@ -353,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       function bootPlayer() {
         if (player || !(window.YT && window.YT.Player)) return;
-        var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 };
+        var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0, autoplay: 1 };
         if (location.protocol.indexOf('http') === 0) opts.origin = location.origin;
         player = new YT.Player('yt', {
           videoId: ytId,
@@ -363,6 +365,8 @@ document.addEventListener('DOMContentLoaded', function () {
             onReady: function () {
               playerReady = true; clearTimeout(slowT); KH.$('#yterr').style.display = 'none';
               try { noteDuration(player.getDuration()); } catch (e) {}
+              /* الضغط على صورة الغلاف معناه «شغّل» — فبنشغّل على طول */
+              try { player.playVideo(); } catch (e) {}
             },
             onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
           }
