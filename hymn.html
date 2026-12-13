@@ -47,7 +47,7 @@
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
           <button class="yt-poster" id="yt-poster" type="button" aria-label="افتح الفيديو">
-            <img id="yt-thumb" alt="" width="1280" height="720" decoding="async" loading="lazy">
+            <img id="yt-thumb" src="assets/img/16-nativity-m-800.jpg" alt="" width="1280" height="720" decoding="async" loading="lazy">
             <span class="yt-play" aria-hidden="true"></span>
           </button>
           <video id="vplayer" controls playsinline preload="metadata"
@@ -212,6 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (h.kind) meta.push(h.kind);
     meta.push(h.voice ? ('التسجيل بصوت ' + h.voice) : 'صوت المعلم');
     meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
+    if (!lines.length) meta.push('لسه من غير كلام');
     KH.$('#meta').innerHTML = meta.map(function (m) {
       return '<span class="chip">' + KH.esc(m) + '</span>';
     }).join('') +
