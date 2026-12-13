@@ -192,6 +192,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (h.who && h.who !== 'a') subBits.push(KH.whoLabel[h.who]);
         if (h.d) subBits.push(KH.fmtTime(h.d));
         if (!(h.yt || h.vid)) subBits.push('الفيديو لسه');
+        if (!(h.lines && h.lines.length)) subBits.push('لسه من غير كلام');
         var sub = subBits.join(' · ');
         var href = isOpen ? ('hymn.html?h=' + encodeURIComponent(h.id)) : 'register.html';
         return '<a class="hymn" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
@@ -203,7 +204,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function paintAll() {
       var n = D.HYMNS.length;
-      KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'لسه بيتبني';
+      var nEmpty = D.HYMNS.filter(function (h) { return !(h.lines && h.lines.length); }).length;
+      KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن' + (nEmpty ? ' · ' + KH.ar(nEmpty) + ' من غير كلام' : '')) : 'لسه بيتبني';
       render();
     }
 
