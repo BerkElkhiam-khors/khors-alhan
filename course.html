@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', function () {
       /* مش مسجّل: أول زرار يبقى التسجيل مش «ابدأ الكورس» */
       KH.$('#cta-start').textContent = 'سجّل أول مرة';
       KH.$('#cta-start').href = 'register.html';
+      /* زرار واحد بس للتسجيل — التاني كان بيكرر نفس الحاجة */
+      var regDup = KH.$('#cta-reg'); if (regDup) regDup.style.display = 'none';
     }
 
     /* الزائر: بيشوف الكورس كله بأسماء الألحان، ولحن واحد مفتوح بس */
