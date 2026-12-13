@@ -87,25 +87,28 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var D = KH.data;
+  var ME = KH.me();
   function paint() {
     var n = D.HYMNS.length;
     KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'الألحان بتتضاف من لوحة المعلم';
-    var me = KH.me();
+    var me = ME;
     var reg = KH.$('#cta-reg');
     if (reg) {
       if (me) { reg.textContent = 'صفحتي'; reg.href = 'student.html'; }
       else { reg.textContent = 'تسجيل أول مرة'; reg.href = 'register.html'; }
     }
-    var opened = me ? KH.store.openedBy(me.code) : {};
-    var done = D.HYMNS.filter(function (h) { return opened[h.id]; }).length;
+    var doneIds = (me && window.KHPOS) ? (KHPOS.done() || []) : [];
+    var done = D.HYMNS.filter(function (h) { return doneIds.indexOf(h.id) >= 0; }).length;
     var pct = n ? Math.round(done / n * 100) : 0;
     var bar = KH.$('#cc-bar-i');
     if (bar) bar.style.width = pct + '%';
     var meta = KH.$('#cc-meta');
-    if (meta) meta.textContent = n ? ('فتحت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن متاح') : 'لسه مفيش ألحان مرفوعة';
+    if (meta) meta.textContent = n ? ('خلصت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن') : 'لسه مفيش ألحان مرفوعة';
   }
   document.addEventListener('khors:catalog', paint);
   paint();
+  /* «خلصت» بتتقرا من السيرفر: بنزامن وبعدين نرسم تاني عشان الرقم يبقى صح */
+  if (ME && window.KHPOS && KHPOS.sync) KHPOS.sync().then(function () { paint(); });
 });
 </script>
 </body>
