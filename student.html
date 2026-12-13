@@ -118,9 +118,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     KH.$('#v-progress').textContent = KH.ar(pct);
     KH.$('#b-progress').style.width = pct + '%';
+    var pctOpened = total ? Math.min(100, Math.round(nOpened / total * 100)) : 0;
     KH.$('#v-opened').textContent = KH.ar(nOpened);
     KH.$('#v-total').textContent = 'من ' + KH.ar(total);
-    KH.$('#b-opened').style.width = pct + '%';
+    KH.$('#b-opened').style.width = pctOpened + '%';
     var avgEl = KH.$('#v-avg'), avgSm = avgEl.parentNode.querySelector('small');
     if (avg == null) { avgEl.textContent = 'مفيش'; if (avgSm) avgSm.style.display = 'none'; }
     else { avgEl.textContent = KH.ar(avg.toFixed(1)); if (avgSm) avgSm.style.display = ''; }
