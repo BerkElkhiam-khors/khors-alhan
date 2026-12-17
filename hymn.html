@@ -46,10 +46,6 @@
       <div class="video-wrap" id="vwrap">
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
-          <button class="yt-poster" id="yt-poster" type="button" aria-label="افتح الفيديو">
-            <img id="yt-thumb" src="assets/img/16-nativity-m-800.jpg" alt="" width="1280" height="720" decoding="async" loading="lazy">
-            <span class="yt-play" aria-hidden="true"></span>
-          </button>
           <video id="vplayer" controls playsinline preload="metadata"
             style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain"></video>
           <div class="yt-shield top"></div>
@@ -322,7 +318,6 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#vmissing').style.display = 'none';
       KH.$('#ytbox').style.display = 'block';
       KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
-      var p0 = KH.$('#yt-poster'); if (p0) p0.style.display = 'none';
       vel = KH.$('#vplayer');
       vel.style.display = 'block';
       vel.src = (window.KHCloud && window.KHCloud.videoUrl) ? window.KHCloud.videoUrl(vid) : vid;
@@ -346,17 +341,14 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (ytId) {
       KH.$('#vmissing').style.display = 'none';
       KH.$('#ytbox').style.display = 'block';
-      var poster = KH.$('#yt-poster'), thumb = KH.$('#yt-thumb');
-      var started = false;
-      if (thumb) {
-        thumb.onerror = function () { thumb.onerror = null; thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/hqdefault.jpg'; };
-        thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ytId) + '/maxresdefault.jpg';
-      }
+      /* المشغّل نفسه هو اللي ظاهر في الصفحة من الأول (بشكل الفيديو).
+         الطالب بيدوس «تشغيل» مرة واحدة على مشغّل يوتيوب نفسه، فيشتغل
+         بالصوت على طول — مفيش غلاف في النص يخليه يدوس مرتين. */
       KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
 
       function bootPlayer() {
         if (player || !(window.YT && window.YT.Player)) return;
-        var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0, autoplay: 1 };
+        var opts = { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 };
         if (location.protocol.indexOf('http') === 0) opts.origin = location.origin;
         player = new YT.Player('yt', {
           videoId: ytId,
@@ -364,34 +356,40 @@ document.addEventListener('DOMContentLoaded', function () {
           playerVars: opts,
           events: {
             onReady: function () {
-              playerReady = true; clearTimeout(slowT); KH.$('#yterr').style.display = 'none';
+              playerReady = true; clearTimeout(slowT);
+              KH.$('#yterr').style.display = 'none';
+              KH.$('#ytbox').style.display = 'block';
               try { noteDuration(player.getDuration()); } catch (e) {}
-              /* الضغط على صورة الغلاف معناه «شغّل» — فبنشغّل على طول */
-              try { player.playVideo(); } catch (e) {}
+            },
+            onStateChange: function (e) {
+              /* أول ما الفيديو يشتغل نخفي شريط يوتيوب واسم القناة */
+              if (e && e.data === 1) {
+                clearTimeout(slowT);
+                KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
+              }
             },
             onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
           }
         });
       }
 
-      function startPlayer() {
-        if (started) return;
-        started = true;
-        if (poster) poster.style.display = 'none';
-        KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
-        slowT = setTimeout(function () { if (!playerReady) vError('slow'); }, 12000);
-        window.onYouTubeIframeAPIReady = bootPlayer;
-        var api = document.createElement('script');
-        api.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(api);
-        var tries = 0;
-        var poll = setInterval(function () {
-          bootPlayer();
-          if (player || ++tries > 40) clearInterval(poll);
-        }, 300);
-      }
+      /* لو المشغّل ما جهزش في 20 ثانية (نت بطيء أو يوتيوب واقف) بنقولها صريحة */
+      slowT = setTimeout(function () {
+        if (playerReady) return;
+        KH.$('#ytbox').style.display = 'none';
+        vError('slow');
+      }, 20000);
 
-      if (poster) poster.addEventListener('click', startPlayer);
+      window.onYouTubeIframeAPIReady = bootPlayer;
+      var api = document.createElement('script');
+      api.src = 'https://www.youtube.com/iframe_api';
+      api.onerror = function () { clearTimeout(slowT); vError('novideo'); };
+      document.head.appendChild(api);
+      var tries = 0;
+      var poll = setInterval(function () {
+        bootPlayer();
+        if (player || ++tries > 60) clearInterval(poll);
+      }, 300);
     } else {
       KH.$('#vmissing').style.display = 'grid';
     }
@@ -570,8 +568,6 @@ document.addEventListener('DOMContentLoaded', function () {
       chip.style.display = 'flex';
       go.addEventListener('click', function (e) {
         e.preventDefault();
-        var poster = KH.$('#yt-poster');
-        if (poster && getComputedStyle(poster).display !== 'none') poster.click();
         var tries = 0;
         var iv = setInterval(function () {
           tries++;
