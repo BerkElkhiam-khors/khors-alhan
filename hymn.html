@@ -49,7 +49,6 @@
           <video id="vplayer" controls playsinline preload="metadata"
             style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain"></video>
           <div class="yt-shield top"></div>
-          <div class="yt-shield br"></div>
         </div>
         <div class="vmissing" id="yterr" style="display:none"><div><b id="yterr-t"></b><span id="yterr-s"></span></div></div>
         <div class="vmissing" id="vmissing" style="display:none">
@@ -344,8 +343,9 @@ document.addEventListener('DOMContentLoaded', function () {
       /* المشغّل نفسه هو اللي ظاهر في الصفحة من الأول (بشكل الفيديو).
          الطالب بيدوس «تشغيل» مرة واحدة على مشغّل يوتيوب نفسه، فيشتغل
          بالصوت على طول — مفيش غلاف في النص يخليه يدوس مرتين. */
-      /* ساتر شفاف فوق شريط يوتيوب (الاسم و«Watch on YouTube») عشان الطالب
-         ما يخرجش من الموقع بالغلط — زي ما كان بالظبط بعد ما كان بيدوس الغلاف. */
+      /* ساتر شفاف فوق شريط يوتيوب اللي فوق بس (اسم الفيديو والقناة وعلامة يوتيوب)
+         عشان الطالب ما يخرجش من الموقع بالغلط. شريط التحكم اللي تحت (تخطي،
+         الإعدادات، الشاشة الكاملة) سايبه مفتوح كله للدوس. */
       KH.$$('.yt-shield').forEach(function (s) { s.style.display = ''; });
 
       function bootPlayer() {
