@@ -350,15 +350,6 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .yt-shield{position:absolute;z-index:3;background:transparent}
 .yt-shield.top{top:0;right:0;left:0;height:52px}
 .yt-shield.br{right:0;bottom:0;width:230px;height:58px}
-.yt-poster{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:0;border:0;background:#05080e;cursor:pointer}
-.yt-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
-.yt-poster .yt-play{position:relative;z-index:1;width:66px;height:66px;border-radius:50%;
-  background:rgba(122,33,48,.95);box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;place-items:center;
-  transition:transform .16s var(--ease),background .16s var(--ease)}
-.yt-poster .yt-play::before{content:"";width:0;height:0;margin-right:-4px;border-style:solid;
-  border-width:12px 0 12px 19px;border-color:transparent transparent transparent #fff}
-.yt-poster:hover .yt-play{background:#8f2b3c;transform:scale(1.04)}
-.yt-poster:focus-visible{outline:3px solid var(--gold-2);outline-offset:-3px}
 .vmissing{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:#e8dfc9;padding:22px;
   background:radial-gradient(120% 120% at 70% 8%,#1d2b45,#0b111c)}
 .vmissing b{display:block;font-size:15px;margin-bottom:6px}
