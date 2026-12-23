@@ -224,8 +224,8 @@ document.addEventListener('DOMContentLoaded', function () {
     e.preventDefault();
     var name = KH.$('#name').value.trim();
     var stage = sel.value;
-    var age = parseInt(KH.$('#age').value, 10);
-    var phone = KH.$('#phone').value.replace(/[^\d]/g, '');
+    var age = parseInt(KH.digits ? KH.digits(KH.$('#age').value) : KH.$('#age').value, 10);
+    var phone = (KH.digits ? KH.digits(KH.$('#phone').value) : KH.$('#phone').value).replace(/[^\d]/g, '');
 
     var ok = true;
     if (name.length < 3) { bad('f-name', true); ok = false; } else bad('f-name', false);
