@@ -239,9 +239,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var scode = KH.store.session();
   if (CLOUD && scode) {
-    /* الجهاز ده ممكن يكون جديد: بنجيب بياناته من السيرفر */
+    /* أوفلاين أولًا: لو فيه نسخة محفوظة على الجهاز نعرضها فورًا، وبعدين
+       نحدّثها من السيرفر. قبل كده من غير نت كان بيطلب تسجيل دخول تاني
+       والطالب ما كانش يقدر يشوف درجاته أصلًا. */
+    var cachedMe = KH.me();
+    if (cachedMe) paint(cachedMe); else showLogin();
     window.KHCloud.me(scode).then(function (d) {
       if (d) { enter(d); return; }
+      if (cachedMe) {
+        if (KH.toast) KH.toast('مش قادرين نحدّث بياناتك دلوقتي — دي آخر نسخة محفوظة على جهازك');
+        return;
+      }
       /* مفيش رد من السيرفر مش معناه إن الكود غلط — منمسحش الجلسة */
       showLogin();
       if (KH.toast) KH.toast('مش قادرين نفتح صفحتك دلوقتي — اتأكد من النت وحدّث الصفحة');
