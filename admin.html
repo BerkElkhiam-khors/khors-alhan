@@ -528,8 +528,8 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="ord">' + KH.ar(i + 1) + '</div>' +
         '<div class="nm"><b>' + KH.esc(h.t) + '</b><small>' + KH.esc(bits.filter(Boolean).join(' · ')) + '</small></div>' +
         '<div class="acts">' +
-          '<button class="btn small ghost" data-edit="' + h.id + '">تعديل</button>' +
-          (isAdmin() ? '<button class="btn small ghost" data-del="' + h.id + '">حذف</button>' : '') +
+          '<button class="btn small ghost" data-edit="' + KH.esc(h.id) + '">تعديل</button>' +
+          (isAdmin() ? '<button class="btn small ghost" data-del="' + KH.esc(h.id) + '">حذف</button>' : '') +
         '</div></div>';
     }).join('');
   }
@@ -768,7 +768,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
         var opens = KH.store.opens().filter(function (o) { return o.code === s.code; });
         var last = opens.length ? KH.hymn(opens[opens.length - 1].hymn) : null;
-        return '<div class="arow" data-code="' + s.code + '">' +
+        return '<div class="arow" data-code="' + KH.esc(s.code) + '">' +
           '<div class="av">' + (s.photo ? '<img src="' + KH.esc(s.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة') + '</div>' +
           '<div class="nm"><b>' + KH.esc(s.name) + '</b><small>' + KH.esc(s.stage) + ' · سن ' + KH.ar(s.age) +
           (last ? ' · آخر لحن: ' + KH.esc(last.t) : '') + '</small>' +
@@ -854,9 +854,9 @@ document.addEventListener('DOMContentLoaded', function () {
         return '<div class="drow" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px">' +
           '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">' +
           '<span class="nm">' + KH.esc(h.t) + (doneSet[h.id] ? ' <span class="tag grade" style="font-size:11px">خلصه ✓</span>' : '') + '</span>' +
-          '<input class="g" data-h="' + h.id + '" type="number" min="0" max="10" step="0.5" placeholder="—" value="' +
+          '<input class="g" data-h="' + KH.esc(h.id) + '" type="number" min="0" max="10" step="0.5" placeholder="—" value="' +
           (g.grade != null ? g.grade : '') + '"></div>' +
-          '<textarea class="c" data-h="' + h.id + '" placeholder="تعليق للمعلم…">' + KH.esc(g.comment || '') + '</textarea>' +
+          '<textarea class="c" data-h="' + KH.esc(h.id) + '" placeholder="تعليق للمعلم…">' + KH.esc(g.comment || '') + '</textarea>' +
           '</div>';
       }).join('');
 
