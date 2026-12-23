@@ -51,7 +51,7 @@
     saveTok(null);
     if (!t || !on()) return;
     try {
-      fetch(C.url + '/rest/v1/rpc/teacher_lock', { method: 'POST', keepalive: true, headers: hdr(), body: JSON.stringify({ p_token: t }) }).catch(function () {});
+      fetchT(C.url + '/rest/v1/rpc/teacher_lock', { method: 'POST', keepalive: true, headers: hdr(), body: JSON.stringify({ p_token: t }) }).catch(function () {});
     } catch (e) {}
   }
   /* setCode اتحذفت وظيفتها: مفيش كود بيتحفظ على الجهاز. */
@@ -59,9 +59,22 @@
 
   /* نتيجة الدالة: القيمة من السيرفر لو نجحت · false لو السيرفر رفض · null لو مفيش نت.
      الفرق ده مهم: null معناها «جرّب تاني لما النت يرجع»، وfalse معناها «مش هتنجح، قول للخادم». */
+  /* كل طلبات الشبكة ليها مهلة: طلب معلّق ما يقفلش الصفحة ولا يوقف طابور الحفظ */
+  var TIMEOUT_MS = 15000;
+  function fetchT(url, opts) {
+    opts = opts || {};
+    if (!window.AbortController) return fetch(url, opts);
+    var ac = new AbortController(), done = false;
+    var o = {};
+    for (var k in opts) o[k] = opts[k];
+    o.signal = ac.signal;
+    var timer = setTimeout(function () { done = true; try { ac.abort(); } catch (e) {} }, TIMEOUT_MS);
+    return fetch(url, o).then(function (r) { if (!done) clearTimeout(timer); return r; },
+      function (e) { if (!done) clearTimeout(timer); throw e; });
+  }
   function rpc(name, body) {
     if (!on()) return Promise.resolve(null);
-    return fetch(C.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: hdr(), body: JSON.stringify(body) })
+    return fetchT(C.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: hdr(), body: JSON.stringify(body) })
       .then(function (r) {
         if (!r.ok) return false;
         /* الدوال اللي مش بترجّع حاجة (void) بترجع جسم فاضي — بنعتبرها نجحت (true).
@@ -74,7 +87,7 @@
   /* كل الألحان من السيرفر. null = السيرفر مش متاح (نسيب اللي على الجهاز). */
   function list() {
     if (!on()) return Promise.resolve(null);
-    return fetch(C.url + '/rest/v1/hymns?select=data&order=updated_at.asc', { headers: hdr(), cache: 'no-store' })
+    return fetchT(C.url + '/rest/v1/hymns?select=data&order=updated_at.asc', { headers: hdr(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) { return Array.isArray(rows) ? rows.map(function (x) { return x.data; }) : null; })
       .catch(function () { return null; });
@@ -156,7 +169,7 @@
     if (!path || !on()) return Promise.resolve(false);
     return ticket('del', null, path).then(function (t) {
       if (!t || !t.path) return false;
-      return fetch(C.url + '/storage/v1/object/' + BUCKET + '/' + t.path, {
+      return fetchT(C.url + '/storage/v1/object/' + BUCKET + '/' + t.path, {
         method: 'DELETE',
         headers: { apikey: C.key, Authorization: 'Bearer ' + C.key }
       }).then(function (r) { return r.ok; }).catch(function () { return false; });
@@ -200,7 +213,7 @@
   /* لوحة الشرف: أعلى 3 طلبة بالمتوسط — من غير أي بيانات تانية */
   function honor() {
     if (!on()) return Promise.reject(new Error('offline'));
-    return fetch(C.url + '/rest/v1/rpc/public_honor', { method: 'POST', headers: hdr(), body: '{}' })
+    return fetchT(C.url + '/rest/v1/rpc/public_honor', { method: 'POST', headers: hdr(), body: '{}' })
       .then(function (r) { if (!r.ok) throw new Error('rpc ' + r.status); return r.json(); })
       .then(function (rows) {
         if (!Array.isArray(rows)) throw new Error('bad shape');
