@@ -172,7 +172,8 @@
       if (SC.all) SC.all.forEach(function (s) {
         if (s.code === code) putIn(s.grades, hymnId, { hymn: hymnId, grade: val, comment: comment || '', at: at });
       });
-      if (CLOUD) return window.KHCloud.grade(code, hymnId, val, comment || '');
+      if (CLOUD) return (window.KHq ? window.KHq.run({ k: 'grade', p: { code: code, hymn: hymnId, grade: val, comment: comment || '' } })
+        : window.KHCloud.grade(code, hymnId, val, comment || ''));
     },
     opens: function () {
       if (SC.me || SC.all) return flat('o');
@@ -184,7 +185,8 @@
       for (var i = 0; i < o.length; i++) if (o[i].code === code && o[i].hymn === hymnId) hit = true;
       if (!hit) { o.push({ code: code, hymn: hymnId, at: Date.now() }); write(K.opens, o); }
       if (SC.me) putIn(SC.me.opens, hymnId, { hymn: hymnId, at: new Date().toISOString() });
-      if (CLOUD) return window.KHCloud.markOpen(code, hymnId);
+      if (CLOUD) return (window.KHq ? window.KHq.run({ k: 'open', p: { code: code, hymn: hymnId } })
+        : window.KHCloud.markOpen(code, hymnId));
     },
     /* علامات «خلصت اللحن» جاية من السيرفر جوّه admin_students للمعلم */
     done: function () { return flat('d'); },
@@ -341,13 +343,9 @@
 
   /* لو الجهاز كان محتفظ بنسخة قديمة، الألحان بتوصل من السيرفر بعد الرسم.
      بنعيد الرسم مرة واحدة بس عشان الأرقام (1 من 5 مثلاً) تبقى مظبوطة. */
-  var repainted = false;
-  document.addEventListener('khors:catalog', function () {
-    if (repainted) return;
-    if (DATA.HYMNS.length === window.__khCount) return;
-    repainted = true;
-    location.reload();
-  });
+  /* قبل كده: لو القايمة اللي جاية من السيرفر مختلفة عن اللي على الجهاز،
+     الصفحة كانت بتعمل reload كامل. كل الصفحات بقت بتعيد الرسم على
+     حدث khors:catalog (وصفحة اللحن بتعيد boot)، فمفيش داعي لتحميل تاني. */
 
   /* ---------- اللحن ---------- */
   function hymn(id) {
@@ -391,6 +389,7 @@
     { id: 'courses', href: 'index.html', label: 'الكورسات' },
     { id: 'student', href: 'student.html', label: 'صفحتي' },
     { id: 'honor', href: 'honor.html', label: 'لوحة الشرف' },
+    { id: 'guide', href: 'guide.html', label: 'دليل' },
     { id: 'admin', href: 'admin.html', label: 'لوحة المعلم', ghost: true }
   ];
   function renderShell() {
@@ -400,9 +399,9 @@
     head.innerHTML =
       '<div class="wrap in">' +
         '<a class="brand" href="index.html">' +
-          '<img class="mark" src="assets/img/12-logo-44.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="44" height="44" sizes="44px" ' +
-            'srcset="assets/img/12-logo-44.webp 1x, assets/img/13-logo-88.webp 2x, assets/img/14-logo-132.webp 3x" ' +
-            'decoding="async">' +
+          '<img class="mark" src="assets/img/logo-128.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
+            'srcset="assets/img/logo-128.webp 128w, assets/img/logo-256.webp 256w, assets/img/logo-384.webp 384w" ' +
+            'fetchpriority="high" decoding="async">' +
           '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
         '<nav class="nav">' + PAGES.map(function (p) {
@@ -414,11 +413,13 @@
     var foot = document.createElement('footer');
     foot.innerHTML =
       '<div class="wrap">' +
-        '<div class="f-brand"><img src="assets/img/12-logo-44.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="30" height="30" decoding="async">' +
+        '<div class="f-brand"><img src="assets/img/logo-64.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="32" height="32" sizes="32px" ' +
+          'srcset="assets/img/logo-64.webp 1x, assets/img/logo-128.webp 2x, assets/img/logo-192.webp 3x" decoding="async">' +
           '<span class="f-name">' + esc(CFG.choirName) + '</span></div>' +
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
-        '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a></div></div>';
+        '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
+          ' · <a href="khors-alhan.apk" download>أبلكيشن أندرويد (نسخة 1.0)</a></div></div>';
     document.body.appendChild(foot);
   }
 
@@ -574,16 +575,159 @@
       var a = window.KHPOS.done();
       if (a.indexOf(id) < 0) { a.push(id); set(D + who(), a); }
       var c = who();
-      if (c !== 'guest' && cloud()) window.KHCloud.setDone(c, id, true);
+      if (c !== 'guest' && cloud()) {
+        var op = { k: 'done', p: { code: c, hymn: id, on: true } };
+        if (window.KHq) window.KHq.run(op); else window.KHCloud.setDone(c, id, true);
+      }
       return a;
     },
     unmarkDone: function (id) {
       var a = window.KHPOS.done().filter(function (x) { return x !== id; });
       set(D + who(), a);
       var c = who();
-      if (c !== 'guest' && cloud()) window.KHCloud.setDone(c, id, false);
+      if (c !== 'guest' && cloud()) {
+        var op2 = { k: 'done', p: { code: c, hymn: id, on: false } };
+        if (window.KHq) window.KHq.run(op2); else window.KHCloud.setDone(c, id, false);
+      }
       return a;
     },
     isDone: function (id) { return window.KHPOS.done().indexOf(id) >= 0; }
   };
+})();
+
+/* ============================================================
+   شبكة أمان الأخطاء + طابور الحفظ (أوفلاين)
+   - أي خطأ غير متوقع بيظهر شريط أحمر بدل ما الصفحة تسكت.
+   - أي حفظ (درجة / خلّصت / فتحة) بيتحفظ على الجهاز الأول، ولو النت
+     قطع بيفضل في طابور ويرفع لوحده أول ما يرجع. مفيش حفظ بيضيع.
+   ============================================================ */
+(function () {
+  'use strict';
+  var QK = 'khors.q.v1', ERR = 'khors.lasterr.v1';
+
+  function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function toast(m) { try { window.KH.toast(m); } catch (e) {} }
+
+  /* ---------- شريط الأخطاء ---------- */
+  function errBar(msg) {
+    var b = document.getElementById('kh-errbar');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'kh-errbar';
+      b.innerHTML = '<span class="kh-eb-t"></span>' +
+        '<button type="button" class="kh-eb-b">حدّث الصفحة</button>' +
+        '<button type="button" class="kh-eb-x" aria-label="إغلاق">×</button>';
+      document.body.appendChild(b);
+      b.querySelector('.kh-eb-b').addEventListener('click', function () { location.reload(); });
+      b.querySelector('.kh-eb-x').addEventListener('click', function () { b.classList.remove('on'); });
+    }
+    b.querySelector('.kh-eb-t').textContent = msg;
+    b.classList.add('on');
+  }
+  function note(msg) { set(ERR, { m: String(msg || '').slice(0, 300), at: new Date().toISOString() }); }
+  window.KH_errBar = errBar;
+  window.KH_lastError = function () { return get(ERR, null); };
+
+  window.addEventListener('error', function (e) {
+    var m = (e && e.message) ? String(e.message) : '';
+    if (!m || /Script error/i.test(m)) return;
+    note(m);
+    errBar('حصل خطأ غير متوقع — بياناتك اللي على الجهاز محفوظة. جرّب تحدّث الصفحة.');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var m = '';
+    try { m = String((e && e.reason && (e.reason.message || e.reason)) || ''); } catch (x) {}
+    note('Promise: ' + m);
+  });
+
+  /* ---------- طابور الحفظ ---------- */
+  function q() { var a = get(QK, []); return Array.isArray(a) ? a : []; }
+  function qsave(a) { set(QK, a); badge(); }
+  function key(o) { return o.k + '|' + ((o.p && o.p.code) || '') + '|' + ((o.p && o.p.hymn) || ''); }
+
+  function badge() {
+    var n = q().length, el = document.getElementById('kh-qbadge');
+    if (!n) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (!el) {
+      el = document.createElement('button');
+      el.id = 'kh-qbadge';
+      el.type = 'button';
+      el.addEventListener('click', function () { flush(true); });
+      document.body.appendChild(el);
+    }
+    el.textContent = 'فيه ' + n + ' حفظ مستني الرفع — اضغط هنا';
+  }
+
+  function send(o) {
+    var C = window.KHCloud;
+    if (!C || !C.on()) return Promise.resolve(null);
+    var p = (o && o.p) || {};
+    if (o.k === 'grade') return C.grade(p.code, p.hymn, p.grade, p.comment);
+    if (o.k === 'done') return C.setDone(p.code, p.hymn, !!p.on);
+    if (o.k === 'open') return C.markOpen(p.code, p.hymn);
+    return Promise.resolve(true);
+  }
+
+  var flushing = false;
+  function flush(manual) {
+    if (flushing) return Promise.resolve(false);
+    var list = q();
+    if (!list.length) { badge(); return Promise.resolve(true); }
+    if (!navigator.onLine) {
+      if (manual) toast('مفيش نت دلوقتي — الحفظ محفوظ وهيرفع لوحده أول ما النت يرجع');
+      return Promise.resolve(false);
+    }
+    flushing = true;
+    var kept = [], rejected = 0, i = 0;
+    return new Promise(function (resolve) {
+      (function next() {
+        if (i >= list.length) {
+          flushing = false;
+          qsave(kept);
+          if (rejected) toast('فيه ' + rejected + ' حفظ اترفض من السيرفر — اتأكد إن كودك صح');
+          else if (manual) toast(kept.length ? 'لسه مفيش نت كفاية — هجرّب تاني' : 'كل حاجة اترفعت ✓');
+          resolve(true);
+          return;
+        }
+        var o = list[i++];
+        send(o).then(function (r) {
+          if (r === true) { /* اتكتب */ }
+          else if (r === false) { rejected++; }
+          else {
+            o.tries = (o.tries || 0) + 1;
+            kept.push(o);
+            if (o.tries === 5) toast('فيه حفظ لسه مش راضي يرفع — اتأكد من النت وسيبه، هيرفع لوحده');
+          }
+          next();
+        }, function () { o.tries = (o.tries || 0) + 1; kept.push(o); next(); });
+      })();
+    });
+  }
+
+  function enqueue(o) {
+    var list = q(), k = key(o), hit = false;
+    for (var i = 0; i < list.length; i++) if (key(list[i]) === k) { list[i] = o; hit = true; }
+    if (!hit) list.push(o);
+    qsave(list);
+  }
+
+  function run(o) {
+    if (!navigator.onLine) { enqueue(o); return Promise.resolve(null); }
+    return send(o).then(function (r) {
+      if (r === true) return true;
+      if (r === false) { toast('مش مقبول — اتأكد من الكود وحاول تاني'); return false; }
+      enqueue(o);
+      return null;
+    }, function () { enqueue(o); return null; });
+  }
+
+  window.KHq = { run: run, flush: flush, count: function () { return q().length; }, list: q };
+
+  window.addEventListener('online', function () { flush(false); });
+  document.addEventListener('DOMContentLoaded', function () {
+    badge();
+    if (q().length) setTimeout(function () { flush(false); }, 1200);
+  });
+  setInterval(function () { if (q().length && navigator.onLine) flush(false); }, 45000);
 })();

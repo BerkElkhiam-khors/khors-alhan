@@ -57,10 +57,17 @@
   /* setCode اتحذفت وظيفتها: مفيش كود بيتحفظ على الجهاز. */
   function setCode() { }
 
+  /* نتيجة الدالة: القيمة من السيرفر لو نجحت · false لو السيرفر رفض · null لو مفيش نت.
+     الفرق ده مهم: null معناها «جرّب تاني لما النت يرجع»، وfalse معناها «مش هتنجح، قول للخادم». */
   function rpc(name, body) {
     if (!on()) return Promise.resolve(null);
     return fetch(C.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: hdr(), body: JSON.stringify(body) })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (!r.ok) return false;
+        /* الدوال اللي مش بترجّع حاجة (void) بترجع جسم فاضي — بنعتبرها نجحت (true).
+           أما null الصريحة (زي student_me لكود مش موجود) فبتفضل null زي ما هي. */
+        return r.json().then(function (j) { return j; }, function () { return true; });
+      })
       .catch(function () { return null; });
   }
 
