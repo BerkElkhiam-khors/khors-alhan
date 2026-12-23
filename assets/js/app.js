@@ -443,7 +443,7 @@
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
         '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
-          ' · <a id="f-apk" href="khors-alhan.apk" download>ثبّت أبلكيشن الأندرويد</a></div>' +
+          ' · <a id="f-apk" href="khors-alhan-1.3.apk" download>ثبّت أبلكيشن الأندرويد</a></div>' +
         '<div class="f-ver" id="f-ver"></div></div>';
     document.body.appendChild(foot);
 
