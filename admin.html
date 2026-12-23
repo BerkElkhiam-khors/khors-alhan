@@ -1024,7 +1024,10 @@ document.addEventListener('DOMContentLoaded', function () {
       if (btn) btn.disabled = true;
       window.KHCloud.students().then(function (rows) {
         if (btn) btn.disabled = false;
-        if (Array.isArray(rows)) KH.store.applyAll(rows);
+        if (Array.isArray(rows)) { KH.store.applyAll(rows); doIt(); return; }
+        /* السيرفر ماردش: منعملش ملف بيسكات من نسخة قديمة ونقول «اتنزّل» —
+           بنقول الحقيقة للمعلم الأول */
+        KH.toast('مش قادرين نجيب آخر نسخة من السيرفر — الملف هيتعمل من آخر نسخة محفوظة على الجهاز');
         doIt();
       });
       return;
