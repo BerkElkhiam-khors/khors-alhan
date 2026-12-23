@@ -1056,15 +1056,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
   KH.$('#d-save').addEventListener('click', function () {
     if (!current) return;
-    var pend = [];
+    var pend = [], bad = 0;
     KH.$$('#d-rows .g').forEach(function (inp) {
       var hid = inp.getAttribute('data-h');
-      var val = inp.value === '' ? null : Math.max(0, Math.min(10, parseFloat(inp.value)));
+      var raw = String(inp.value || '').trim();
+      var val = raw === '' ? null : Math.max(0, Math.min(10, (KH.num ? KH.num(raw) : parseFloat(raw))));
+      if (val !== null && isNaN(val)) { bad = bad + 1; return; }
       var cm = KH.$('#d-rows textarea[data-h="' + hid + '"]').value.trim();
       if (val == null && !cm) return;
       pend.push({ hid: hid, val: val, cm: cm });
     });
-    if (!pend.length) { KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
+    if (bad) KH.toast('في ' + KH.ar(bad) + ' خانة فيها حروف مش رقم — اتخطّت');
+    if (!pend.length) { if (!bad) KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
 
     function doSave() {
       var n = 0, jobs = [];
