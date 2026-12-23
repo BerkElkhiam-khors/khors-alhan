@@ -16,6 +16,54 @@
 <body data-page="courses">
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
 
+<!-- سبلاش: اللوجو بيظهر مرة واحدة أول ما تفتح الموقع (مش مع كل تنقّل) -->
+<style>
+#splash{position:fixed;inset:0;z-index:200;background:#faf6ee;display:flex;align-items:center;justify-content:center;
+  transition:opacity .26s ease;will-change:opacity}
+#splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px}
+#splash img{width:116px;height:116px;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,30,.16);
+  animation:khSplash .58s cubic-bezier(.22,.7,.28,1) both}
+#splash .sp-t{font-family:Cairo,system-ui,sans-serif;font-size:12.5px;font-weight:800;color:#1a2a44;opacity:0;
+  animation:khSplashTxt .5s ease .18s both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes khSplash{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes khSplashTxt{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #splash,#splash img,#splash .sp-t{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
+@media print{#splash{display:none!important}}
+</style>
+<div id="splash" aria-hidden="true"><div class="sp-in">
+  <img src="assets/img/logo-256.webp" alt="" width="116" height="116" fetchpriority="high">
+  <span class="sp-t">شمامسة كنيسة العذراء مريم برك الخيام</span>
+</div></div>
+<script>
+(function () {
+  var el = document.getElementById('splash');
+  if (!el) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('khsplash') === '1'; } catch (e) {}
+  if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var MIN = rm ? 0 : 520, MAX = 1500, done = false;
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function hide() {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('khsplash', '1'); } catch (e) {}
+    var wait = Math.max(0, MIN - (now() - t0));
+    setTimeout(function () {
+      el.className = 'out';
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, rm ? 0 : 280);
+    }, wait);
+  }
+  if (document.readyState === 'complete') hide();
+  else window.addEventListener('load', hide, { once: true });
+  setTimeout(hide, MAX);
+})();
+</script>
+
 <main class="wrap">
   <a class="back" href="index.html">→ رجوع للكورسات</a>
 
