@@ -771,5 +771,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* شاشات ضيقة جدًا (320-380): خمس لينكات مش بيدخلوا في سطر واحد، وكانوا
    بينزلوا سطر تاني بره حدود الهيدر. بنخليهم سطر واحد بيتسحب بالعرض. */
 @media (max-width:380px){
-  .nav{flex-wrap:nowrap;overflow-x:auto}
+  .nav{flex-wrap:nowrap;overflow-x:auto;gap:2px}
+  .nav a{padding:7px 6px;font-size:11px}
 }
