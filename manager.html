@@ -499,7 +499,7 @@
         }).join('') + '</table></div>';
       Array.prototype.forEach.call(document.querySelectorAll('#pane button'), function (b) {
         b.onclick = function () {
-          var c = b.getAttribute('data-c'), inp = document.querySelector('input[data-c="' + c + '"]'), v = inp.value === '' ? null : Number(inp.value);
+          var c = b.getAttribute('data-c'), inp = document.querySelector('input[data-c="' + c + '"]'), v = String(inp.value || '').trim() === '' ? null : (KH.num ? KH.num(inp.value) : Number(inp.value)); if (v !== null && isNaN(v)) v = null;
           rpc('adm_set_points', { p_atok: ATOK, p_code: c, p_points: v }).then(function (r) { KH.toast(r && r.ok ? 'اتحفظ' : ((r && r.error) || 'ماحصلش')); });
         };
       });
