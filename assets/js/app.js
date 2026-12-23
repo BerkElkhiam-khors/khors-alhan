@@ -13,6 +13,19 @@
 
   /* كل الأرقام على الموقع إنجليزية (0-9) */
   function ar(n) { return String(n); }
+  /* تطبيع عربي للبحث: بيشيل التشكيل والتطويل ويوحّد الألف والياء والتاء المربوطة،
+     عشان «الاله» تلاقي «الإله» و«مريم» تلاقي «مريم» بأي كتابة. */
+  function normAr(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -435,7 +448,7 @@
   window.KH = {
     cfg: CFG, data: DATA, $: $, $$: $$, ar: ar, esc: esc, fmtTime: fmtTime, toast: toast,
     store: store, hymn: hymn, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
-    catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns,
+    catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns, normAr: normAr,
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
     me: me, requireMe: requireMe, sync: window.KHSheet || null,
     loadSettings: loadSettings, settingsReady: function () { return settingsReady; }
