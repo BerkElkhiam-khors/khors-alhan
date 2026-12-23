@@ -46,7 +46,7 @@
   if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var MIN = rm ? 0 : 520, MAX = 1500, done = false;
+  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function hide() {
     if (done) return;

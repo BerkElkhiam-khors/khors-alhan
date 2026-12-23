@@ -46,7 +46,7 @@
   if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var MIN = rm ? 0 : 520, MAX = 1500, done = false;
+  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function hide() {
     if (done) return;
@@ -138,7 +138,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function boot(teacher) {
     /* تنبيه «وضع التجربة» بيظهر بس لو مفيش أي تخزين سيرفر شغال */
-    if (!(KH.sync && KH.sync.on && KH.sync.on()) && !(window.KHCloud && window.KHCloud.on())) KH.$('#banner-sheet').style.display = 'flex';
+    /* البانر ده كان بيظهر بس لو مفيش سيرفر مضبوط. بقى يظهر كمان لما النت يقطع فعلاً */
+    function netBanner() {
+      var b = KH.$('#banner-sheet');
+      if (!b) return;
+      var off = (typeof navigator.onLine === 'boolean' && !navigator.onLine) || !(window.KHCloud && window.KHCloud.on());
+      b.style.display = off ? 'flex' : 'none';
+    }
+    netBanner();
+    window.addEventListener('online', netBanner);
+    window.addEventListener('offline', netBanner);
 
     if (teacher) {
       var gb = document.createElement('div');
@@ -201,12 +210,13 @@ document.addEventListener('DOMContentLoaded', function () {
     function render() {
       var list = D.HYMNS.slice();
       if (query) {
-        var q = query.toLowerCase();
+        /* بحث عربي متسامح: التشكيل و«أ/ا» و«ى/ي» و«ة/ه» مش بيفرقوا */
+        var q = KH.normAr(query);
         list = list.filter(function (h) {
-          if (String(h.t || '').toLowerCase().indexOf(q) >= 0) return true;
+          if (KH.normAr(h.t).indexOf(q) >= 0) return true;
           var ls = h.lines || [];
           for (var i = 0; i < ls.length; i++) {
-            if (String((ls[i] && ls[i].x) || '').toLowerCase().indexOf(q) >= 0) return true;
+            if (KH.normAr(ls[i] && ls[i].x).indexOf(q) >= 0) return true;
           }
           return false;
         });

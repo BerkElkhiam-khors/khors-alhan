@@ -46,7 +46,7 @@
   if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var MIN = rm ? 0 : 520, MAX = 1500, done = false;
+  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function hide() {
     if (done) return;
@@ -587,7 +587,7 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#m-close').addEventListener('click', function () { KH.$('#modal').classList.remove('on'); });
     KH.$('#m-copy').addEventListener('click', function () {
       var t = KH.$('#m-text').textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { KH.toast('اتنستخت'); });
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { KH.toast('اتنستخت'); }, function () { KH.toast('المتصفح رفض النسخ — انسخها بإيدك من الصندوق'); });
       else KH.toast('انسخها بإيدك من الصندوق');
     });
 

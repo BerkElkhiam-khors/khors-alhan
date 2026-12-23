@@ -46,7 +46,7 @@
   if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var MIN = rm ? 0 : 520, MAX = 1500, done = false;
+  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function hide() {
     if (done) return;
@@ -835,9 +835,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------------- الدرج ---------------- */
   var current = null;
+  /* بصمة الدرجات لحظة الفتح — بنقارنها بالسيرفر قبل الحفظ عشان نكشف
+     لو معلم تاني كتب نفس الخانة من جهاز تاني بعد ما الصفحة فتحت. */
+  var SNAP = {};
+  function snapGrades() {
+    SNAP = {};
+    (KH.data.HYMNS || []).forEach(function (h) {
+      var g = KH.store.gradeOf(current.code, h.id);
+      SNAP[h.id] = (g && g.at) ? g.at : 0;
+    });
+  }
   function openDrawer(code) {
     current = KH.store.byCode(code);
     if (!current) return;
+    snapGrades();
     KH.$('#d-av').innerHTML = current.photo ? '<img src="' + KH.esc(current.photo) + '" alt="" onerror="this.style.display=\'none\'">' : 'صورة';
 
     /* تغيير صورة الطالب من لوحة الأدمن */
@@ -1029,26 +1040,72 @@ document.addEventListener('DOMContentLoaded', function () {
   KH.$('#d-close').addEventListener('click', closeDrawer);
   KH.$('#d-x').addEventListener('click', closeDrawer);
 
+  function srvAt(list, hymn) {
+    for (var i = 0; i < (list || []).length; i++) if (list[i].hymn === hymn) return Date.parse(list[i].at) || 0;
+    return 0;
+  }
+  function srvVal(list, hymn) {
+    for (var i = 0; i < (list || []).length; i++) if (list[i].hymn === hymn) return list[i].grade;
+    return null;
+  }
+  function hymnName(id) {
+    var h = KH.hymn(id);
+    return (h && h.t) ? h.t : id;
+  }
+
   KH.$('#d-save').addEventListener('click', function () {
     if (!current) return;
-    var n = 0, jobs = [];
+    var pend = [];
     KH.$$('#d-rows .g').forEach(function (inp) {
       var hid = inp.getAttribute('data-h');
       var val = inp.value === '' ? null : Math.max(0, Math.min(10, parseFloat(inp.value)));
       var cm = KH.$('#d-rows textarea[data-h="' + hid + '"]').value.trim();
       if (val == null && !cm) return;
-      var p = KH.store.setGrade(current.code, hid, val == null ? '' : val, cm);
-      if (p && p.then) jobs.push(p);
-      if (KH.sync && KH.sync.send) KH.sync.send('grade', { code: current.code, hymn: hid, grade: val, comment: cm });
-      n++;
+      pend.push({ hid: hid, val: val, cm: cm });
     });
-    if (!n) { KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
-    closeDrawer();
-    Promise.all(jobs).then(function (res) {
-      var bad = res.filter(function (x) { return x !== true; }).length;
-      KH.toast(bad ? ('اتحفظ ' + KH.ar(n - bad) + ' من ' + KH.ar(n) + ' — الباقي ماحصلش') : ('اتحفظت ' + KH.ar(n) + ' درجة'));
-      loadStudents();
-    });
+    if (!pend.length) { KH.toast('مفيش حاجة جديدة'); closeDrawer(); return; }
+
+    function doSave() {
+      var n = 0, jobs = [];
+      pend.forEach(function (it) {
+        var p = KH.store.setGrade(current.code, it.hid, it.val == null ? '' : it.val, it.cm);
+        if (p && p.then) jobs.push(p);
+        if (KH.sync && KH.sync.send) KH.sync.send('grade', { code: current.code, hymn: it.hid, grade: it.val, comment: it.cm });
+        n++;
+      });
+      closeDrawer();
+      Promise.all(jobs).then(function (res) {
+        var bad = res.filter(function (x) { return x === false; }).length;
+        var queued = res.filter(function (x) { return x === null || x === undefined; }).length;
+        var okN = n - bad - queued;
+        var msg = 'اتحفظت ' + KH.ar(okN) + ' من ' + KH.ar(n) + ' درجة';
+        if (queued) msg += ' — ' + KH.ar(queued) + ' مستنية النت وهترفع لوحدها';
+        if (bad) msg += ' — ' + KH.ar(bad) + ' اترفضت من السيرفر';
+        KH.toast(msg);
+        loadStudents();
+      });
+    }
+
+    /* فحص التعارض: لو السيرفر عنده درجة أحدث من اللي شفتها، بنسأله الأول.
+       لو الفحص نفسه فشل (نت قطع) بنكمّل حفظ عادي — الفحص مش هيقف طريق الشغل. */
+    if (!(window.KHCloud && window.KHCloud.on())) { doSave(); return; }
+    var code = current.code;
+    window.KHCloud.me(code).then(function (d) {
+      var srv = (d && d.grades) || [];
+      var conf = [];
+      pend.forEach(function (it) {
+        var s2 = srvAt(srv, it.hid);
+        if (s2 && s2 !== (SNAP[it.hid] || 0)) {
+          var v = srvVal(srv, it.hid);
+          conf.push('«' + hymnName(it.hid) + '»: بقت ' + (v == null ? 'بدون درجة' : v + ' من 10'));
+        }
+      });
+      if (!conf.length) { doSave(); return; }
+      var msg = 'الدرجات دي اتغيّرت من جهاز تاني بعد ما فتحت الصفحة:\n' + conf.join('\n') +
+        '\n\nأكتب اللي أنا كتبته وأغطّي عليها؟ (إلغاء = مش هيحفظ حاجة)';
+      if (window.confirm(msg)) doSave();
+      else KH.toast('ماتحفظش حاجة — الدرج هيفضل زي ما هو');
+    }, function () { doSave(); });
   });
 });
 </script>
