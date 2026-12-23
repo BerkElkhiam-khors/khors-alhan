@@ -419,7 +419,7 @@
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
         '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
-          ' · <a href="khors-alhan.apk" download>أبلكيشن أندرويد (نسخة 1.0)</a></div></div>';
+          ' · <a href="khors-alhan.apk" download>ثبّت أبلكيشن الأندرويد</a></div></div>';
     document.body.appendChild(foot);
   }
 
