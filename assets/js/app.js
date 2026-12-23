@@ -15,6 +15,15 @@
   function ar(n) { return String(n); }
   /* تطبيع عربي للبحث: بيشيل التشكيل والتطويل ويوحّد الألف والياء والتاء المربوطة،
      عشان «الاله» تلاقي «الإله» و«مريم» تلاقي «مريم» بأي كتابة. */
+  /* أرقام عربية (٠-٩ / ۰-۹) بتبقى NaN لو اتقرت بـparseFloat — دي بتحولها لرقم عادي */
+  function num(v) {
+    var s = String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[^0-9.\-]/g, '');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
   function normAr(s) {
     return String(s == null ? '' : s)
       .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -448,7 +457,7 @@
   window.KH = {
     cfg: CFG, data: DATA, $: $, $$: $$, ar: ar, esc: esc, fmtTime: fmtTime, toast: toast,
     store: store, hymn: hymn, linesOf: linesOf, indexOf: indexOf, courseTotal: courseTotal,
-    catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns, normAr: normAr,
+    catalog: catalog, whoLabel: WHO, ytId: ytId, sortHymns: sortHymns, normAr: normAr, num: num,
     newCode: newCode, waNumber: waNumber, smaaMessage: smaaMessage,
     me: me, requireMe: requireMe, sync: window.KHSheet || null,
     loadSettings: loadSettings, settingsReady: function () { return settingsReady; }
