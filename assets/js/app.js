@@ -453,7 +453,11 @@
       inApp = !!(window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || ''));
     } catch (e) {}
     var apkLink = document.getElementById('f-apk');
-    if (inApp && apkLink && apkLink.parentNode) apkLink.parentNode.removeChild(apkLink);
+    if (inApp && apkLink && apkLink.parentNode) {
+      var sep = apkLink.previousSibling;   /* « · » اللي قبله */
+      apkLink.parentNode.removeChild(apkLink);
+      if (sep && sep.nodeType === 3 && sep.nodeValue.indexOf('·') >= 0 && sep.parentNode) sep.parentNode.removeChild(sep);
+    }
 
     /* رقم النسخة تحت — من version.json */
     (function versionLine() {
