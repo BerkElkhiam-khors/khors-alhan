@@ -20,8 +20,8 @@
   <!-- قفل -->
   <section id="gate" style="display:none">
     <div class="hero" style="padding-bottom:0">
-      <img class="gate-logo" src="assets/img/13-logo-88.webp" alt="" width="72" height="72" sizes="72px"
-        srcset="assets/img/13-logo-88.webp 1x, assets/img/14-logo-132.webp 2x" decoding="async">
+      <img class="gate-logo" src="assets/img/logo-192.webp" alt="" width="84" height="84" sizes="84px"
+        srcset="assets/img/logo-192.webp 1x, assets/img/logo-384.webp 2x" decoding="async">
       <div class="eyebrow">لوحة المعلم</div>
       <h1>ادخل بكود المعلم</h1>
       <p class="lead">الصفحة دي للمعلم المسؤول بس. فيها أسماء الطلبة وصورهم ودرجاتهم.</p>
@@ -60,6 +60,7 @@
       <div class="stat"><b id="s-avg">—</b><span>متوسط الدرجات</span></div>
     </div>
 
+    <div class="sysline" id="sysline" aria-live="polite"></div>
     <div class="atable" id="table"></div>
     <div class="note">الفتحة بتتسجل لحظة ما الطالب يفتح صفحة اللحن، قبل التسميع. اضغط على اسم الطالب تكتب الدرجة والتعليق.</div>
 
@@ -1115,6 +1116,32 @@ document.addEventListener('DOMContentLoaded', function () {
     try { new MutationObserver(maybe).observe(panel, { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
     maybe();
   });
+})();
+</script>
+<script>
+/* سطر «حالة النظام» — بيقول نسخة الموقع، والحفظ اللي مستني، وآخر خطأ حصل في المتصفح */
+(function () {
+  function paint() {
+    var el = document.getElementById('sysline');
+    if (!el || !window.KH) return;
+    var build = (KH.cfg && KH.cfg.build) || '—';
+    var pending = (window.KHq ? KHq.count() : 0);
+    var err = (window.KH_lastError ? window.KH_lastError() : null);
+    var bits = ['نسخة الموقع: ' + build,
+      pending ? ('فيه ' + pending + ' حفظ مستني الرفع') : 'مفيش حفظ معلّق'];
+    if (err && err.at) {
+      var d = new Date(err.at);
+      bits.push('آخر خطأ في المتصفح: ' + (err.m || '') + ' (' +
+        d.toLocaleString('ar-EG', { hour12: false }) + ')');
+    } else {
+      bits.push('مفيش أخطاء مسجّلة');
+    }
+    el.textContent = bits.join(' · ');
+    el.classList.toggle('warn', !!pending || !!err);
+  }
+  document.addEventListener('DOMContentLoaded', paint);
+  document.addEventListener('khors:catalog', paint);
+  setInterval(paint, 15000);
 })();
 </script>
 </body>
