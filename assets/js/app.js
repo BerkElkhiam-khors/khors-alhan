@@ -423,8 +423,8 @@
     head.innerHTML =
       '<div class="wrap in">' +
         '<a class="brand" href="index.html">' +
-          '<img class="mark" src="assets/img/13-logo-88.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
-            'srcset="assets/img/12-logo-44.webp 44w, assets/img/13-logo-88.webp 88w, assets/img/14-logo-132.webp 132w" ' +
+          '<img class="mark" src="assets/img/logo-96.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
+            'srcset="assets/img/logo-64.webp 64w, assets/img/logo-96.webp 96w, assets/img/logo-128.webp 128w" ' +
             'fetchpriority="high" decoding="async">' +
           '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
@@ -443,8 +443,34 @@
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
         '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
-          ' · <a href="khors-alhan.apk" download>ثبّت أبلكيشن الأندرويد</a></div></div>';
+          ' · <a id="f-apk" href="khors-alhan.apk" download>ثبّت أبلكيشن الأندرويد</a></div>' +
+        '<div class="f-ver" id="f-ver"></div></div>';
     document.body.appendChild(foot);
+
+    /* جوه الأبلكيشن؟ لينك التثبيت ملوش لازمة هناك */
+    var inApp = false;
+    try {
+      inApp = !!(window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || ''));
+    } catch (e) {}
+    var apkLink = document.getElementById('f-apk');
+    if (inApp && apkLink && apkLink.parentNode) apkLink.parentNode.removeChild(apkLink);
+
+    /* رقم النسخة تحت — من version.json */
+    (function versionLine() {
+      var el = document.getElementById('f-ver');
+      if (!el) return;
+      function paint(o) {
+        if (!o || !o.versionName) return;
+        el.textContent = 'النسخة ' + o.versionName + ' (' + o.versionCode + ')';
+      }
+      var cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem('khors.ver') || 'null'); } catch (e) {}
+      if (cached) { paint(cached); return; }
+      fetch('version.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (o) { if (o) { try { sessionStorage.setItem('khors.ver', JSON.stringify(o)); } catch (e) {} paint(o); } })
+        .catch(function () {});
+    })();
   }
 
   /* ---------- جلسة الطالب ---------- */
