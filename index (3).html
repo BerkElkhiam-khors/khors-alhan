@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f8f4ea">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://eauyqlywglpqyamcspdf.supabase.co; font-src 'self'; media-src 'self' blob: https://eauyqlywglpqyamcspdf.supabase.co; connect-src 'self' https://eauyqlywglpqyamcspdf.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>الكورسات — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="courses">
+<script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
+
+<!-- سبلاش: اللوجو بيظهر مرة واحدة أول ما تفتح الموقع (مش مع كل تنقّل) -->
+<style>
+#splash{position:fixed;inset:0;z-index:200;background:#faf6ee;display:flex;align-items:center;justify-content:center;
+  transition:opacity .26s ease;will-change:opacity}
+#splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px}
+#splash img{width:116px;height:116px;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,30,.16);
+  animation:khSplash .58s cubic-bezier(.22,.7,.28,1) both}
+#splash .sp-t{font-family:Cairo,system-ui,sans-serif;font-size:12.5px;font-weight:800;color:#1a2a44;opacity:0;
+  animation:khSplashTxt .5s ease .18s both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes khSplash{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes khSplashTxt{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #splash,#splash img,#splash .sp-t{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
+@media print{#splash{display:none!important}}
+</style>
+<div id="splash" aria-hidden="true"><div class="sp-in">
+  <img src="assets/img/13-logo-88.webp" alt="" width="116" height="116" fetchpriority="high"
+    srcset="assets/img/12-logo-44.webp 1x, assets/img/13-logo-88.webp 2x, assets/img/14-logo-132.webp 3x">
+  <span class="sp-t">شمامسة كنيسة العذراء مريم برك الخيام</span>
+</div></div>
+<script>
+(function () {
+  var el = document.getElementById('splash');
+  if (!el) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('khsplash') === '1'; } catch (e) {}
+  if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function hide() {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('khsplash', '1'); } catch (e) {}
+    var wait = Math.max(0, MIN - (now() - t0));
+    setTimeout(function () {
+      el.className = 'out';
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, rm ? 0 : 280);
+    }, wait);
+  }
+  if (document.readyState === 'complete') hide();
+  else window.addEventListener('load', hide, { once: true });
+  setTimeout(hide, MAX);
+})();
+</script>
+
+<main class="wrap">
+  <section class="poster" aria-labelledby="page-title">
+    <div class="poster-art">
+      <picture>
+        <source type="image/webp"
+          srcset="assets/img/hero-w800.webp 800w, assets/img/hero-w1200.webp 1200w, assets/img/hero-w1800.webp 1800w"
+          sizes="(max-width: 720px) 100vw, 720px">
+        <img fetchpriority="high" src="assets/img/16-nativity-m-800.jpg" width="800" height="600"
+          alt="عيد الميلاد المجيد 2027" decoding="async">
+      </picture>
+    </div>
+    <div class="poster-in">
+      <div class="eyebrow">الكورسات</div>
+      <h1 id="page-title">كورسات الألحان</h1>
+      <p class="lead">كل كورس فيه ألحانه لوحده في قايمة واحدة. اختار الكورس وهتلاقي الألحان والفيديوهات والنص
+        ووضع التمرين جوه صفحته.</p>
+      <div class="cta-row">
+        <a class="btn gold" href="course.html">افتح الكورس</a>
+        <a class="btn ghost" id="cta-reg" href="register.html">تسجيل أول مرة</a>
+      </div>
+    </div>
+    <div class="poster-strip">
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        <span><b>قايمة واحدة</b> لكل الألحان</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6l5.6 3.4-5.6 3.4z"/></svg>
+        <span><b>ألحان</b> بصوت المعلم</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.7l5.9-.8z"/></svg>
+        <span><b>درجة وتعليق</b> لكل طالب</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>الكورسات المتاحة</h2><div class="hint">كورس واحد دلوقتي</div></div>
+    <div class="courses" id="courses">
+
+      <a class="course-card no-art" href="course.html">
+        <div class="cc-art">
+          <picture>
+            <source type="image/webp" media="(max-width: 520px)" srcset="assets/img/17-course-card-640.webp">
+            <source type="image/webp"
+              srcset="assets/img/card-w640.webp 640w, assets/img/card-w900.webp 900w"
+              sizes="(max-width: 520px) 100vw, 420px">
+            <img src="assets/img/course-card-900.jpg" width="900" height="506"
+              alt="عيد الميلاد المجيد 2027" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="cc-body">
+          <h3>كورس ألحان قداس عيد الميلاد 2027</h3>
+          <p>ألحان رفع بخور عشية وباكر وقداس عيد الميلاد، على ترتيب الخدمة.</p>
+          <div class="cc-bar"><i id="cc-bar-i" style="width:0%"></i></div>
+          <div class="cc-meta" id="cc-meta">…</div>
+          <div class="cc-foot">
+            <span class="chip gold" id="chip-count">…</span>
+            <span class="cc-btn">افتح الكورس</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/cloud.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var D = KH.data;
+  var ME = KH.me();
+  function paint() {
+    var n = D.HYMNS.length;
+    KH.$('#chip-count').textContent = n ? (KH.ar(n) + ' لحن') : 'الألحان بتتضاف من لوحة المعلم';
+    var me = ME;
+    var reg = KH.$('#cta-reg');
+    if (reg) {
+      if (me) { reg.textContent = 'صفحتي'; reg.href = 'student.html'; }
+      else { reg.textContent = 'تسجيل أول مرة'; reg.href = 'register.html'; }
+    }
+    var doneIds = (me && window.KHPOS) ? (KHPOS.done() || []) : [];
+    var done = D.HYMNS.filter(function (h) { return doneIds.indexOf(h.id) >= 0; }).length;
+    var pct = n ? Math.round(done / n * 100) : 0;
+    var bar = KH.$('#cc-bar-i');
+    if (bar) bar.style.width = pct + '%';
+    var meta = KH.$('#cc-meta');
+    if (meta) meta.textContent = n ? ('خلصت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن') : 'لسه مفيش ألحان مرفوعة';
+  }
+  document.addEventListener('khors:catalog', paint);
+  paint();
+  /* «خلصت» بتتقرا من السيرفر: بنزامن وبعدين نرسم تاني عشان الرقم يبقى صح */
+  if (ME && window.KHPOS && KHPOS.sync) KHPOS.sync().then(function () { paint(); });
+});
+</script>
+</body>
+</html>
