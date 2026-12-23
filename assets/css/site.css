@@ -100,8 +100,8 @@ code,.code-line{direction:ltr;unicode-bidi:isolate;display:inline-block;font-fam
 .site-head .in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
 .brand{display:flex;align-items:center;gap:9px;min-width:0;padding:2px 0}
 .brand .mark{
-  width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #ece2cb;
-  object-fit:contain;padding:1px;flex:0 0 auto;box-shadow:0 1px 3px rgba(90,70,30,.10)
+  width:40px;height:40px;border-radius:11px;background:#faf6ee;border:1px solid #ece2cb;
+  object-fit:cover;padding:0;flex:0 0 auto;box-shadow:0 1px 3px rgba(90,70,30,.12)
 }
 .brand .t{min-width:0}
 .brand b{display:block;font-size:12.5px;font-weight:800;line-height:1.35;color:var(--navy);
@@ -126,7 +126,7 @@ footer{
   text-align:center;font-size:11.5px;line-height:2;color:#7b7264;
 }
 footer .f-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
-footer .f-brand img{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--line);padding:1px}
+footer .f-brand img{width:32px;height:32px;border-radius:9px;background:#faf6ee;border:1px solid var(--line);padding:0;object-fit:cover}
 footer .f-name{font-size:12.5px;font-weight:800;color:var(--navy)}
 footer .f-line{display:block;color:#8a8071}
 footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
@@ -498,7 +498,7 @@ input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;
 .dcode b{font-size:15px;letter-spacing:1px;color:var(--navy);direction:ltr}
 .dcode .mini-copy{margin-inline-start:auto}
 .privnote{font-size:11px;color:var(--muted);background:#f7f4ec;border-radius:11px;padding:10px 12px;line-height:1.85}
-.gate-logo{width:76px;height:76px;border-radius:50%;display:block;margin:0 auto 12px;background:#fff;padding:2px;
+.gate-logo{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 12px;background:#faf6ee;padding:0;
   border:1px solid var(--line);box-shadow:0 0 0 5px rgba(255,253,248,.9),0 4px 14px rgba(64,48,22,.10)}
 .m-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
 .m-tools input,.m-tools select,.mf input,.mf select,.mf textarea{
@@ -588,7 +588,7 @@ body[data-page] .nf,.nf{text-align:center;padding-top:clamp(40px,12vh,90px)}
 @media (min-width:760px){
   .wrap{padding:0 24px}
   .site-head .in{padding:11px 0;gap:16px}
-  .brand .mark{width:40px;height:40px}
+  .brand .mark{width:44px;height:44px}
   .brand b{font-size:14px}
   .brand .t span{display:block}
   .nav a{font-size:13.5px;padding:9px 15px}
@@ -721,3 +721,44 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 .tag.lock{background:#f2ede2;border:1px solid #e2d7c2;color:#7b705f}
+
+/* ---------- شريط الأخطاء + شارة الحفظ المستني ---------- */
+#kh-errbar{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:90;display:none;align-items:center;gap:10px;
+  background:#8c1d2c;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;
+  box-shadow:0 10px 30px rgba(60,10,20,.35)
+}
+#kh-errbar.on{display:flex}
+#kh-errbar .kh-eb-t{flex:1}
+#kh-errbar .kh-eb-b{
+  background:#fff;color:#8c1d2c;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;flex:0 0 auto
+}
+#kh-errbar .kh-eb-x{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+#kh-qbadge{
+  position:fixed;left:12px;bottom:12px;z-index:80;background:#1d2b53;color:#fff;border:0;border-radius:999px;
+  padding:10px 14px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(20,30,60,.28)
+}
+@media print{#kh-errbar,#kh-qbadge{display:none!important}}
+
+/* ---------- سطر حالة النظام في لوحة المعلم ---------- */
+.sysline{margin:10px 0 4px;font-size:11.5px;color:#6d6457;line-height:1.7;background:#fbf8f0;
+  border:1px dashed #e6dcc6;border-radius:10px;padding:8px 10px}
+.sysline.warn{background:#fdf3ee;border-color:#efd0c2;color:#8c4a2c}
+
+/* ---------- دليل الاستخدام ---------- */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(90,70,30,.05)}
+.role .r-i{width:26px;height:26px;border-radius:8px;background:#f4ecd8;color:#8a6a1f;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
+.role h3{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--navy)}
+.role p{margin:0 0 8px;font-size:12.5px;line-height:1.7;color:#5c5446}
+.role ul{margin:0;padding:0 16px 0 0;font-size:12px;line-height:1.9;color:#6d6457}
+.role li::marker{color:#b99a4e}
+.steps{margin:6px 0 0;padding:0 20px 0 0;font-size:13px;line-height:2;color:#3f3a31}
+.steps li{margin-bottom:6px}
+.steps li::marker{color:var(--wine);font-weight:800}
+.steps b{color:var(--navy)}
+.faq{margin-top:4px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--navy)}
+.faq details p{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:#5c5446}
