@@ -180,7 +180,8 @@
     function unlock(code) {
       return rpc('admin_unlock', { p_pass: code, p_device: DEV }).then(function (r) {
         if (r && r.ok && r.token) { ATOK = r.token; openPanel(); return; }
-        gerr('#f-g1', (r && r.error) || 'الكود غلط.');
+        if (!r) { gerr('#f-g1', 'مفيش اتصال بالسيرفر — اتأكد من النت وجرّب تاني.'); return; }
+        gerr('#f-g1', r.error || 'الكود غلط.');
       });
     }
     if (!setup) { unlock(v).then(done); return; }
@@ -483,16 +484,21 @@
       rpc('adm_report', { p_atok: ATOK, p_from: v + '-01', p_to: v + '-' + String(last).padStart(2, '0') }).then(function (r) {
         if (r === false) { dead(); return; }
         if (!r) { KH.toast('مش قادر أجيب التقرير — اتأكد من النت وجرّب تاني'); return; }
-        cur = r;
+        var rows = (r && Array.isArray(r.rows)) ? r.rows : [];
+        cur = { rows: rows };
+        if (!rows.length) {
+          $('#r-out').innerHTML = '<div class="note">مفيش بيانات في الشهر ده — جرّب شهر تاني.</div>';
+          return;
+        }
         $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th><th>المرحلة</th><th>فتح ألحان (حضور)</th><th>آخر فتح</th><th>تسميع</th><th>المتوسط</th></tr>' +
-          r.rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.stage || '') + '</td><td>' + x.opens + '</td><td>' + fd(x.last_open) + '</td><td>' + x.recited + '</td><td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
+          rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.stage || '') + '</td><td>' + x.opens + '</td><td>' + fd(x.last_open) + '</td><td>' + x.recited + '</td><td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
       });
     }
     $('#r-go').onclick = run;
     $('#r-x').onclick = function () {
       if (!cur) { KH.toast('اعرض التقرير الأول'); return; }
       var rows = [['الاسم', 'المرحلة', 'فتح ألحان', 'آخر فتح', 'تسميع', 'المتوسط']];
-      cur.rows.forEach(function (x) { rows.push([x.name, x.stage, x.opens, x.last_open, x.recited, x.avg]); });
+      (cur.rows || []).forEach(function (x) { rows.push([x.name, x.stage, x.opens, x.last_open, x.recited, x.avg]); });
       download('khors-report-' + $('#r-m').value + '.csv', csv(rows), 'text/csv;charset=utf-8');
     };
     run();
