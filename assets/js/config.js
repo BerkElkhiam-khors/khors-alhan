@@ -40,12 +40,6 @@ window.KHORS_CONFIG = {
   cloud: {
     url: 'https://eauyqlywglpqyamcspdf.supabase.co',
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhdXlxbHl3Z2xwcXlhbWNzcGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk4MjMsImV4cCI6MjExMTk0NTgyM30.BDQdUxqjvzqiNp2kH32e7JX1UpbAHOka1_ts8P52wV4'
-  },
-
-  sheet: {
-    enabled: false,
-    url: '',
-    secret: ''
   }
 };
 
