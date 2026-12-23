@@ -216,7 +216,14 @@
   function pStudents() {
     rpc('admin_students', { p_tcode: ATOK }).then(function (rows) {
       if (rows === false) { dead(); return; }
-      if (!Array.isArray(rows)) { KH.toast('مش قادر أجيب البيانات — اتأكد من النت وجرّب تاني'); return; }
+      if (!Array.isArray(rows)) {
+        /* قبل كده كان بيسيب الشاشة على «بيحمّل…» للأبد مع توست بيختفي */
+        KH.toast('مش قادر أجيب البيانات — اتأكد من النت وجرّب تاني');
+        $('#pane').innerHTML = '<div class="note">مش قادر أجيب قايمة الطلبة من السيرفر.<br>' +
+          '<button class="btn small" id="p-retry" type="button">جرّب تاني</button></div>';
+        var rb = $('#p-retry'); if (rb) rb.onclick = function () { tab('students'); };
+        return;
+      }
       STU = rows; drawStudents('');
     });
   }
@@ -231,6 +238,7 @@
     $('#pane').innerHTML = h;
     $('#sq').oninput = function () { var p = this.selectionStart; drawStudents(this.value); var i = $('#sq'); i.focus(); i.setSelectionRange(p, p); };
     $('#sx').onclick = function () {
+      if (!STU.length) { KH.toast('مفيش طلبة محمّلين — جرّب تحديث القايمة الأول'); return; }
       var rows = [['الاسم', 'المرحلة', 'السن', 'الموبايل', 'الكود', 'محظور', 'عدد الفتحات', 'عدد الدرجات', 'المتوسط', 'تاريخ التسجيل']];
       STU.forEach(function (s) {
         var g = (s.grades || []).filter(function (x) { return x.grade != null; });
