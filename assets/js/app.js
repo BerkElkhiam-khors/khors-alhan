@@ -423,8 +423,8 @@
     head.innerHTML =
       '<div class="wrap in">' +
         '<a class="brand" href="index.html">' +
-          '<img class="mark" src="assets/img/logo-128.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
-            'srcset="assets/img/logo-128.webp 128w, assets/img/logo-256.webp 256w, assets/img/logo-384.webp 384w" ' +
+          '<img class="mark" src="assets/img/13-logo-88.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
+            'srcset="assets/img/12-logo-44.webp 44w, assets/img/13-logo-88.webp 88w, assets/img/14-logo-132.webp 132w" ' +
             'fetchpriority="high" decoding="async">' +
           '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
@@ -438,7 +438,7 @@
     foot.innerHTML =
       '<div class="wrap">' +
         '<div class="f-brand"><img src="assets/img/logo-64.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="32" height="32" sizes="32px" ' +
-          'srcset="assets/img/logo-64.webp 1x, assets/img/logo-128.webp 2x, assets/img/logo-192.webp 3x" decoding="async">' +
+          'srcset="assets/img/logo-64.webp 64w, assets/img/logo-96.webp 96w, assets/img/logo-128.webp 128w" decoding="async">' +
           '<span class="f-name">' + esc(CFG.choirName) + '</span></div>' +
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
