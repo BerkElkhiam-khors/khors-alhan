@@ -201,6 +201,16 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
 
     function emptyCard() {
+      /* لو الجهاز نفسه مش متصل، المشكلة مش إن المعلم ما رفعش ألحان —
+         الرسالة القديمة كانت بتلوم المعلم غلط في الحالة دي */
+      if (!navigator.onLine) {
+        return '<div class="empty-card">' +
+          '<div class="ec-i">📶</div>' +
+          '<b>مفيش نت دلوقتي</b>' +
+          '<span>قايمة الألحان بتيجي من السيرفر، والجهاز مش متصل. وصّل النت وحدّث الصفحة.</span>' +
+          '<span class="ec-h"><a href="javascript:location.reload()">جرّب تحديث الصفحة</a></span>' +
+          '</div>';
+      }
       return '<div class="empty-card">' +
         '<div class="ec-i">♪</div>' +
         '<b>لسه مفيش ألحان</b>' +
