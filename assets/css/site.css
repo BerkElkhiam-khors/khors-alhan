@@ -762,3 +762,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .faq summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--navy)}
 .faq details p{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:#5c5446}
+
+/* موبايل: الصورة بقت من غير النص المحروق، فالتدرّج القديم (اللي كان بيخلي النص مقروء) بقى بيغطي المذود — خفّفناه */
+@media (max-width:720px){
+  .poster-art::after{background:linear-gradient(180deg,rgba(12,20,32,.02) 0%,rgba(12,20,32,.10) 55%,rgba(12,20,32,.34) 100%)}
+}
