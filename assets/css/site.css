@@ -334,6 +334,12 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .hymn .tag.open{background:#eef5ee;color:#2f6b47}
 .hymn .tag.new{background:#f6f1e4;color:#6d6457}
 .hymn .tag.grade{background:var(--gold-soft);color:#7d6019}
+/* اللحن المقفول: بيبهت وشكله مختلف عن المفتوح، ومكان الرقم أيقونة قفل */
+.hymn.locked{background:#faf8f3;border-style:dashed;border-color:#e4dccb;opacity:.66;box-shadow:none}
+.hymn.locked:hover{border-color:#dccfb2;transform:none;box-shadow:none;opacity:.8}
+.hymn.locked .idx{background:#efeade;color:#9b9284;border-color:#e4dccb;font-size:14px}
+.hymn.locked .nm{color:#6d6457}
+.hymn.locked .nm small{color:#9b9284}
 
 /* ---------- حالة فاضية ---------- */
 .empty-card{background:var(--card);border:1px dashed #dccfb2;border-radius:var(--r-l);padding:28px 18px;text-align:center;
@@ -363,7 +369,9 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .vmissing b{display:block;font-size:15px;margin-bottom:6px}
 .vmissing span{font-size:12px;color:#b3bccd;line-height:1.85}
 .actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:14px}
-.legend{display:flex;gap:6px;margin-inline-start:auto}
+.legend{display:flex;gap:6px;align-items:center;margin-inline-start:auto;padding-inline-start:12px;
+  border-inline-start:1px solid var(--line)}
+.legend .lg-t{font-size:11.5px;color:#6d6457;font-weight:700}
 .lyrics{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:8px 0;box-shadow:var(--sh-1)}
 html{scroll-padding-top:72px}
 .line,.hp-head,#title{scroll-margin-top:72px}
