@@ -409,6 +409,13 @@
   }
 
   /* ---------- الهيدر والفوتر ---------- */
+  /* المعلم داخل؟ جلسة المعلم بتتحفظ في sessionStorage باسم khors.ttok.v1 */
+  function teacherIn() {
+    try {
+      if (window.KHCloud && window.KHCloud.getCode) return !!String(window.KHCloud.getCode() || '').trim();
+      return !!String(sessionStorage.getItem('khors.ttok.v1') || '').trim();
+    } catch (e) { return false; }
+  }
   var PAGES = [
     { id: 'courses', href: 'index.html', label: 'الكورسات' },
     { id: 'student', href: 'student.html', label: 'صفحتي' },
@@ -428,7 +435,10 @@
             'fetchpriority="high" decoding="async">' +
           '<span class="t" aria-hidden="true"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
-        '<nav class="nav">' + PAGES.map(function (p) {
+        '<nav class="nav">' + PAGES.filter(function (p) {
+          /* «لوحة المعلم» مش للزوار — بتظهر بس لما يكون فيه جلسة معلم على الجهاز */
+          return !(p.ghost && !teacherIn());
+        }).map(function (p) {
           return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a> ';
         }).join('') + '</nav>' +
       '</div>';
@@ -445,7 +455,9 @@
           '<span class="f-name">' + esc(CFG.choirName) + '</span></div>' +
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
         '<span class="f-priv">مش في جوجل — بس اللي عنده اللينك يقدر يفتحه. متحطوش في مكان عام.</span> ' +
-        '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
+        (teacherIn()
+          ? '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>'
+          : '<div class="foot-admin" style="display:none">') +
           ' · <a id="f-apk" href="khors-alhan-1.4.apk" download>ثبّت أبلكيشن الأندرويد (1.4)</a></div>' +
         '<div class="f-ver" id="f-ver"></div>' +
         (PUBLIC ? '<div class="f-made"><bdi dir="ltr">Made By Kerollos Atef</bdi></div>' : '') +
