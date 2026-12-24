@@ -198,6 +198,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* «كمّل من حيث وقفت»: آخر لحن وآخر ثانية، بيتخزن على الجهاز */
     (function resumeCard() {
+      /* جهاز مشترك: موضع السماع بتاع طالب مش يتعرض لزائر مش داخل */
+      if (!KH.me()) return;
       var pos = window.KHPOS ? KHPOS.getPos() : null;
       var h = pos && pos.id ? KH.hymn(pos.id) : null;
       if (!h || !pos.at) return;
