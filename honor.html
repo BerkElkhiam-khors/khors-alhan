@@ -79,7 +79,7 @@
   </div>
 
   <div class="note" style="text-align:center;margin-top:26px">
-    مفيش قدام أي طالب غير التلات أسماء دول. مفيش درجات ولا قايمة طلبة ولا صور.
+    مفيش قدام أي طالب غير أعلى تلات أسماء بس (وأقل لو الدرجات لسه قليلة). مفيش درجات ولا قايمة طلبة ولا صور.
   </div>
 
   <div class="cta-row" style="justify-content:center">
@@ -97,25 +97,25 @@ document.addEventListener('DOMContentLoaded', function () {
   /* الترتيب من السيرفر (أعلى 3 بالمتوسط). الصفحة بتعرض الاسم والمرحلة بس —
      مفيش درجات ولا صور ولا أي بيانات تانية. */
   function paint(top) {
-    var order = [1, 0, 2]; // المركز التاني، الأول، التالت — على الديسكتوب
+    var list = Array.isArray(top) ? top.slice(0, 3) : [];
+    /* مبنعرضش مكان فاضي: لو لسه في أقل من تلات أسماء، بنعرض الموجود بس */
+    if (!list.length) {
+      KH.$('#podium').innerHTML = '<div class="empty-card"><div class="ec-i">🏅</div>' +
+        '<b>لوحة الشرف لسه فاضية</b>' +
+        '<span>أول ما المعلم يسجّل درجات، أعلى ثلاثة أسماء هتظهر هنا — الاسم والمرحلة بس.</span></div>';
+      return;
+    }
+    var order = [1, 0, 2].filter(function (i) { return i < list.length; }); // التاني، الأول، التالت
     var html = '';
-    for (var k = 0; k < 3; k++) {
-      var i = order[k];
-      var row = top[i];
+    order.forEach(function (i) {
+      var row = list[i];
       var rank = i === 0 ? 'المركز الأول' : i === 1 ? 'المركز التاني' : 'المركز التالت';
-      if (!row) {
-        html += '<div class="step' + (i === 0 ? ' first' : '') + '">' +
-          '<div class="medal">' + KH.ar(i + 1) + '</div>' +
-          '<div class="rank">' + rank + '</div><div class="nm">لسه</div>' +
-          '<div class="yr">مستني الدرجات</div></div>';
-        continue;
-      }
       html += '<div class="step' + (i === 0 ? ' first' : '') + '">' +
         '<div class="medal">' + KH.ar(i + 1) + '</div>' +
         '<div class="rank">' + rank + '</div>' +
         '<div class="nm">' + KH.esc(row.name) + '</div>' +
         '<div class="yr">' + KH.esc(row.stage || '') + '</div></div>';
-    }
+    });
     KH.$('#podium').innerHTML = html;
   }
 
