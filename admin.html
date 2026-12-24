@@ -142,7 +142,7 @@
 <aside class="drawer" id="drawer">
   <div class="dhead">
     <div class="avatar" id="d-av">صورة</div>
-    <div><h4 id="d-name">…</h4><div class="sub" id="d-sub"></div>
+    <div><h4 id="d-name">…</h4> <div class="sub" id="d-sub"></div>
       <button class="btn small ghost" id="d-ph" type="button" style="margin-top:6px">غيّر الصورة</button>
       <input id="d-pf" type="file" accept="image/*" style="display:none"></div>
     <button class="x" id="d-x" aria-label="قفل">✕</button>
@@ -203,8 +203,8 @@
     <div class="field"><label for="hm-kind">نوع اللحن (اختياري)</label>
       <input id="hm-kind" type="text" list="hm-kinds" placeholder="برمون، ذكصولوجية، مرد إنجيل…" autocomplete="off">
       <datalist id="hm-kinds">
-        <option>برمون</option><option>ذكصولوجية</option><option>مرد إنجيل</option>
-        <option>مرد مزمور</option><option>هيتينية</option><option>أسبسمس</option><option>توزيع</option>
+        <option>برمون</option> <option>ذكصولوجية</option> <option>مرد إنجيل</option>
+        <option>مرد مزمور</option> <option>هيتينية</option> <option>أسبسمس</option> <option>توزيع</option>
       </datalist>
       <div class="hint" style="font-size:11.5px;color:#6d6457">بيظهر جنب اسم اللحن في صفحة اللحن والكورس.</div></div>
     <div class="field"><label for="hm-voice">مين بيقول في الفيديو (اختياري)</label>
@@ -274,16 +274,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function loadStudents() {
     if (!(window.KHCloud && window.KHCloud.on())) { paint(); return; }
     var tb = KH.$('#table');
-    if (tb) tb.innerHTML = '<div class="arow"><div></div><div class="nm"><b>بيحمّل الطلبة…</b></div><div></div></div>';
+    if (tb) tb.innerHTML = '<div class="arow"><div></div> <div class="nm"><b>بيحمّل الطلبة…</b></div> <div></div></div>';
     window.KHCloud.students().then(function (rows) {
       if (!Array.isArray(rows)) {
         KH.toast('مش قادر يجيب الطلبة — اتأكد من النت');
         ['#s-students', '#s-today', '#s-grades', '#s-avg'].forEach(function (id) { var el = KH.$(id); if (el) el.textContent = '—'; });
         var tb2 = KH.$('#table');
         if (tb2) {
-          tb2.innerHTML = '<div class="arow"><div></div><div class="nm"><b>مش قادر يجيب الطلبة</b>' +
+          tb2.innerHTML = '<div class="arow"><div></div> <div class="nm"><b>مش قادر يجيب الطلبة</b>' +
             '<small>اتأكد من النت وجرّب تاني.</small>' +
-            '<button type="button" class="btn small" id="retry-students">جرّب تاني</button></div><div></div></div>';
+            '<button type="button" class="btn small" id="retry-students">جرّب تاني</button></div> <div></div></div>';
           var rb = KH.$('#retry-students');
           if (rb) rb.addEventListener('click', loadStudents);
         }
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function paintHymns() {
     var box = KH.$('#hymns-table');
     if (!D.HYMNS.length) {
-      box.innerHTML = '<div class="hrow"><div class="ord">♪</div><div class="nm"><b>لسه مفيش ألحان</b>' +
+      box.innerHTML = '<div class="hrow"><div class="ord">♪</div> <div class="nm"><b>لسه مفيش ألحان</b>' +
         '<small>اضغط «إضافة لحن» وابدأ بأول لحن — الاسم واللينك ومين بيقوله، وخلاص.</small></div></div>';
       return;
     }
@@ -790,8 +790,8 @@ document.addEventListener('DOMContentLoaded', function () {
     KH.$('#s-avg').textContent = graded.length ? KH.ar((sum / graded.length).toFixed(1)) : '—';
 
     if (!students.length) {
-      KH.$('#table').innerHTML = '<div class="arow"><div></div><div class="nm"><b>لسه مفيش طلبة</b>' +
-        '<small>أول ما حد يسجّل، اسمه وصورته يظهروا هنا.</small></div><div></div></div>';
+      KH.$('#table').innerHTML = '<div class="arow"><div></div> <div class="nm"><b>لسه مفيش طلبة</b>' +
+        '<small>أول ما حد يسجّل، اسمه وصورته يظهروا هنا.</small></div> <div></div></div>';
       return;
     }
 
@@ -813,7 +813,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return (doneByCode[b.code] || []).length - (doneByCode[a.code] || []).length;
     });
 
-    KH.$('#table').innerHTML = '<div class="arow head"><div></div><div>الاسم</div><div class="sc">فتح</div><div class="sc">المتوسط</div></div>' +
+    KH.$('#table').innerHTML = '<div class="arow head"><div></div> <div>الاسم</div> <div class="sc">فتح</div> <div class="sc">المتوسط</div></div>' +
       students.map(function (s) {
         var mine = grades.filter(function (g) { return g.code === s.code && g.grade != null && g.grade !== ''; });
         var avg = mine.length ? (mine.reduce(function (a, g) { return a + (Number(g.grade) || 0); }, 0) / mine.length) : null;
@@ -1143,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var tot = (h.id === cur) ? lines.length : (h.lines || []).length;
       return '<button class="btn small ' + (h.id === cur ? 'primary' : 'ghost') + '" data-tag="' + esc(h.id) + '">' +
         esc(h.t) + ' — ' + ar(n) + ' من ' + ar(tot) + '</button>';
-    }).join('') + '</div><div id="tag-ui" style="margin-top:14px"></div>';
+    }).join('') + '</div> <div id="tag-ui" style="margin-top:14px"></div>';
     if (cur) paintLine();
   }
   function paintLine() {
