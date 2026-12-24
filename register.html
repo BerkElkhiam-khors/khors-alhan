@@ -141,6 +141,7 @@
   </form>
 
   <div class="code-box" id="done" style="display:none">
+    <div id="done-hymn" style="display:none;margin-bottom:12px"></div>
     <div class="lbl">كود الدخول بتاعك</div>
     <div class="code" id="done-code">…</div>
     <div class="lbl">انسخ الكود وحطّه في «صفحتي» واضغط تسجيل — دي أول وآخر مرة هيتطلب منك فيها</div>
@@ -220,6 +221,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function bad(id, on) { KH.$('#' + id).classList.toggle('err', !!on); }
 
+  var WANT = new URLSearchParams(location.search).get('h') || '';
+
   KH.$('#form').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = KH.$('#name').value.trim();
@@ -250,6 +253,13 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#form').style.display = 'none';
       KH.$('#done').style.display = 'block';
       KH.$('#done-code').textContent = code;
+      /* لو جه من صفحة لحن، بنرجّعه لنفس اللحن بعد ما يدخل بكوده */
+      var box = KH.$('#done-hymn');
+      if (box && WANT) {
+        box.innerHTML = '<a class="btn ghost" href="hymn.html?h=' + encodeURIComponent(WANT) + '">' +
+          'بعد ما تدخل بكودك، افتح اللحن اللي كنت عايزه</a>';
+        box.style.display = 'block';
+      }
       KH.$('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
