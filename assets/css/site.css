@@ -338,6 +338,7 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .hymn.locked{background:#faf8f3;border-style:dashed;border-color:#e4dccb;opacity:.66;box-shadow:none}
 .hymn.locked:hover{border-color:#dccfb2;transform:none;box-shadow:none;opacity:.8}
 .hymn.locked .idx{background:#efeade;color:#9b9284;border-color:#e4dccb;position:relative}
+.mini .lk{font-style:normal;font-size:10px;opacity:.75}
 .hymn.locked .idx .lk{position:absolute;inset-inline-end:-5px;bottom:-5px;font-size:9px;font-style:normal;
   background:#f4efe2;border:1px solid #e4dccb;border-radius:50%;width:15px;height:15px;display:grid;place-items:center}
 .hymn.locked .nm{color:#6d6457}
