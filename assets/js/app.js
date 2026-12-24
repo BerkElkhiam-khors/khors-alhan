@@ -444,7 +444,9 @@
         '<span class="f-priv">مش في جوجل — بس اللي عنده اللينك يقدر يفتحه. متحطوش في مكان عام.</span> ' +
         '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
           ' · <a id="f-apk" href="khors-alhan-1.4.apk" download>ثبّت أبلكيشن الأندرويد (1.4)</a></div>' +
-        '<div class="f-ver" id="f-ver"></div></div>';
+        '<div class="f-ver" id="f-ver"></div>' +
+        (PUBLIC ? '<div class="f-made"><bdi dir="ltr">Made By Kerollos Atef</bdi></div>' : '') +
+        '</div>';
     document.body.appendChild(foot);
 
     /* جوه الأبلكيشن؟ لينك التثبيت ملوش لازمة هناك */
@@ -452,6 +454,7 @@
     try {
       inApp = !!(window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || ''));
     } catch (e) {}
+    var PUBLIC = !/\/(admin|manager|student)\.html$/i.test(location.pathname);
     var apkLink = document.getElementById('f-apk');
     if (inApp && apkLink && apkLink.parentNode) {
       var sep = apkLink.previousSibling;   /* « · » اللي قبله */
@@ -466,7 +469,7 @@
       function paint(o) {
         if (!o || !o.versionName) return;
         /* الرقم لاتيني — بنعزله LTR عشان ما ينعكسش في RTL */
-        el.innerHTML = 'النسخة <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
+        el.innerHTML = 'النسخة&nbsp;<span dir="ltr" style="unicode-bidi:isolate;display:inline-block;margin-inline-start:2px">' +
           esc(o.versionName) + ' (' + esc(o.versionCode) + ')</span>';
       }
       var cached = null;
