@@ -208,6 +208,13 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .back:hover{color:var(--wine)}
 
 /* ---------- صورة الكورس (هيرو) ---------- */
+/* زرار مسح البحث: أوضح وأكبر على الموبايل */
+#q::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-inline-start:6px;cursor:pointer;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='%237a6a55'/><path d='M8 8l8 8M16 8l-8 8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/></svg>") center/22px 22px no-repeat;
+  opacity:.9}
+#q::-webkit-search-cancel-button:hover{opacity:1}
+
 .hero-art{border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh-2);
   background:#0d1420;margin:0 0 20px;position:relative}
 .hero-art picture{display:block}
