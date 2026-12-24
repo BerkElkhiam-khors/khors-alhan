@@ -38,6 +38,24 @@
   <span class="sp-t">شمامسة كنيسة العذراء مريم برك الخيام</span>
 </div></div>
 <script>
+/* GitHub Pages حساسة لحالة الحروف ومش بتعامل «ملف/» كملف — بنصلّح أشهر الغلطات بدل 404 */
+(function () {
+  var KNOWN = {
+    'course': 'course.html', 'courses': 'course.html', 'index': 'index.html',
+    'hymn': 'hymn.html', 'guide': 'guide.html', 'honor': 'honor.html',
+    'student': 'student.html', 'register': 'register.html',
+    'admin': 'admin.html', 'manager': 'manager.html', '404': '404.html'
+  };
+  var parts = location.pathname.replace(/^\/khors-alhan\/?/i, '').replace(/\/+$/, '').split('/');
+  var last = (parts[parts.length - 1] || '').toLowerCase().replace(/\.html$/, '');
+  if (!last || parts.length > 1) return;
+  var target = KNOWN[last];
+  if (target && !/^\/khors-alhan\/$/i.test(location.pathname)) {
+    location.replace('/khors-alhan/' + target + (location.search || '') + (location.hash || ''));
+  }
+})();
+</script>
+<script>
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
