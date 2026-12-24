@@ -77,6 +77,7 @@
   <div class="hp-grid">
     <div>
       <div class="video-wrap" id="vwrap">
+        <div class="vwait" id="vwait" aria-hidden="true"><span class="vspin"></span><b>بيتجهّز الفيديو…</b></div>
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
           <video id="vplayer" controls playsinline preload="metadata"
@@ -184,7 +185,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* كارت بديل جوه main (من غير ما نمسح #firstgate اللي جواه) */
-  function gateCard(html) {
+  function gateCard(html, title) {
+    if (title) { document.title = title + ' — ' + C.choirName; }
     var mainEl = document.querySelector('main');
     var old = document.getElementById('gate-card');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -210,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (hashRouteIsHymn()) {
         gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
           '<b>اللحن ده مش موجود</b>' +
-          '<span>اللينك ناقص — مفيش رقم لحن فيه. ارجع للكورس واختار لحن من اللستة.</span></div>');
+          '<span>اللينك ناقص — مفيش رقم لحن فيه. ارجع للكورس واختار لحن من اللستة.</span></div>', 'اللحن ده مش موجود');
         return;
       }
       showFirstGate(null); return;
@@ -222,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (KH.data && KH.data.HYMNS && KH.data.HYMNS.length) {
       gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
         '<b>اللحن ده مش موجود</b>' +
-        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>');
+        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>', 'اللحن ده مش موجود');
       return;
     }
     /* لسه مفيش قايمة على الجهاز: بنستنى قايمة السيرفر قبل ما نقول «مش موجود» */
@@ -233,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
       done = true;
       gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
         '<b>اللحن ده مش موجود</b>' +
-        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>');
+        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>', 'اللحن ده مش موجود');
     }
     function resolve() {
       if (done) return true;
@@ -460,6 +462,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (vid) {
       KH.$('#vmissing').style.display = 'none';
       KH.$('#ytbox').style.display = 'block';
+      var vw0 = KH.$('#vwait'); if (vw0) vw0.style.display = 'none';
       KH.$$('.yt-shield').forEach(function (s) { s.style.display = 'none'; });
       vel = KH.$('#vplayer');
       vel.style.display = 'block';
@@ -484,6 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (ytId) {
       KH.$('#vmissing').style.display = 'none';
       KH.$('#ytbox').style.display = 'block';
+      var vw0 = KH.$('#vwait'); if (vw0) vw0.style.display = 'none';
       /* المشغّل نفسه هو اللي ظاهر في الصفحة من الأول (بشكل الفيديو).
          الطالب بيدوس «تشغيل» مرة واحدة على مشغّل يوتيوب نفسه، فيشتغل
          بالصوت على طول — مفيش غلاف في النص يخليه يدوس مرتين. */
@@ -503,8 +507,10 @@ document.addEventListener('DOMContentLoaded', function () {
           events: {
             onReady: function () {
               playerReady = true; clearTimeout(slowT);
+              var vw = KH.$('#vwait'); if (vw) vw.style.display = 'none';
               KH.$('#yterr').style.display = 'none';
               KH.$('#ytbox').style.display = 'block';
+      var vw0 = KH.$('#vwait'); if (vw0) vw0.style.display = 'none';
               try { noteDuration(player.getDuration()); } catch (e) {}
             },
             onError: function (e) { clearTimeout(slowT); vError(e && e.data); }
