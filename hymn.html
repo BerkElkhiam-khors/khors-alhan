@@ -79,7 +79,10 @@
   <div class="hp-grid">
     <div>
       <div class="video-wrap" id="vwrap">
-        <div class="vwait" id="vwait" aria-hidden="true"><span class="vspin"></span><b>بيتجهّز الفيديو…</b></div>
+        <div class="vwait" id="vwait">
+          <button type="button" class="vplay" id="vplay"><span aria-hidden="true">▶</span> شغّل الفيديو</button>
+          <span class="vspin" aria-hidden="true"></span><b class="vwait-t">بيتجهّز الفيديو…</b>
+        </div>
         <div class="yt" id="ytbox" style="display:none">
           <div id="yt"></div>
           <video id="vplayer" controls playsinline preload="metadata"
@@ -94,6 +97,7 @@
           </div>
         </div>
       </div>
+      <div class="hnav" id="hnav"></div>
       <div class="note" style="font-size:12px;margin-top:8px">الفيديو من يوتيوب — لما تدوس تشغيل بتخرج من الموقع لصفحة الفيديو، وترجع بالزرار «رجوع».</div>
 
       <div class="actions">
@@ -416,11 +420,24 @@ document.addEventListener('DOMContentLoaded', function () {
     function noteDuration(sec) {
       sec = Math.round(Number(sec) || 0);
       if (!sec || sec < 5 || sec > 14400) return;
-      if (h.d) return;
+      if (h.d && Math.abs(h.d - sec) <= 5) return;
+      /* المشغل بيقيس طول الفيديو الحقيقي — لو الرقم المحفوظ مختلف بفرق واضح،
+         الصح هو اللي المشغل بيقوله، وبنصلّح بيه القايمة على الجهاز كمان
+         عشان الرقم يبقى واحد في كل حتة. */
+      var fixLocal = !!h.d;
       h.d = sec;
       var chip = KH.$('#meta-dur');
       if (chip) { chip.textContent = 'المدة ' + KH.fmtTime(sec); chip.style.display = ''; }
       if (window.KHCloud && window.KHCloud.on()) window.KHCloud.setDuration(h.id, sec);
+      if (fixLocal && KH.catalog && KH.catalog.list) {
+        try {
+          var list = KH.catalog.list().map(function (x) {
+            if (x.id === h.id) { x.d = sec; }
+            return x;
+          });
+          KH.catalog.save(list);
+        } catch (e) {}
+      }
     }
 
     function vPause() {
@@ -528,6 +545,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 20000);
 
       window.onYouTubeIframeAPIReady = bootPlayer;
+
+      /* زرار «شغّل الفيديو»: بيشتغل أول ما المشغل يجهز، وبيختفي بعد التشغيل */
+      var vp = KH.$('#vplay');
+      if (vp) {
+        vp.addEventListener('click', function () {
+          try {
+            if (player && player.playVideo) { player.playVideo(); }
+            var vw = KH.$('#vwait'); if (vw) vw.style.display = 'none';
+          } catch (e) {
+            var vw2 = KH.$('#vwait'); if (vw2) vw2.style.display = 'none';
+          }
+        });
+      }
       var api = document.createElement('script');
       api.src = 'https://www.youtube.com/iframe_api';
       api.onerror = function () { clearTimeout(slowT); vError('novideo'); };
@@ -576,6 +606,27 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
     highlight(-1);
+
+    /* ---------- تنقّل: السابق / القائمة / التالي ---------- */
+    (function hymnNav() {
+      var box = KH.$('#hnav');
+      if (!box) return;
+      var all = KH.data.HYMNS || [];
+      var prev = idx > 0 ? all[idx - 1] : null;
+      var next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+      function locked(h) { return !KH.me() && C.previewHymn && h.id !== C.previewHymn; }
+      function item(h, label, dir) {
+        if (!h) return '<span class="hn av">' + label + '</span>';
+        return '<a class="hn" href="hymn.html?h=' + encodeURIComponent(h.id) + '"' +
+          (locked(h) ? ' title="سجّل عشان تفتح اللحن ده"' : '') + '>' +
+          '<i class="ar" aria-hidden="true">' + dir + '</i>' + label +
+          '<b>' + KH.esc(h.t) + '</b>' + (locked(h) ? ' <i class="lk" aria-hidden="true">🔒</i>' : '') + '</a>';
+      }
+      box.innerHTML =
+        item(prev, 'السابق', '›') +
+        '<a class="hn mid" href="course.html#hymns">☰ كل الألحان</a>' +
+        item(next, 'التالي', '‹');
+    })();
 
     /* ---------- الألحان اللي بعدها ---------- */
     var after = KH.data.HYMNS.slice(idx + 1, idx + 4);
