@@ -466,6 +466,7 @@ input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;
 .honor-head h2{margin-top:8px}
 .honor-head p{font-size:12.5px;color:var(--muted);margin-top:8px}
 .podium{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px;align-items:end}
+.podium>.empty-card{grid-column:1/-1;justify-self:center;width:100%;max-width:440px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:20px 14px;text-align:center;
   box-shadow:var(--sh-1)}
 .step .medal{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;
