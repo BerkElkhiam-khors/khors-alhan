@@ -236,8 +236,10 @@ document.addEventListener('DOMContentLoaded', function () {
           return false;
         });
       }
+      /* «واحد مفتوح للاستماع» تظهر بس لو اللحن المفتوح فعلًا ضمن النتايج المعروضة */
+      var prevInList = !!(isGuest && PREV && list.some(function (h) { return h.id === PREV; }));
       KH.$('#list-hint').textContent = (query ? 'نتايج البحث: ' : '') + KH.ar(list.length) + ' لحن' +
-        (isGuest && PREV ? ' — واحد مفتوح للاستماع' : '');
+        (prevInList ? ' — واحد مفتوح للاستماع' : '');
       if (!list.length && query) {
         KH.$('#list').innerHTML = '<div class="empty-card"><div class="ec-i">🔍</div><b>مفيش لحن بالاسم ده</b>' +
           '<span>جرّب كلمة أقل، أو امسح البحث وشوف كل الألحان.</span></div>';
