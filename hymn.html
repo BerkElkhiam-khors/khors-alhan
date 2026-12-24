@@ -643,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!btn) return;
       btn.addEventListener('click', function () {
         var url = location.origin + location.pathname + '?h=' + encodeURIComponent(h.id);
-        var text = 'لحن ' + h.t + ' — ' + C.choirName;
+        var text = 'لحن ' + h.t + ' — ' + C.choirName + ' (لينك للخورس بس)';
         if (navigator.share) {
           navigator.share({ title: text, text: text, url: url }).catch(function () {});
           return;
@@ -652,7 +652,7 @@ document.addEventListener('DOMContentLoaded', function () {
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(url).then(function () {
-                KH.toast('اتنسخ لينك اللحن — ابعته لأي حد');
+                KH.toast('اتنسخ لينك اللحن — ابعته للي في الخورس بس');
               }, function () { KH.toast('ده لينك اللحن: ' + url); });
               return;
             }
