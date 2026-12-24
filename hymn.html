@@ -91,6 +91,7 @@
           </div>
         </div>
       </div>
+      <div class="note" style="font-size:12px;margin-top:8px">الفيديو من يوتيوب — لما تدوس تشغيل بتخرج من الموقع لصفحة الفيديو، وترجع بالزرار «رجوع».</div>
 
       <div class="actions">
         <button class="btn green" id="btn-smaa">سمّع</button>
@@ -664,13 +665,13 @@ document.addEventListener('DOMContentLoaded', function () {
         function copy() {
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(url).then(function () {
-                KH.toast('اتنسخ لينك اللحن — ابعته للي في الخورس بس');
+              navigator.clipboard.writeText(text + '\n' + url).then(function () {
+                KH.toast('اتنسخ اللحن مع اسمه — ابعته للي في الخورس بس');
               }, function () { KH.toast('ده لينك اللحن: ' + url); });
               return;
             }
           } catch (e) {}
-          KH.toast('ده لينك اللحن: ' + url);
+          KH.toast(text + ' — ' + url);
         }
         copy();
       });
