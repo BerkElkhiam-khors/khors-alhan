@@ -280,8 +280,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var sub = subBits.join(' · ');
         /* المقفول بيروح لصفحة اللحن كمان — البوابة هناك بتقول اسم اللحن وتوّدي للتسجيل */
         var href = 'hymn.html?h=' + encodeURIComponent(h.id);
-        return '<a class="hymn" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
-          '<span class="idx">' + KH.ar(D.HYMNS.indexOf(h) + 1) + '</span>' +
+        return '<a class="hymn' + (isOpen ? '' : ' locked') + '" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
+          '<span class="idx">' + (isOpen ? KH.ar(D.HYMNS.indexOf(h) + 1) : '🔒') + '</span>' +
           '<span class="nm">' + KH.esc(h.t) + '<small>' + KH.esc(sub) + '</small></span>' +
           tag + '</a>';
       }).join('');
