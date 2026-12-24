@@ -225,6 +225,14 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>';
     }
 
+    /* «3 لحن» غلط — العربي بيفرّق: واحد / اتنين / 3-10 / 11+ */
+    function hymnWord(n) {
+      if (n === 1) return 'لحن واحد';
+      if (n === 2) return 'لحنين';
+      if (n >= 3 && n <= 10) return 'ألحان';
+      return 'لحن';
+    }
+
     function render() {
       var list = D.HYMNS.slice();
       if (query) {
@@ -247,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       /* «واحد مفتوح للاستماع» تظهر بس لو اللحن المفتوح فعلًا ضمن النتايج المعروضة */
       var prevInList = !!(isGuest && PREV && list.some(function (h) { return h.id === PREV; }));
-      KH.$('#list-hint').textContent = (query ? 'نتايج البحث: ' : '') + KH.ar(list.length) + ' لحن' +
+      KH.$('#list-hint').textContent = (query ? 'نتايج البحث: ' : '') + KH.ar(list.length) + ' ' + hymnWord(list.length) +
         (prevInList ? ' — واحد مفتوح للاستماع' : '');
       if (!list.length && query) {
         KH.$('#list').innerHTML = '<div class="empty-card"><div class="ec-i">🔍</div><b>مفيش لحن بالاسم ده</b>' +
@@ -281,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
         /* المقفول بيروح لصفحة اللحن كمان — البوابة هناك بتقول اسم اللحن وتوّدي للتسجيل */
         var href = 'hymn.html?h=' + encodeURIComponent(h.id);
         return '<a class="hymn' + (isOpen ? '' : ' locked') + '" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
-          '<span class="idx">' + (isOpen ? KH.ar(D.HYMNS.indexOf(h) + 1) : '🔒') + '</span>' +
+          '<span class="idx">' + KH.ar(D.HYMNS.indexOf(h) + 1) + (isOpen ? '' : '<i class="lk" aria-hidden="true">🔒</i>') + '</span>' +
           '<span class="nm">' + KH.esc(h.t) + '<small>' + KH.esc(sub) + '</small></span>' +
           tag + '</a>';
       }).join('');
