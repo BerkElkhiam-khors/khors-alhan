@@ -96,10 +96,12 @@
         <button class="btn green" id="btn-smaa">سمّع</button>
         <button class="btn ghost" id="btn-practice">وضع التمرين</button>
         <button class="btn ghost" id="btn-audio">حمّل الصوت</button>
+        <button class="btn ghost" id="btn-share" type="button">شارك اللحن</button>
         <div class="legend">
           <span class="who m">المعلم</span><span class="who c">الخورس</span><span class="who a">الكل</span>
         </div>
       </div>
+      <div class="note" id="smaa-hint" style="display:none">«سمّع» بيبعت للمعلم رسالة واتساب فيها اسمك واللحن اللي سمّعته — عشان كده محتاج تسجّل الأول.</div>
 
       <div class="practice-card" id="practice">
         <div class="pp">♪</div>
@@ -230,6 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var h1 = KH.$('#firstgate h1');
       var lead = KH.$('#firstgate .lead');
       if (h1) h1.textContent = 'سجّل عشان تسمع «' + h.t + '»';
+      document.title = h.t + ' — ' + C.choirName;
       if (lead) lead.innerHTML = 'اللحن ده مقفول لحد ما تسجّل. سجّل اسمك مرة واحدة وخد كودك، ' +
         'وبعدين حطّه في «صفحتي» — وبعد كده كل الألحان بتفتح لك على طول.';
       var reg = KH.$('#firstgate a[href^="register.html"]');
@@ -325,7 +328,8 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#who').innerHTML = '<div style="font-size:11px;color:#6d6457">داخل كمعلم</div>' +
         '<div style="font-size:14px;font-weight:800"><a href="admin.html" style="color:inherit">لوحة المعلم</a></div>';
     } else {
-      KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجةك تتحفظ</a>';
+      KH.$('#who').innerHTML = '<a class="btn small ghost" href="register.html">سجّل عشان درجتك تتحفظ</a>';
+      var sh = KH.$('#smaa-hint'); if (sh) sh.style.display = 'block';
     }
 
     /* ---------- خلصت اللحن ده ---------- */
@@ -493,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------- النص ---------- */
     var lyr = KH.$('#lyrics');
     lyr.innerHTML = lines.length ? lines.map(function (l, i) {
-      return '<div class="line" data-i="' + i + '">' +
+      return '<div class="line" data-i="' + i + '" tabindex="0" role="button" aria-label="سطر ' + (i + 1) + '">' +
         '<span class="who ' + l.w + '">' + (l.w === 'm' ? 'المعلم' : l.w === 'c' ? 'الخورس' : 'الكل') + '</span>' +
         '<span class="tx">' + KH.esc(l.x) + '</span></div>';
     }).join('') : '<div class="empty-card"><div class="ec-i">✍</div>' +
@@ -619,10 +623,44 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }, 500);
 
+    /* ---------- مشاركة اللحن (اللحن هو وحدة المشاركة) ---------- */
+    (function share() {
+      var btn = KH.$('#btn-share');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var url = location.origin + location.pathname + '?h=' + encodeURIComponent(h.id);
+        var text = 'لحن ' + h.t + ' — ' + C.choirName;
+        if (navigator.share) {
+          navigator.share({ title: text, text: text, url: url }).catch(function () {});
+          return;
+        }
+        function copy() {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(function () {
+                KH.toast('اتنسخ لينك اللحن — ابعته لأي حد');
+              }, function () { KH.toast('ده لينك اللحن: ' + url); });
+              return;
+            }
+          } catch (e) {}
+          KH.toast('ده لينك اللحن: ' + url);
+        }
+        copy();
+      });
+    })();
+
+    /* ---------- Escape بيقفل وضع التمرين ---------- */
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && practiceOn) {
+        setPractice(false);
+        if (KH.$('#btn-practice')) KH.$('#btn-practice').focus();
+      }
+    });
+
     /* ---------- التسميع ---------- */
     KH.$('#btn-smaa').addEventListener('click', function () {
       if (!me) {
-        location.href = 'register.html';
+        location.href = 'register.html?h=' + encodeURIComponent(h.id);
         return;
       }
       var msg = KH.smaaMessage(me, h);
