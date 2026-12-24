@@ -168,6 +168,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var pct = n ? Math.round(done / n * 100) : 0;
     var bar = KH.$('#cc-bar-i');
     if (bar) bar.style.width = (me ? pct : 0) + '%';
+    /* الزائر مالوش نسبة — بنخفي الشريط بدل ما يبان فاضي من غير معنى */
+    var barBox = document.querySelector('.cc-bar');
+    if (barBox) barBox.style.display = me ? '' : 'none';
     var meta = KH.$('#cc-meta');
     if (meta) meta.textContent = !n ? 'لسه مفيش ألحان مرفوعة'
       : (!me ? 'سجّل عشان تتابع تقدمك' : ('خلصت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن'));
