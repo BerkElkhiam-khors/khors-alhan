@@ -167,9 +167,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var done = D.HYMNS.filter(function (h) { return doneIds.indexOf(h.id) >= 0; }).length;
     var pct = n ? Math.round(done / n * 100) : 0;
     var bar = KH.$('#cc-bar-i');
-    if (bar) bar.style.width = pct + '%';
+    if (bar) bar.style.width = (me ? pct : 0) + '%';
     var meta = KH.$('#cc-meta');
-    if (meta) meta.textContent = n ? ('خلصت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن') : 'لسه مفيش ألحان مرفوعة';
+    if (meta) meta.textContent = !n ? 'لسه مفيش ألحان مرفوعة'
+      : (!me ? 'سجّل عشان تتابع تقدمك' : ('خلصت ' + KH.ar(done) + ' من ' + KH.ar(n) + ' لحن'));
   }
   document.addEventListener('khors:catalog', paint);
   paint();
