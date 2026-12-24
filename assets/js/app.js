@@ -465,7 +465,9 @@
       if (!el) return;
       function paint(o) {
         if (!o || !o.versionName) return;
-        el.textContent = 'النسخة ' + o.versionName + ' (' + o.versionCode + ')';
+        /* الرقم لاتيني — بنعزله LTR عشان ما ينعكسش في RTL */
+        el.innerHTML = 'النسخة <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
+          esc(o.versionName) + ' (' + esc(o.versionCode) + ')</span>';
       }
       var cached = null;
       try { cached = JSON.parse(sessionStorage.getItem('khors.ver') || 'null'); } catch (e) {}
