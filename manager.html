@@ -89,7 +89,7 @@
     </div>
     <form class="form" id="g-form" novalidate>
       <div class="field" id="f-g1"><label for="g1" id="g1l">كود الأدمن</label><input id="g1" type="password" autocomplete="off" placeholder="••••••"><div class="errmsg">الكود غلط.</div></div>
-      <div class="field" id="f-g2" style="display:none"><label for="g2">كود الأدمن الجديد (٤ حروف على الأقل)</label><input id="g2" type="password" autocomplete="off"><div class="errmsg"></div></div>
+      <div class="field" id="f-g2" style="display:none"><label for="g2">كود الأدمن الجديد (4 حروف على الأقل)</label><input id="g2" type="password" autocomplete="off"><div class="errmsg"></div></div>
       <button class="btn primary" type="submit" style="width:100%" id="g-btn">دخول</button>
     </form>
   </section>
@@ -186,7 +186,7 @@
     }
     if (!setup) { unlock(v).then(done); return; }
     var n = $('#g2').value;
-    if (n.length < 4) { gerr('#f-g2', 'كود الأدمن لازم ٤ حروف على الأقل'); done(); return; }
+    if (n.length < 4) { gerr('#f-g2', 'كود الأدمن لازم 4 حروف على الأقل'); done(); return; }
     window.KHCloud.check(v).then(function (ok) {
       if (!ok) { gerr('#f-g1', 'كود المعلم غلط.'); done(); return; }
       return rpc('admin_bootstrap', { p_ttok: window.KHCloud.getCode(), p_new: n }).then(function (r) {
@@ -367,7 +367,7 @@
 
   /* الأكواد */
   function pCodes() {
-    $('#pane').innerHTML = '<div class="mbox mf"><h3>تغيير كود المعلم</h3><label>كود المعلم الجديد (٤ حروف على الأقل)</label><input id="k-t" type="password" autocomplete="off"><button class="btn primary" id="k-tb" style="margin-top:10px">تغيير</button><div class="note">أي معلم داخل دلوقتي هيتقفل عليه ويدخل بالكود الجديد.</div></div>' +
+    $('#pane').innerHTML = '<div class="mbox mf"><h3>تغيير كود المعلم</h3><label>كود المعلم الجديد (4 حروف على الأقل)</label><input id="k-t" type="password" autocomplete="off"><button class="btn primary" id="k-tb" style="margin-top:10px">تغيير</button><div class="note">أي معلم داخل دلوقتي هيتقفل عليه ويدخل بالكود الجديد.</div></div>' +
       '<div class="mbox mf"><h3>تغيير كود الأدمن</h3><label>الكود الحالي</label><input id="k-o" type="password" autocomplete="off"><label>الكود الجديد</label><input id="k-n" type="password" autocomplete="off"><button class="btn primary" id="k-ab" style="margin-top:10px">تغيير</button></div>';
     $('#k-tb').onclick = function () {
       var v = $('#k-t').value;
@@ -509,7 +509,7 @@
     rpc('adm_points', { p_atok: ATOK }).then(function (rows) {
       if (rows === false) { dead(); return; }
       if (!Array.isArray(rows)) { KH.toast('مش قادر أجيب البيانات — اتأكد من النت وجرّب تاني'); return; }
-      $('#pane').innerHTML = '<div class="note">أعلى ٣ نقاط بيظهروا في لوحة الشرف. لو الخانة فاضية بيتحسب المتوسط الطبيعي للدرجات. الطالب المحظور مش بيظهر.</div><div class="tw"><table class="mt"><tr><th>الاسم</th><th>المتوسط</th><th>نقاط يدوية</th><th></th></tr>' +
+      $('#pane').innerHTML = '<div class="note">أعلى 3 نقاط بيظهروا في لوحة الشرف. لو الخانة فاضية بيتحسب المتوسط الطبيعي للدرجات. الطالب المحظور مش بيظهر.</div><div class="tw"><table class="mt"><tr><th>الاسم</th><th>المتوسط</th><th>نقاط يدوية</th><th></th></tr>' +
         rows.map(function (r) {
           return '<tr><td>' + esc(r.name) + '</td><td>' + (r.avg == null ? '—' : r.avg) + '</td><td><input type="number" step="0.5" style="width:90px" data-c="' + esc(r.code) + '" value="' + (r.manual == null ? '' : r.manual) + '"></td><td><button data-c="' + esc(r.code) + '">حفظ</button></td></tr>';
         }).join('') + '</table></div>';
