@@ -98,7 +98,7 @@
         </div>
       </div>
       <div class="hnav" id="hnav"></div>
-      <div class="note" style="font-size:12px;margin-top:8px">الفيديو من يوتيوب — لما تدوس تشغيل بتخرج من الموقع لصفحة الفيديو، وترجع بالزرار «رجوع».</div>
+      <div class="note" style="font-size:12px;margin-top:8px">الفيديو بيتشغل هنا جوه الصفحة. لو حبيت تفتحه على يوتيوب نفسه، فيه زرار يوتيوب جوه المشغل.</div>
 
       <div class="actions">
         <button class="btn green" id="btn-smaa">سمّع</button>
@@ -505,8 +505,8 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     } else if (ytId) {
       KH.$('#vmissing').style.display = 'none';
-      KH.$('#ytbox').style.display = 'block';
-      var vw0 = KH.$('#vwait'); if (vw0) vw0.style.display = 'none';
+      /* الصندوق الأسود ما يظهرش غير لما المشغل يجهز فعلاً —
+         لحد ساعتها بتفضل حالة التحميل (سبينر + زرار التشغيل) ظاهرة. */
       /* المشغّل نفسه هو اللي ظاهر في الصفحة من الأول (بشكل الفيديو).
          الطالب بيدوس «تشغيل» مرة واحدة على مشغّل يوتيوب نفسه، فيشتغل
          بالصوت على طول — مفيش غلاف في النص يخليه يدوس مرتين. */
