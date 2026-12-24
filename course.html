@@ -243,8 +243,10 @@ document.addEventListener('DOMContentLoaded', function () {
            (كاش بعد النشر) البحث بيشتغل عادي بدل ما يقع. */
         var N = (typeof KH.normAr === 'function') ? KH.normAr : function (v) { return String(v == null ? '' : v).toLowerCase(); };
         var q = N(query);
-        /* أرقام الألحان كمان قابلة للبحث: «13» أو «١٣» */
-        var qNum = (typeof KH.digits === 'function') ? KH.digits(query).replace(/[^0-9]/g, '') : '';
+        /* رقم اللحن يبقى بحث مقصود: البحث كله أرقام بس («13» أو «١٣»).
+           أي رقم مدفون جوه كلمة (زي alert(1)) بيتعامل كنص، مش كرقم لحن. */
+        var qDigits = (typeof KH.digits === 'function') ? KH.digits(query).trim() : String(query).trim();
+        var qNum = /^[0-9]{1,3}$/.test(qDigits) ? qDigits : '';
         list = list.filter(function (h) {
           if (qNum && String(D.HYMNS.indexOf(h) + 1) === qNum) return true;
           if (N(h.t).indexOf(q) >= 0) return true;
