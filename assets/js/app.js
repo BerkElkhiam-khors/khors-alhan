@@ -422,11 +422,11 @@
     head.className = 'site-head';
     head.innerHTML =
       '<div class="wrap in">' +
-        '<a class="brand" href="index.html">' +
-          '<img class="mark" src="assets/img/logo-96.webp" alt="شمامسة كنيسة العذراء مريم برك الخيام" width="40" height="40" sizes="40px" ' +
+        '<a class="brand" href="index.html" aria-label="الصفحة الرئيسية — ' + esc(CFG.choirName) + '">' +
+          '<img class="mark" src="assets/img/logo-96.webp" alt="" width="40" height="40" sizes="40px" ' +
             'srcset="assets/img/logo-64.webp 64w, assets/img/logo-96.webp 96w, assets/img/logo-128.webp 128w" ' +
             'fetchpriority="high" decoding="async">' +
-          '<span class="t"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
+          '<span class="t" aria-hidden="true"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
         '<nav class="nav">' + PAGES.map(function (p) {
           return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a>';
