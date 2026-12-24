@@ -85,8 +85,9 @@
       </picture>
     </div>
     <div class="eyebrow">كورس ألحان قداس عيد الميلاد 2027</div>
-    <h1>كل لحن بصوت المعلم،<br>وكل سطر عارف مين بيقوله</h1>
-    <p class="lead">كل ألحان قداس عيد الميلاد في قايمة واحدة على ترتيب الخدمة. الفيديو بيشتغل جوه الصفحة نفسها، والنص كامل تحت الفيديو،
+    <h1>كل لحن بصوت المعلم،<br>ونصّه بيتضاف سطر سطر</h1>
+    <p class="lead">كل ألحان قداس عيد الميلاد في قايمة واحدة على ترتيب الخدمة. الفيديو بيشتغل جوه الصفحة نفسها،
+      والنص بينزل تحت الفيديو لحن لحن: اللي اتحطّ نصه بيتقرا سطر سطر ومعاه مين بيقوله، والباقي لسه المعلم بيضيفه.
       ووضع التمرين بيقولك إمتى دورك، والتسميع على واتساب، والدرجة والتعليق من المعلم.</p>
     <div class="chips">
       <span class="chip gold" id="chip-count">…</span>
@@ -227,7 +228,10 @@ document.addEventListener('DOMContentLoaded', function () {
            (كاش بعد النشر) البحث بيشتغل عادي بدل ما يقع. */
         var N = (typeof KH.normAr === 'function') ? KH.normAr : function (v) { return String(v == null ? '' : v).toLowerCase(); };
         var q = N(query);
+        /* أرقام الألحان كمان قابلة للبحث: «13» أو «١٣» */
+        var qNum = (typeof KH.digits === 'function') ? KH.digits(query).replace(/[^0-9]/g, '') : '';
         list = list.filter(function (h) {
+          if (qNum && String(D.HYMNS.indexOf(h) + 1) === qNum) return true;
           if (N(h.t).indexOf(q) >= 0) return true;
           var ls = h.lines || [];
           for (var i = 0; i < ls.length; i++) {
@@ -269,7 +273,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!(h.yt || h.vid)) subBits.push('الفيديو لسه');
         if (!(h.lines && h.lines.length)) subBits.push('لسه من غير كلام');
         var sub = subBits.join(' · ');
-        var href = isOpen ? ('hymn.html?h=' + encodeURIComponent(h.id)) : 'register.html';
+        /* المقفول بيروح لصفحة اللحن كمان — البوابة هناك بتقول اسم اللحن وتوّدي للتسجيل */
+        var href = 'hymn.html?h=' + encodeURIComponent(h.id);
         return '<a class="hymn" href="' + href + '"' + (isOpen ? '' : ' title="سجّل عشان تفتح اللحن ده"') + '>' +
           '<span class="idx">' + KH.ar(D.HYMNS.indexOf(h) + 1) + '</span>' +
           '<span class="nm">' + KH.esc(h.t) + '<small>' + KH.esc(sub) + '</small></span>' +
