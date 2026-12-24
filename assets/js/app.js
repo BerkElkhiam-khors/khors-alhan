@@ -441,7 +441,7 @@
           'srcset="assets/img/logo-64.webp 64w, assets/img/logo-96.webp 96w, assets/img/logo-128.webp 128w" decoding="async">' +
           '<span class="f-name">' + esc(CFG.choirName) + '</span></div>' +
         '<span class="f-line">' + esc(CFG.churchLine) + '</span>' +
-        '<span class="f-priv">لينك خاص — مش في جوجل. من فضلك متحطوش في مكان عام.</span>' +
+        '<span class="f-priv">مش في جوجل — بس اللي عنده اللينك يقدر يفتحه. متحطوش في مكان عام.</span>' +
         '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>' +
           ' · <a id="f-apk" href="khors-alhan-1.3.apk" download>ثبّت أبلكيشن الأندرويد</a></div>' +
         '<div class="f-ver" id="f-ver"></div></div>';
