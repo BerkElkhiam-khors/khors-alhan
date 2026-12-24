@@ -123,7 +123,7 @@
         <a id="resume-go" href="#" style="color:inherit;text-decoration:underline;font-weight:800">افتح اللحن</a></div>
     </div>
     <div class="field" id="q-wrap" style="margin:4px 0 10px">
-      <input id="q" type="search" placeholder="دوّر على لحن بالاسم أو بكلمة من نصه" autocomplete="off">
+      <input id="q" type="search" placeholder="دوّر على لحن بالاسم" autocomplete="off">
     </div>
     <div class="hymn-list" id="list"></div>
   </section>
@@ -188,6 +188,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var opened = me ? KH.store.openedBy(me.code) : {};
     var query = '';
+    /* حالة البحث في الرابط عشان التحديث أو المشاركة ما يضيّعوهاش */
+    (function readHash() {
+      var m = String(location.hash || '').match(/^#q=(.*)$/);
+      if (m) { try { query = decodeURIComponent(m[1]); } catch (e) { query = m[1]; } }
+    })();
 
     /* «كمّل من حيث وقفت»: آخر لحن وآخر ثانية، بيتخزن على الجهاز */
     (function resumeCard() {
@@ -290,10 +295,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var qEl = KH.$('#q');
-    if (qEl) qEl.addEventListener('input', function () {
-      query = String(qEl.value || '').trim();
-      render();
-    });
+    if (qEl) {
+      if (query) qEl.value = query;
+      qEl.addEventListener('input', function () {
+        query = String(qEl.value || '').trim();
+        try {
+          if (query) history.replaceState(null, '', '#q=' + encodeURIComponent(query));
+          else history.replaceState(null, '', location.pathname + location.search);
+        } catch (e) {}
+        render();
+      });
+    }
 
     document.addEventListener('khors:catalog', paintAll);
     paintAll();
