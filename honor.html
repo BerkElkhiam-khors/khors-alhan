@@ -140,7 +140,8 @@ document.addEventListener('DOMContentLoaded', function () {
     window.KHCloud.honor().then(function (rows) {
       var list = norm(rows);
       paint(list);
-      status(list.length ? '' : 'لسه مفيش درجات — أول ما المعلم يسجّل درجات، الأسماء هتظهر هنا.', false);
+      /* الكارت الفاضي بيقول نفس الكلام — فمفيش داعي لسطر تاني تحته */
+      status('', false);
     }).catch(function () {
       paint([]);
       status('لوحة الشرف مش راجعة دلوقتي. جرّب تحدّث الصفحة بعد شوية.', true);
