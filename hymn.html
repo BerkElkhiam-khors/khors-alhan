@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------- النص ---------- */
     var lyr = KH.$('#lyrics');
     lyr.innerHTML = lines.length ? lines.map(function (l, i) {
-      return '<div class="line" data-i="' + i + '" tabindex="0" role="button" aria-label="سطر ' + (i + 1) + '">' +
+      return '<div class="line" data-i="' + i + '" tabindex="' + (i === 0 ? '0' : '-1') + '" role="button" aria-label="سطر ' + (i + 1) + '">' +
         '<span class="who ' + l.w + '">' + (l.w === 'm' ? 'المعلم' : l.w === 'c' ? 'الخورس' : 'الكل') + '</span>' +
         '<span class="tx">' + KH.esc(l.x) + '</span></div>';
     }).join('') : '<div class="empty-card"><div class="ec-i">✍</div>' +
@@ -522,6 +522,17 @@ document.addEventListener('DOMContentLoaded', function () {
       'النص لسه ما اتحطش. المعلم بيضيفه من لوحة المعلم.';
 
     var lineEls = KH.$$('.line', lyr);
+    /* الأسهم بتتنقل بين السطور — محطة Tab واحدة بس على أول سطر */
+    lyr.addEventListener('keydown', function (e) {
+      var k = e.key, at = lineEls.indexOf(document.activeElement);
+      if (at < 0) return;
+      var to = k === 'ArrowDown' ? at + 1 : k === 'ArrowUp' ? at - 1 : k === 'Home' ? 0 : k === 'End' ? lineEls.length - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      to = Math.max(0, Math.min(lineEls.length - 1, to));
+      lineEls.forEach(function (el, j) { el.tabIndex = (j === to) ? 0 : -1; });
+      lineEls[to].focus();
+    });
     function highlight(i) {
       lineEls.forEach(function (el, k) {
         el.classList.toggle('on', k === i);
@@ -546,7 +557,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var bits = [];
       if (n.kind) bits.push(n.kind);
       if (n.d) bits.push(KH.fmtTime(n.d));
-      return '<a class="mini" href="hymn.html?h=' + n.id + '"><b>' + KH.esc(n.t) + '</b>' +
+      var locked = !KH.me() && C.previewHymn && n.id !== C.previewHymn;
+      return '<a class="mini" href="hymn.html?h=' + n.id + '"><b>' + KH.esc(n.t) +
+        (locked ? ' <i class="lk" aria-hidden="true">🔒</i>' : '') + '</b>' +
         '<span>' + KH.esc(bits.join(' · ')) + '</span></a>';
     }).join('');
 
@@ -706,6 +719,8 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------- آخر موضع سماع ---------- */
     (function resumeBlock() {
       if (!window.KHPOS) return;
+      /* الجهاز ممكن يكون مشترك: موضع السماع بتاع طالب مش يتعرض لحد تاني */
+      if (!KH.me()) return;
       var pos = KHPOS.getPos();
       var qsT = Number(new URLSearchParams(location.search).get('t') || 0);
       var at = qsT || (pos && pos.id === h.id ? Number(pos.at) || 0 : 0);
