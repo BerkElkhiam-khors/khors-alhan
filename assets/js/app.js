@@ -429,10 +429,13 @@
           '<span class="t" aria-hidden="true"><b>' + esc(CFG.choirName) + '</b><span>' + esc(CFG.churchLine) + '</span></span>' +
         '</a>' +
         '<nav class="nav">' + PAGES.map(function (p) {
-          return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a>';
+          return '<a href="' + p.href + '" class="' + (p.id === active ? 'on' : '') + (p.ghost ? ' ghost' : '') + '">' + p.label + '</a> ';
         }).join('') + '</nav>' +
       '</div>';
     document.body.insertBefore(head, document.body.firstChild);
+
+    /* الصفحات العامة بس اللي بتاخد سطر التوقيع */
+    var PUBLIC = !/\/(admin|manager|student)\.html$/i.test(location.pathname);
 
     var foot = document.createElement('footer');
     foot.innerHTML =
@@ -454,7 +457,6 @@
     try {
       inApp = !!(window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || ''));
     } catch (e) {}
-    var PUBLIC = !/\/(admin|manager|student)\.html$/i.test(location.pathname);
     var apkLink = document.getElementById('f-apk');
     if (inApp && apkLink && apkLink.parentNode) {
       var sep = apkLink.previousSibling;   /* « · » اللي قبله */
