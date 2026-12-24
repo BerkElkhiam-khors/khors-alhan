@@ -42,26 +42,10 @@
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
-  var seen = false;
-  try { seen = sessionStorage.getItem('khsplash') === '1'; } catch (e) {}
-  if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
-  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var MIN = rm ? 1000 : 2000, MAX = 2500, done = false;
-  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
-  function hide() {
-    if (done) return;
-    done = true;
-    try { sessionStorage.setItem('khsplash', '1'); } catch (e) {}
-    var wait = Math.max(0, MIN - (now() - t0));
-    setTimeout(function () {
-      el.className = 'out';
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, rm ? 0 : 280);
-    }, wait);
-  }
-  if (document.readyState === 'complete') hide();
-  else window.addEventListener('load', hide, { once: true });
-  setTimeout(hide, MAX);
+  /* صفحة اللحن بتتفتح من لينك مباشر (واتساب مثلًا) — مفيش سبلاش هنا
+     عشان المحتوى اللي الشخص جه مخصوص عشانه ما يتأخرش ثانيتين. */
+  if (el.parentNode) el.parentNode.removeChild(el);
+  try { sessionStorage.setItem('khsplash', '1'); } catch (e) {}
 })();
 </script>
 
@@ -179,10 +163,78 @@ document.addEventListener('DOMContentLoaded', function () {
     var pid = new URLSearchParams(location.search).get('h');
     return !!(PREV && pid === PREV);
   }
-  function gate() { if (isPreview()) { boot(); return; } showFirstGate(); }
+  function wantedId() {
+    return new URLSearchParams(location.search).get('h') || '';
+  }
 
-  function showFirstGate() {
+  /* كارت بديل جوه main (من غير ما نمسح #firstgate اللي جواه) */
+  function gateCard(html) {
+    var mainEl = document.querySelector('main');
+    var old = document.getElementById('gate-card');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.id = 'gate-card';
+    box.innerHTML = html;
+    mainEl.appendChild(box);
+    var fg = KH.$('#firstgate'); if (fg) fg.style.display = 'none';
+    var hd = KH.$('.hp-head'); if (hd) hd.style.display = 'none';
+    var gr = KH.$('.hp-grid'); if (gr) gr.style.display = 'none';
+    return box;
+  }
+  function clearGateCard() {
+    var old = document.getElementById('gate-card');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function gate() {
+    if (isPreview()) { boot(); return; }
+    var pid = wantedId();
+    if (!pid) { showFirstGate(null); return; }
+    var h = KH.hymn(pid);
+    if (h) { showFirstGate(h); return; }
+
+    /* القايمة موجودة واللحن مش فيها => مش موجود فعلاً، من غير انتظار */
+    if (KH.data && KH.data.HYMNS && KH.data.HYMNS.length) {
+      gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
+        '<b>اللحن ده مش موجود</b>' +
+        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>');
+      return;
+    }
+    /* لسه مفيش قايمة على الجهاز: بنستنى قايمة السيرفر قبل ما نقول «مش موجود» */
+    gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div><b>جاري تحميل اللحن…</b></div>');
+    var done = false;
+    function notFound() {
+      if (done) return;
+      done = true;
+      gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
+        '<b>اللحن ده مش موجود</b>' +
+        '<span>يمكن اتحذف من اللستة، أو اللينك ناقص. ارجع للكورس واختار لحن من اللستة.</span></div>');
+    }
+    function resolve() {
+      if (done) return true;
+      var h2 = KH.hymn(pid);
+      if (h2) { done = true; clearGateCard(); showFirstGate(h2); return true; }
+      return false;
+    }
+    document.addEventListener('khors:catalog', function once() {
+      document.removeEventListener('khors:catalog', once);
+      if (!resolve()) notFound();
+    });
+    setTimeout(function () { if (!resolve()) notFound(); }, 8000);
+  }
+
+  function showFirstGate(h) {
     KH.$('#firstgate').style.display = 'block';
+    if (h) {
+      /* (7) البوابة بتقول أنهي لحن اتطلب */
+      var h1 = KH.$('#firstgate h1');
+      var lead = KH.$('#firstgate .lead');
+      if (h1) h1.textContent = 'سجّل عشان تسمع «' + h.t + '»';
+      if (lead) lead.innerHTML = 'اللحن ده مقفول لحد ما تسجّل. سجّل اسمك مرة واحدة وخد كودك، ' +
+        'وبعدين حطّه في «صفحتي» — وبعد كده كل الألحان بتفتح لك على طول.';
+      var reg = KH.$('#firstgate a[href^="register.html"]');
+      if (reg) reg.setAttribute('href', 'register.html?h=' + encodeURIComponent(h.id));
+    }
     if (PREV && !KH.$('#fg-prev')) {
       var row = document.createElement('div');
       row.id = 'fg-prev';
