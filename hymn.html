@@ -164,8 +164,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var pid = new URLSearchParams(location.search).get('h');
     return !!(PREV && pid === PREV);
   }
+  /* اللحن ممكن يتطلب بصيغتين: ?h=ID أو مسار hash زي #/hymn?id=ID / #/hymn/ID.
+     من غير كده الرابط الغلط كان بيطلّع جدار التسجيل بدل «اللحن ده مش موجود». */
   function wantedId() {
-    return new URLSearchParams(location.search).get('h') || '';
+    var id = new URLSearchParams(location.search).get('h') || '';
+    if (id) return id;
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    if (!/^hymn\b/i.test(h)) return '';
+    var q = h.indexOf('?');
+    if (q >= 0) {
+      var v = new URLSearchParams(h.slice(q + 1)).get('id');
+      return v ? v.trim() : '';
+    }
+    var rest = h.replace(/^hymn\/?/i, '').trim();
+    return rest;
+  }
+  function hashRouteIsHymn() {
+    return /^#\/?hymn\b/i.test(String(location.hash || ''));
   }
 
   /* كارت بديل جوه main (من غير ما نمسح #firstgate اللي جواه) */
@@ -190,7 +205,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function gate() {
     if (isPreview()) { boot(); return; }
     var pid = wantedId();
-    if (!pid) { showFirstGate(null); return; }
+    /* مسار لحن في الـhash من غير id = رابط ناقص، مش دعوة للتسجيل */
+    if (!pid) {
+      if (hashRouteIsHymn()) {
+        gateCard('<div class="empty-card" style="margin-top:18px"><div class="ec-i">♪</div>' +
+          '<b>اللحن ده مش موجود</b>' +
+          '<span>اللينك ناقص — مفيش رقم لحن فيه. ارجع للكورس واختار لحن من اللستة.</span></div>');
+        return;
+      }
+      showFirstGate(null); return;
+    }
     var h = KH.hymn(pid);
     if (h) { showFirstGate(h); return; }
 
