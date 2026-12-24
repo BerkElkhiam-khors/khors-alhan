@@ -97,9 +97,7 @@
         <button class="btn ghost" id="btn-practice">وضع التمرين</button>
         <button class="btn ghost" id="btn-audio">حمّل الصوت</button>
         <button class="btn ghost" id="btn-share" type="button">شارك اللحن</button>
-        <div class="legend">
-          <span class="who m">المعلم</span><span class="who c">الخورس</span><span class="who a">الكل</span>
-        </div>
+        <div class="legend" id="legend" style="display:none"></div>
       </div>
       <div class="note" id="smaa-hint" style="display:none">«سمّع» بيبعت للمعلم رسالة واتساب فيها اسمك واللحن اللي سمّعته — عشان كده محتاج تسجّل الأول.</div>
 
@@ -302,6 +300,22 @@ document.addEventListener('DOMContentLoaded', function () {
       return { w: (l.w === 'm' || l.w === 'c') ? l.w : 'a', x: String(l.x == null ? '' : l.x), at: l.at };
     });
     var idx = KH.indexOf(h);
+
+    /* مفتاح الألوان: legend مش فلتر — وبس الألوان اللي مستخدمة فعلًا في اللحن ده */
+    var lg = KH.$('#legend');
+    if (lg) {
+      var seenW = {};
+      lines.forEach(function (l) { seenW[l.w] = 1; });
+      var ws = ['m', 'c', 'a'].filter(function (w) { return seenW[w]; });
+      if (ws.length) {
+        lg.innerHTML = '<span class="lg-t">مين بيقول:</span>' + ws.map(function (w) {
+          return '<span class="who ' + w + '">' + (w === 'm' ? 'المعلم' : w === 'c' ? 'الخورس' : 'الكل') + '</span>';
+        }).join('');
+        lg.style.display = '';
+      } else {
+        lg.style.display = 'none';
+      }
+    }
 
     document.title = h.t + ' — ' + C.choirName;
     KH.$('#title').textContent = h.t;
