@@ -964,6 +964,9 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------------- تصدير نسخة Excel/CSV ---------------- */
   function csvCell(v) {
     var s = (v == null ? '' : String(v));
+    /* الاسم والكود جايين من التسجيل — لو الخانة بدأت بـ= أو + أو - أو @
+       إكسل بينفّذها كمعادلة. بنحطها كنص. */
+    if (/^[\t\r=+@]/.test(s) || (/^-/.test(s) && !/^-?\d+(\.\d+)?$/.test(s))) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
