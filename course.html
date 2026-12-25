@@ -205,8 +205,16 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!h || !pos.at) return;
       var box = KH.$('#resume-note'), t = KH.$('#resume-t'), go = KH.$('#resume-go');
       if (!box) return;
-      t.textContent = h.t + ' — وقفت عند ' + KH.fmtTime(Math.round(pos.at));
-      go.href = 'hymn.html?h=' + encodeURIComponent(h.id) + '&t=' + Math.round(pos.at);
+      var at = Math.round(pos.at);
+      var done = h.d && at >= Number(h.d) - 5;
+      /* لو اللحن أقصر من الموضع القديم، ما نودّيش الطالب لآخر الفيديو */
+      if (done) {
+        t.textContent = h.t + ' — خلّصته، افتحه من الأول';
+        go.href = 'hymn.html?h=' + encodeURIComponent(h.id);
+      } else {
+        t.textContent = h.t + ' — وقفت عند ' + KH.fmtTime(at);
+        go.href = 'hymn.html?h=' + encodeURIComponent(h.id) + '&t=' + at;
+      }
       box.style.display = 'flex';
     })();
 
