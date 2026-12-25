@@ -445,6 +445,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (player && player.pauseVideo) player.pauseVideo();
     }
     function vSeek(t) {
+      /* لو الموضع القديم أطول من الفيديو الحالي (المعلم غيّر الفيديو،
+         أو الجهاز عليه موضع أطول) ما نروحش لآخر الفيديو ونقف. */
+      var d = 0;
+      try { d = vel ? Number(vel.duration) || 0 : (player && player.getDuration ? Number(player.getDuration()) || 0 : 0); } catch (e) { d = 0; }
+      if (d > 0) t = Math.min(t, Math.max(0, d - 2));
+      t = Math.max(0, t);
       if (vel) { try { vel.currentTime = t; } catch (e) {} return; }
       if (player && player.seekTo) player.seekTo(t, true);
     }
@@ -809,6 +815,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var qsT = Number(new URLSearchParams(location.search).get('t') || 0);
       var at = qsT || (pos && pos.id === h.id ? Number(pos.at) || 0 : 0);
       if (!at || at < 10) return;
+      /* خلّص اللحن: ما نعرضش «كمّل من 18:34» وهو واقف في الآخر */
+      if (h.d && at >= Number(h.d) - 5) return;
       var chip = KH.$('#resume-chip'), lbl = KH.$('#resume-at'), go = KH.$('#resume-seek');
       if (!chip || !lbl || !go) return;
       lbl.textContent = KH.fmtTime(Math.round(at));
