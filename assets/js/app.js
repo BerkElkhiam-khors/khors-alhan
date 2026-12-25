@@ -458,7 +458,7 @@
         (teacherIn()
           ? '<div class="foot-admin">للمعلم: <a href="admin.html">لوحة المعلم</a>'
           : '<div class="foot-admin" style="display:none">') +
-          ' · <a id="f-apk" href="khors-alhan-1.4.apk" download>ثبّت أبلكيشن الأندرويد (1.4)</a></div>' +
+          ' · <a id="f-apk" href="khors-alhan-1.5.apk" download>ثبّت أبلكيشن الأندرويد (1.5)</a></div>' +
         '<div class="f-ver" id="f-ver"></div>' +
         (PUBLIC ? '<div class="f-made"><bdi dir="ltr">Made By Kerollos Atef</bdi></div>' : '') +
         '</div>';
