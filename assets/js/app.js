@@ -44,8 +44,11 @@
   }
   function fmtTime(sec) {
     sec = Math.max(0, Math.round(sec || 0));
-    var m = Math.floor(sec / 60), s = sec % 60;
-    return ar(m) + ':' + (s < 10 ? '0' : '') + ar(s);
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var ss = (s < 10 ? '0' : '') + ar(s);
+    /* فيديو أطول من ساعة كان بيطلع «67:36» بدل «1:07:36» */
+    if (h > 0) return ar(h) + ':' + (m < 10 ? '0' : '') + ar(m) + ':' + ss;
+    return ar(m) + ':' + ss;
   }
   function toast(msg) {
     var t = $('#toast');
