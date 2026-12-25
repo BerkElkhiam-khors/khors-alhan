@@ -157,7 +157,16 @@
     $('#c-ok').onclick = function () { closeM(); fn(); };
   }
   function pad2(n) { n = Number(n) || 0; return n < 10 ? '0' + n : String(n); }
-  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  /* اسم الطالب جاي من التسجيل، يعني الطالب نفسه بيكتبه. لو بدأ بـ= أو + أو -
+     أو @ إكسل بينفّذه كمعادلة لما المعلم يفتح التصدير. بنحطه كنص. */
+  function csvSafe(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\t\r]/.test(s)) return "'" + s;
+    if (/^[=+@]/.test(s)) return "'" + s;
+    if (/^-/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) return "'" + s;
+    return s;
+  }
+  function csvCell(v) { var x = csvSafe(v); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
   function csv(rows) { return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
   function fd(s) { if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }); }
 
