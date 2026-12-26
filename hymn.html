@@ -95,6 +95,7 @@
     <div>
       <div class="video-wrap" id="vwrap">
         <div class="vwait" id="vwait">
+          <img class="vposter" id="vposter" alt="" aria-hidden="true" loading="lazy" decoding="async">
           <button type="button" class="vplay" id="vplay"><span aria-hidden="true">▶</span> شغّل الفيديو</button>
           <span class="vspin" aria-hidden="true"></span><b class="vwait-t">بيتجهّز الفيديو…</b>
         </div>
@@ -549,6 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
             onReady: function () {
               playerReady = true; clearTimeout(slowT);
               var vw = KH.$('#vwait'); if (vw) vw.style.display = 'none';
+              if (wantPlay) { try { player.playVideo(); } catch (e) {} }
               KH.$('#yterr').style.display = 'none';
               KH.$('#ytbox').style.display = 'block';
       var vw0 = KH.$('#vwait'); if (vw0) vw0.style.display = 'none';
@@ -559,36 +561,49 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
 
-      /* لو المشغّل ما جهزش في 20 ثانية (نت بطيء أو يوتيوب واقف) بنقولها صريحة */
-      slowT = setTimeout(function () {
-        if (playerReady) return;
-        KH.$('#ytbox').style.display = 'none';
-        vError('slow');
-      }, 20000);
-
+      /* مشغّل خفيف: مفيش أي تحميل من يوتيوب غير لما الطالب يدوس «شغّل الفيديو».
+         قبل كده الصفحة كانت بتحمّل سكربت يوتيوب والإطار على كل لحن — ده كان
+         تقيل جدًا على نت ضعيف، ومع وضع «بدون نت» كان بيفضل يستنى. */
       window.onYouTubeIframeAPIReady = bootPlayer;
+      var ytLoaded = false, wantPlay = false;
 
-      /* زرار «شغّل الفيديو»: بيشتغل أول ما المشغل يجهز، وبيختفي بعد التشغيل */
+      function loadYT() {
+        if (ytLoaded) return; ytLoaded = true;
+        slowT = setTimeout(function () {
+          if (playerReady) return;
+          KH.$('#ytbox').style.display = 'none';
+          vError('slow');
+        }, 20000);
+        var api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        api.onerror = function () { clearTimeout(slowT); vError('novideo'); };
+        document.head.appendChild(api);
+        var tries = 0;
+        var poll = setInterval(function () {
+          bootPlayer();
+          if (player || ++tries > 60) clearInterval(poll);
+        }, 300);
+      }
+
+      /* صورة الفيديو (من يوتيوب، صغيرة) بدل مستطيل أسود */
+      var poster = KH.$('#vposter');
+      if (poster && ytId) { poster.src = 'https://i.ytimg.com/vi/' + ytId + '/hqdefault.jpg'; }
+      else if (poster) { poster.style.display = 'none'; }
+
       var vp = KH.$('#vplay');
       if (vp) {
         vp.addEventListener('click', function () {
-          try {
-            if (player && player.playVideo) { player.playVideo(); }
-            var vw = KH.$('#vwait'); if (vw) vw.style.display = 'none';
-          } catch (e) {
-            var vw2 = KH.$('#vwait'); if (vw2) vw2.style.display = 'none';
+          wantPlay = true;
+          vp.style.display = 'none';
+          var w = KH.$('#vwait');
+          if (w) {
+            var sp = w.querySelector('.vspin'), tt = w.querySelector('.vwait-t');
+            if (sp) sp.style.display = '';
+            if (tt) tt.style.display = '';
           }
+          loadYT();
         });
       }
-      var api = document.createElement('script');
-      api.src = 'https://www.youtube.com/iframe_api';
-      api.onerror = function () { clearTimeout(slowT); vError('novideo'); };
-      document.head.appendChild(api);
-      var tries = 0;
-      var poll = setInterval(function () {
-        bootPlayer();
-        if (player || ++tries > 60) clearInterval(poll);
-      }, 300);
     } else {
       KH.$('#vmissing').style.display = 'grid';
     }
