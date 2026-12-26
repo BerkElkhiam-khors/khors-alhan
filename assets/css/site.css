@@ -827,3 +827,8 @@ footer .f-ver:empty{display:none}
 .fs-ctl button:active{transform:translateY(1px)}
 .fs-ctl button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .fs-ctl .fs-lbl{font-size:11.5px;color:#6d6457;font-weight:700;margin-inline-start:4px}
+
+/* ---------- غلاف الفيديو (مشغّل خفيف) ---------- */
+.vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.72}
+.vwait .vplay,.vwait .vspin,.vwait .vwait-t{position:relative;z-index:1}
+.vwait{overflow:hidden}
