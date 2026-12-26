@@ -93,11 +93,11 @@ code,.code-line{direction:ltr;unicode-bidi:isolate;display:inline-block;font-fam
 /* ---------- هيدر ---------- */
 .site-head{
   position:sticky;top:0;z-index:40;
-  background:rgba(248,244,234,.9);
+  background:rgba(248,244,234,.97);
   -webkit-backdrop-filter:saturate(150%) blur(14px);backdrop-filter:saturate(150%) blur(14px);
   border-bottom:1px solid var(--line);
 }
-.site-head .in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
+.site-head .in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:9px}
 .brand{display:flex;align-items:center;gap:9px;min-width:0;padding:2px 0}
 .brand .mark{
   width:40px;height:40px;border-radius:11px;background:#faf6ee;border:1px solid #ece2cb;
@@ -397,8 +397,8 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
   border-inline-start:1px solid var(--line)}
 .legend .lg-t{font-size:11.5px;color:#6d6457;font-weight:700}
 .lyrics{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:8px 0;box-shadow:var(--sh-1)}
-html{scroll-padding-top:72px}
-.line,.hp-head,#title{scroll-margin-top:72px}
+html{scroll-padding-top:var(--hdr,72px)}
+.line,.hp-head,#title{scroll-margin-top:var(--hdr,72px)}
 .line{display:flex;gap:10px;align-items:center;padding:12px 16px;font-size:16.5px;line-height:1.75;
   border-inline-end:3px solid transparent;border-radius:10px;margin:2px 6px;transition:background .18s var(--ease),opacity .18s var(--ease)}
 .line.on{background:linear-gradient(90deg,#fdf7e8,#fdfaf2);border-inline-end-color:var(--gold);
@@ -600,7 +600,7 @@ body[data-page] .nf,.nf{text-align:center;padding-top:clamp(40px,12vh,90px)}
 
 /* ---------- هيدر على الموبايل: سطرين مرتاحين ---------- */
 @media (max-width:759px){
-  .site-head .in{flex-wrap:wrap;gap:6px;padding:8px 0 9px}
+  .site-head .in{flex-wrap:wrap;gap:6px;padding-block:8px 9px}
   .brand{width:100%}
   .brand b{font-size:13px}
   .nav{width:100%;justify-content:flex-start;gap:5px}
@@ -629,7 +629,7 @@ body[data-page] .nf,.nf{text-align:center;padding-top:clamp(40px,12vh,90px)}
 }
 @media (min-width:760px){
   .wrap{padding:0 24px}
-  .site-head .in{padding:11px 0;gap:16px}
+  .site-head .in{padding-block:11px;gap:16px}
   .brand .mark{width:44px;height:44px}
   .brand b{font-size:14px}
   .brand .t span{display:block}
