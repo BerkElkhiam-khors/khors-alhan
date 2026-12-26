@@ -249,7 +249,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function finish(code) {
       st.code = code;
-      KH.store.addStudent(st);
+      /* في وضع السيرفر مش بنحفظ بيانات الطالب على الجهاز:
+         الجهاز ممكن يكون مشترك، فمش مطلوب إن الاسم والموبايل والصورة
+         يفضلوا محفوظين على جهاز الخادم بعد ما التسجيل يخلص. */
+      if (!(window.KHCloud && window.KHCloud.on())) KH.store.addStudent(st);
       /* ممنوع الدخول التلقائي: الطالب بياخد الكود وبيحطّه في «صفحتي» بنفسه
          أول مرة، وبعدها الجهاز بيفتكره للأبد */
       KH.$('#form').style.display = 'none';
