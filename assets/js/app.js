@@ -447,6 +447,18 @@
       '</div>';
     document.body.insertBefore(head, document.body.firstChild);
 
+    /* ارتفاع الهيدر الحقيقي: بنستخدمه في scroll-padding عشان أي قفزة
+       (سطر لحن أو قسم) توقف تحت الشريط مش وراه. بيتحدّث مع المقاس واللف. */
+    function setHdrVar() {
+      var h = head.getBoundingClientRect().height || 72;
+      document.documentElement.style.setProperty('--hdr', Math.round(h + 8) + 'px');
+    }
+    setHdrVar();
+    window.addEventListener('resize', setHdrVar);
+    window.addEventListener('orientationchange', setHdrVar);
+    if (window.ResizeObserver) { try { new ResizeObserver(setHdrVar).observe(head); } catch (e) {} }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(setHdrVar).catch(function () {}); }
+
     /* الصفحات العامة بس اللي بتاخد سطر التوقيع */
     var PUBLIC = !/\/(admin|manager|student)\.html$/i.test(location.pathname);
 
@@ -467,10 +479,17 @@
         '</div>';
     document.body.appendChild(foot);
 
-    /* جوه الأبلكيشن؟ لينك التثبيت ملوش لازمة هناك */
+    /* جوه الأبلكيشن؟ لينك التثبيت ملوش لازمة هناك.
+       ثلاث إشارات: الـuser agent بتاع WebView، و?app= اللي الأبلكيشن بيحمّل بيه،
+       وعلامة محفوظة عشان الصفحات اللي بعد أول واحدة (الباراميتر بيضيع مع التنقل). */
     var inApp = false;
     try {
-      inApp = !!(window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || ''));
+      if (window.KHORS_APP || /\bwv\b|KhorsApp/i.test(navigator.userAgent || '')) inApp = true;
+      if (!inApp && /[?&]app=/i.test(location.search || '')) {
+        inApp = true;
+        try { localStorage.setItem('khors.app.v1', '1'); } catch (e2) {}
+      }
+      if (!inApp) { try { inApp = localStorage.getItem('khors.app.v1') === '1'; } catch (e3) {} }
     } catch (e) {}
     var apkLink = document.getElementById('f-apk');
     if (inApp && apkLink && apkLink.parentNode) {
