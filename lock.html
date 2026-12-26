@@ -85,6 +85,9 @@
   var ended = false;
   function applyCfg(c) {
     if (!c) return;
+    /* بنسجّل الإعداد على الجهاز قبل أي تحويل — الحراسة في الصفحات التانية
+       بتقرا النسخة دي، ومن غيرها الصفحة كانت بترجع للقفل تاني (لفة). */
+    try { localStorage.setItem('khors.lockcfg.v1', JSON.stringify({ on: c.on !== false, until: c.until || DEFAULT_UNTIL })); } catch (e) {}
     if (c.on === false) { ended = true; location.replace('index.html'); return; }
     var until = c.until || DEFAULT_UNTIL;
     if (c.text) document.getElementById('msg').textContent = c.text;
