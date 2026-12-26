@@ -952,12 +952,24 @@ document.addEventListener('DOMContentLoaded', function () {
       e.stopPropagation();
       var on = !s.blocked;
       if (on && !window.confirm('تحظر ' + s.name + '؟ مش هيقدر يفتح صفحته ولا الكورس.')) return;
-      KH.store.updateStudent(s.code, { blocked: on });
-      s.blocked = on;
-      blk.textContent = on ? 'فك الحظر' : 'حظر الحساب';
-      KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
-      closeDrawer();
-      loadStudents();
+      /* مش بنغيّر الحالة على الجهاز غير لما السيرفر يقول تم.
+         قبل كده كان بيكتب «اتحظر» على طول، ولو الطلب فشل الحظر بيختفي
+         في صمت أول تحميل — يعني الزرار كان بيكدب. */
+      blk.disabled = true;
+      blk.textContent = on ? 'بيتحظر…' : 'بيفك الحظر…';
+      Promise.resolve(window.KHCloud.block(s.code, on)).then(function (ok) {
+        blk.disabled = false;
+        if (ok !== true) {
+          blk.textContent = on ? 'حظر الحساب' : 'فك الحظر';
+          KH.toast((on ? 'الحظر ماحصلش' : 'فك الحظر ماحصلش') + ' — اتأكد من النت وجرّب تاني');
+          return;
+        }
+        s.blocked = on;
+        blk.textContent = on ? 'فك الحظر' : 'حظر الحساب';
+        KH.toast(on ? 'اتحظر — مش هيقدر يدخل' : 'اتفك الحظر');
+        closeDrawer();
+        loadStudents();
+      });
     };
   }
 
