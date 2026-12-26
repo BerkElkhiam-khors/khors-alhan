@@ -82,6 +82,11 @@
     <div>
       <div class="hp-title" id="title">…</div>
       <div class="chips" id="meta"></div>
+      <div class="fs-ctl" id="fs-ctl" role="group" aria-label="حجم خط الكلمات">
+        <button type="button" id="fs-min" aria-label="تصغير خط الكلمات">A−</button>
+        <button type="button" id="fs-plus" aria-label="تكبير خط الكلمات">A+</button>
+        <span class="fs-lbl">حجم الكلمات</span>
+      </div>
     </div>
     <div id="who" style="text-align:left"></div>
   </div>
@@ -871,6 +876,26 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   gate();
 });
+</script>
+
+<script>
+/* حجم خط الكلمات — بيتحفظ على الجهاز ويفضل زي ما الطالب ظبطه */
+(function () {
+  var KEY = 'khors.fs.v1', MIN = 0.85, MAX = 1.6, STEP = 0.1;
+  var cur = 1;
+  try { var v = parseFloat(localStorage.getItem(KEY)); if (v >= MIN && v <= MAX) cur = v; } catch (e) {}
+  function apply() {
+    document.documentElement.style.setProperty('--khfs', cur.toFixed(2));
+    try { localStorage.setItem(KEY, cur.toFixed(2)); } catch (e) {}
+    var p = document.getElementById('fs-plus'), m = document.getElementById('fs-min');
+    if (p) p.disabled = cur >= MAX - 0.001;
+    if (m) m.disabled = cur <= MIN + 0.001;
+  }
+  var plus = document.getElementById('fs-plus'), minus = document.getElementById('fs-min');
+  if (plus) plus.addEventListener('click', function () { cur = Math.min(MAX, Math.round((cur + STEP) * 100) / 100); apply(); });
+  if (minus) minus.addEventListener('click', function () { cur = Math.max(MIN, Math.round((cur - STEP) * 100) / 100); apply(); });
+  apply();
+})();
 </script>
 </body>
 </html>
