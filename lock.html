@@ -18,7 +18,7 @@
   .mark{width:74px;height:74px;border-radius:20px;object-fit:cover;border:1px solid var(--line);background:#faf6ee;margin:0 auto 14px;display:block}
   h1{margin:0 0 6px;font-size:19px;font-weight:800;color:var(--navy);line-height:1.5}
   .msg{margin:14px 0 0;font-size:17px;font-weight:700;color:var(--ink);background:#fdf7e8;border:1px solid #f0e2bf;
-    border-radius:16px;padding:14px 14px;line-height:1.95}
+    border-radius:16px;padding:14px 14px;line-height:1.95;white-space:pre-line}
   .when{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--navy)}
   .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
   .adm{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
@@ -39,8 +39,8 @@
 <main class="box">
   <img class="mark" src="assets/img/logo-128.webp" alt="" width="74" height="74">
   <h1>الموقع مقفول مؤقتًا</h1>
-  <div class="msg">🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
-  <p class="when">هيفتح تاني السبت 9 يناير 2027 الساعة 12:00 ص<br>(أول دقيقة في 9 يناير)</p>
+  <div class="msg" id="msg">🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
+  <p class="when" id="when">هيفتح تاني السبت 9 يناير 2027 الساعة 12:00 ص<br>(أول دقيقة في 9 يناير)</p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
@@ -52,22 +52,62 @@
       <div class="err" id="adm-err"></div>
     </form>
   </div>
-  <div class="foot">الموقع هيرجع لوحده يوم 9 يناير — مفيش حاجة محتاجة تعملها.</div>
+  <div class="foot">الموقع هيرجع لوحده في الميعاد — مفيش حاجة محتاجة تعملها.</div>
 </main>
 
 <script>
 (function () {
   'use strict';
-  /* بعد ٩ يناير ١٢:٠٠ ص بتوقيت القاهرة: مفيش قفل */
-  var END = Date.parse('2027-01-09T00:00:00+02:00');
   var PASS = 'khors.lock.v1';
-  try {
-    if (Date.now() >= END) { location.replace('index.html'); return; }
-    if (localStorage.getItem(PASS)) { location.replace('index.html'); return; }
-  } catch (e) {}
-
   var CFG = { url: 'https://eauyqlywglpqyamcspdf.supabase.co',
               key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhdXlxbHl3Z2xwcXlhbWNzcGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk4MjMsImV4cCI6MjExMTk0NTgyM30.BDQdUxqjvzqiNp2kH32e7JX1UpbAHOka1_ts8P52wV4' };
+  var DEFAULT_UNTIL = '2027-01-09T00:00:00+02:00';
+  var DEFAULT_TEXT = '🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍';
+
+  try { if (localStorage.getItem(PASS)) { location.replace('index.html'); return; } } catch (e) {}
+
+  function fmtWhen(iso) {
+    try {
+      var d = new Date(iso);
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric',
+        month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).formatToParts(d);
+      function g(t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; }
+      var WD = { Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت' };
+      var MO = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو',
+                 July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
+      var ap = String(g('dayPeriod')).toLowerCase().indexOf('p') >= 0 ? 'م' : 'ص';
+      var day = g('day'), mon = MO[g('month')] || g('month'), yr = g('year');
+      return 'هيفتح تاني ' + (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr +
+        ' الساعة ' + g('hour') + ':' + g('minute') + ' ' + ap + '<br>(أول دقيقة في ' + day + ' ' + mon + ')';
+    } catch (e) { return ''; }
+  }
+
+  var ended = false;
+  function applyCfg(c) {
+    if (!c) return;
+    if (c.on === false) { ended = true; location.replace('index.html'); return; }
+    var until = c.until || DEFAULT_UNTIL;
+    if (c.text) document.getElementById('msg').textContent = c.text;
+    var w = fmtWhen(until);
+    if (w) document.getElementById('when').innerHTML = w;
+    if (Date.now() >= Date.parse(until)) { ended = true; location.replace('index.html'); }
+  }
+
+  /* إعداد القفل من السيرفر — لو النت قطع بنكمل بالإعداد الافتراضي */
+  var done = false;
+  function fetchCfg() {
+    if (done) return; done = true;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} }, 4000);
+    fetch(CFG.url + '/rest/v1/rpc/public_lock', {
+      method: 'POST',
+      headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+      body: '{}', signal: ctl ? ctl.signal : undefined
+    }).then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; })
+      .then(function (c) { if (c) applyCfg(c); })
+      .catch(function () { clearTimeout(t); });
+  }
+  fetchCfg();
 
   var btn = document.getElementById('adm-btn');
   var form = document.getElementById('adm-form');

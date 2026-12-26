@@ -101,7 +101,7 @@
       <div class="chips"><button class="btn small ghost" id="b-lock" type="button">اقفل</button></div></div>
     <div class="tabs" id="tabs">
       <button data-t="students" class="on">الطلاب</button> <button data-t="hymns">الألحان</button>
-      <button data-t="codes">الأكواد</button> <button data-t="settings">الإعدادات</button> <button data-t="activity">سجل النشاط</button>
+      <button data-t="codes">الأكواد</button> <button data-t="settings">الإعدادات</button> <button data-t="lock">القفل</button> <button data-t="activity">سجل النشاط</button>
       <button data-t="backup">نسخة احتياطية</button> <button data-t="report">تقرير شهري</button>
       <button data-t="honor">لوحة الشرف</button>
     </div>
@@ -222,7 +222,7 @@
     TAB = t;
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     $('#pane').innerHTML = '<div class="note">بيحمّل…</div>';
-    ({ students: pStudents, hymns: pHymns, codes: pCodes, settings: pSettings, activity: pActivity, backup: pBackup, report: pReport, honor: pHonor })[t]();
+    ({ students: pStudents, hymns: pHymns, codes: pCodes, settings: pSettings, lock: pLock, activity: pActivity, backup: pBackup, report: pReport, honor: pHonor })[t]();
   }
   function dead() { ATOK = null; KH.toast('التصريح انتهى — ادخل تاني'); showGate(false); }
 
@@ -409,6 +409,43 @@
           KH.data.COURSE_TOTAL = v;
           KH.toast('اتحفظ');
           $('#st-now').innerHTML = 'الحالي: <b>' + v + '</b>';
+        });
+      };
+    });
+  }
+
+  /* قفل الموقع */
+  function pLock() {
+    rpc('public_lock').then(function (c) {
+      c = c || {};
+      var on = c.on !== false;
+      var until = c.until || '2027-01-09T00:00:00+02:00';
+      var text = c.text || '';
+      var d = new Date(until);
+      var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      $('#pane').innerHTML = '<div class="mbox mf"><h3>قفل الموقع</h3>' +
+        '<p class="note">لما القفل شغال، أي حد يفتح الموقع يشوف شاشة القفل، وانت بس بتعدّي بكودك من نفس الشاشة. ' +
+        'لما تقفله، الموقع يفتح للناس على طول.</p>' +
+        '<label>حالة القفل</label><select id="lk-on">' +
+          '<option value="1"' + (on ? ' selected' : '') + '>مقفول</option>' +
+          '<option value="0"' + (!on ? ' selected' : '') + '>مفتوح للناس</option></select>' +
+        '<label style="margin-top:10px">هيفتح تاني امتى</label><input id="lk-until" type="datetime-local" value="' + local + '">' +
+        '<label style="margin-top:10px">نص شاشة القفل (سيبه فاضي للنص الأصلي)</label>' +
+        '<textarea id="lk-text" rows="4" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">' + esc(text) + '</textarea>' +
+        '<button class="btn primary" id="lk-save" style="margin-top:10px">حفظ</button>' +
+        '<div class="note" id="lk-now">' + (on ? 'الموقع مقفول دلوقتي.' : 'الموقع مفتوح للناس دلوقتي.') + '</div></div>';
+      $('#lk-save').onclick = function () {
+        var onv = $('#lk-on').value === '1';
+        var uv = $('#lk-until').value;
+        var untilIso = uv ? new Date(uv).toISOString() : null;
+        var tx = $('#lk-text').value.trim();
+        var b = $('#lk-save'); b.disabled = true; b.textContent = 'بيتحفظ…';
+        rpc('adm_set_lock', { p_atok: ATOK, p_on: onv, p_until: untilIso, p_text: tx || null }).then(function (r) {
+          b.disabled = false; b.textContent = 'حفظ';
+          if (!r || !r.ok) { KH.toast((r && r.error) || 'ماحصلش'); return; }
+          KH.toast('اتحفظ');
+          $('#lk-now').textContent = onv ? 'الموقع مقفول دلوقتي.' : 'الموقع مفتوح للناس دلوقتي.';
+          try { localStorage.removeItem('khors.lockcfg.v1'); } catch (e) {}
         });
       };
     });
