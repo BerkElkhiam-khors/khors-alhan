@@ -115,6 +115,9 @@
 
   /* إعدادات الموقع العامة (عدد ألحان الكورس الكامل مثلًا) */
   function settings() { return rpc('public_settings', {}); }
+  /* إعداد القفل (قفل/فتح + تاريخ + نص) — القراءة للكل، والكتابة بكود الأدمن بس */
+  function lockCfg() { return rpc('public_lock', {}); }
+  function setLock(on, until, text) { return rpc('adm_set_lock', { p_atok: getCode(), p_on: !!on, p_until: until || null, p_text: text || null }); }
   function setCourseTotal(n) { return rpc('adm_set_course_total', { p_atok: getCode(), p_n: Number(n) }); }
   /* مدة الفيديو بتتحط أول ما حد يشغّله — السيرفر بيرفض لو فيه مدة أصلًا */
   function setDuration(id, d) {
@@ -234,7 +237,7 @@
     on: on, list: list, check: check, resume: resume, save: save, remove: remove, honor: honor,
     getCode: getCode, memCode: memCode, role: role, isAdmin: isAdmin, lastError: function () { return LAST; },
     setCode: setCode, lock: lock,
-    settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration,
+    settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration, lockCfg: lockCfg, setLock: setLock,
     reg: reg, me: me, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone, setPhoto: setPhoto,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET

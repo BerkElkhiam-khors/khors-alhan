@@ -374,6 +374,28 @@
      الصفحة كانت بتعمل reload كامل. كل الصفحات بقت بتعيد الرسم على
      حدث khors:catalog (وصفحة اللحن بتعيد boot)، فمفيش داعي لتحميل تاني. */
 
+  /* ---------- إعداد القفل ----------
+     بنحدّث نسخة الجهاز كل ما صفحة تفتح. لو الإعداد اتغيّر على السيرفر،
+     بنعمل reload مرة واحدة عشان الحراسة (اللي بتقرا النسخة المحلية) تاخد بالها. */
+  (function lockCache() {
+    if (!(window.KHCloud && window.KHCloud.on && window.KHCloud.on() && window.KHCloud.lockCfg)) return;
+    var KEY = 'khors.lockcfg.v1', prev = null;
+    try { prev = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    window.KHCloud.lockCfg().then(function (c) {
+      if (!c) return;
+      var now = { on: !!c.on, until: c.until || '' };
+      try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {}
+      if (prev && (prev.on !== now.on || String(prev.until) !== String(now.until)) && !/lock\.html$/i.test(location.pathname)) {
+        try {
+          if (!sessionStorage.getItem('khors.lockreload')) {
+            sessionStorage.setItem('khors.lockreload', '1');
+            location.reload();
+          }
+        } catch (e) {}
+      }
+    }).catch(function () {});
+  })();
+
   /* ---------- اللحن ---------- */
   function hymn(id) {
     for (var i = 0; i < DATA.HYMNS.length; i++) if (DATA.HYMNS[i].id === id) return DATA.HYMNS[i];
