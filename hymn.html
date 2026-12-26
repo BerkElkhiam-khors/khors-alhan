@@ -353,10 +353,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.title = h.t + ' — ' + C.choirName;
     KH.$('#title').textContent = h.t;
 
-    /* مين بيقول اللحن، ومين صاحب الصوت في التسجيل نفسه — الاتنين بيتقالوا بصراحة */
+    /* مين بيقول اللحن. اسم اللي سجّل الفيديو مش بيظهر للطلبة —
+       الاتفاق إن الصفحة تقول «صوت المعلم» من غير اسم. */
     var meta = [];
     if (h.kind) meta.push(h.kind);
-    meta.push(h.voice ? ('التسجيل بصوت ' + h.voice) : 'صوت المعلم');
+    meta.push('صوت المعلم');
     meta.push('بيقوله: ' + (KH.whoLabel[h.who] || 'الكل'));
     if (!lines.length) meta.push('لسه من غير كلام');
     KH.$('#meta').innerHTML = meta.map(function (m) {
