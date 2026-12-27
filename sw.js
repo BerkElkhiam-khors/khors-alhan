@@ -7,11 +7,17 @@
    ============================================================ */
 'use strict';
 
-var V = 'khors-v1-2026-12-27T21-25';
+var V = 'khors-v1-2026-12-27T21-40';
 var CORE = [
   './',
   'index.html',
   'lock.html',
+  /* الصفحات العامة اللي الطالب بيفتحها على نت ضعيف — كانت بتتخزن بس بعد أول زيارة،
+     فأول فتح أوفلاين كان بيرجّع index بدل الصفحة المطلوبة. */
+  'guide.html',
+  'course.html',
+  'hymn.html',
+  'honor.html',
   'assets/css/site.css',
   'assets/js/config.js',
   'assets/js/app.js',
