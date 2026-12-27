@@ -793,6 +793,24 @@
   var flushing = false;
   var QMAX = 200;
 
+  /* فحص تعارض الدرجات وقت الرفع: لو السيرفر عنده درجة أحدث من وقت تعديلنا،
+     الأحدث هو اللي يفضل (مش الأقدم زي قبل كده). لو الفحص نفسه فشل، بنرفع عادي. */
+  function newerOnServer(o) {
+    if (!o || o.k !== 'grade' || !o.at) return Promise.resolve(false);
+    var C = window.KHCloud;
+    if (!C || !C.on() || !C.me) return Promise.resolve(false);
+    var hymn = o.p && o.p.hymn;
+    return C.me(o.p && o.p.code).then(function (d) {
+      var gs = (d && d.grades) || [];
+      for (var j = 0; j < gs.length; j++) {
+        if (gs[j] && String(gs[j].hymn) === String(hymn)) {
+          return (Date.parse(gs[j].at) || 0) > Number(o.at || 0);
+        }
+      }
+      return false;
+    }, function () { return false; });
+  }
+
   /* جلسة المعلم سارية؟ (لو انتهت، مش هنرمي تعديلاته — بنحتفظ بيها ونطلب دخول تاني) */
   function sessionOk() {
     var C = window.KHCloud;
@@ -833,18 +851,27 @@
 
   function doFlush(list, manual) {
     flushing = true;
-    var kept = [], rejected = 0, i = 0;
+    var kept = [], rejected = 0, skipped = 0, i = 0;
     return new Promise(function (resolve) {
       (function next() {
         if (i >= list.length) {
           flushing = false;
           qsave(kept);
           if (rejected) toast('فيه ' + rejected + ' حفظ اترفض من الموقع — اتأكد إن كودك صح');
+          else if (skipped && manual) toast('فيه ' + skipped + ' تعديل قديم ما اترفعش — فيه تعديل أحدث منه على الموقع');
           else if (manual) toast(kept.length ? 'لسه مفيش نت كفاية — هجرّب تاني' : 'كل حاجة اترفعت ✓');
           resolve(true);
           return;
         }
         var o = list[i++];
+        newerOnServer(o).then(function (skip) {
+        if (skip) {
+          /* فيه تعديل أحدث على الموقع — بنسيب الأحدث ونرمي تعديلنا القديم من الطابور */
+          noteDrop(o, 'فيه تعديل أحدث على الموقع — الأحدث فضل');
+          skipped++;
+          next();
+          return;
+        }
         send(o).then(function (r) {
           /* السيرفر بيرجّع أحيانًا jsonb مش true — أي حاجة مش false وليست فاضية = اتكتبت. */
           if (r !== false && r != null) { next(); return; }
@@ -869,11 +896,14 @@
           if (o.tries === 5) toast('فيه حفظ لسه مش راضي يرفع — اتأكد من النت وسيبه، هيرفع لوحده');
           next();
         }, function () { o.tries = (o.tries || 0) + 1; kept.push(o); next(); });
+        });
       })();
     });
   }
 
   function enqueue(o) {
+    /* وقت التعديل — بيستخدمه فحص التعارض وقت الرفع (الأحدث يغلب) */
+    if (o && o.k === 'grade' && !o.at) o.at = Date.now();
     var list = q(), k = key(o), hit = false;
     for (var i = 0; i < list.length; i++) if (key(list[i]) === k) { list[i] = o; hit = true; }
     if (!hit) {
