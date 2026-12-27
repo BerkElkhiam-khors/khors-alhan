@@ -554,9 +554,11 @@
         if (r === false) { dead(); return; }
         if (!r) { KH.toast('مش قادر أجيب التقرير — اتأكد من النت وجرّب تاني'); return; }
         var rows = (r && Array.isArray(r.rows)) ? r.rows : [];
-        cur = { rows: rows };
-        if (!rows.length) {
-          $('#r-out').innerHTML = '<div class="note">مفيش بيانات في الشهر ده — جرّب شهر تاني.</div>';
+        /* السيرفر بيرجّع صف لكل طالب حتى لو الشهر فاضي (أصفار) — الشهر الفاضي = كل الأرقام صفر */
+        var empty = !rows.length || rows.every(function (x) { return !x.opens && !x.recited && !x.last_open; });
+        cur = { rows: empty ? [] : rows };
+        if (empty) {
+          $('#r-out').innerHTML = '<div class="note">مفيش بيانات في الشهر ده — مفيش فتح ألحان ولا تسميع مسجل.</div>';
           return;
         }
         $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th> <th>المرحلة</th> <th>فتح ألحان (حضور)</th> <th>آخر فتح</th> <th>تسميع</th> <th>المتوسط</th></tr>' +
