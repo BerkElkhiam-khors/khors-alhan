@@ -1,20 +1,85 @@
-/* قفل الموقع: نخزّن شاشة القفل عشان تظهر لو النت قطع.
-   النسخة بتتغير مع كل نشر — عشان مفيش نسخة قديمة تفضل شغالة. */
-var V = 'khors-lock-2026-12-27a';
-var LOCK = ['lock.html', 'assets/img/logo-128.webp'];
+/* ============================================================
+   عامل الخدمة (Service Worker) — الموقع يفتح من غير نت
+   - الصفحات: شبكة الأول، ولو مفيش نت بنخدم آخر نسخة متخزنة.
+   - الملفات الثابتة (CSS/JS/الصور): من الكاش الأول وبنجددها في الخلفية.
+   - سيرفر البيانات (Supabase): عمره ما بيتخزن — البيانات لازم تيجي حية،
+     والكتابات وقتها بتروح لطابور الحفظ اللي في الصفحة.
+   ============================================================ */
+'use strict';
+
+var V = 'khors-v1-2026-12-27T03-45';
+var CORE = [
+  './',
+  'index.html',
+  'lock.html',
+  'assets/css/site.css',
+  'assets/js/config.js',
+  'assets/js/app.js',
+  'assets/js/cloud.js',
+  'assets/js/data.js',
+  'assets/img/logo-96.webp'
+];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(LOCK); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(
+    caches.open(V).then(function (c) {
+      /* كل ملف لوحده: لو واحد فشل ما نكسرش التثبيت كله */
+      return Promise.all(CORE.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return k === V ? null : caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
 });
+
+function isApi(url) {
+  return /supabase\.co|googleapis|youtube|ytimg|gstatic|google-analytics/i.test(url);
+}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.mode !== 'navigate') return;          /* الصفحات بس */
-  e.respondWith(fetch(req).catch(function () { return caches.match('lock.html'); }));
+  if (req.method !== 'GET') return;
+  var url = req.url;
+  if (isApi(url)) return;                       /* بيانات: شبكة بس */
+  if (url.indexOf(self.location.origin) !== 0) return;
+
+  /* صفحات: شبكة الأول، وبعدين الكاش */
+  if (req.mode === 'navigate' || /\.html?(\?|$)/.test(url)) {
+    e.respondWith(
+      fetch(req).then(function (r) {
+        var copy = r.clone();
+        caches.open(V).then(function (c) { c.put(req, copy); }).catch(function () {});
+        return r;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('index.html').then(function (ix) {
+            return ix || new Response('مفيش نت دلوقتي — افتح الصفحة تاني لما النت يرجع.',
+              { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* ملفات ثابتة: الكاش الأول + تحديث في الخلفية */
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (r) {
+        if (r && r.ok) {
+          var copy = r.clone();
+          caches.open(V).then(function (c) { c.put(req, copy); }).catch(function () {});
+        }
+        return r;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
 });
