@@ -188,6 +188,19 @@
     });
   }
   function me(code) { return rpc('student_me', { p_code: String(code || '') }); }
+  /* نفس student_me، بس بترجّع كمان وقت السيرفر من هيدر الرد.
+     مقارنة التعارض لازم تكون على وقت السيرفر — وقت الجهاز ممكن يكون ورا أو قدام. */
+  function meAt(code) {
+    if (!on()) return Promise.resolve(null);
+    return fetchT(C.url + '/rest/v1/rpc/student_me', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_code: String(code || '') })
+    }).then(function (r) {
+      if (!r.ok) return null;
+      var srv = Date.parse(r.headers.get('date') || '') || 0;
+      var got = Date.now();
+      return r.json().then(function (j) { return { d: j, srv: srv, got: got }; }, function () { return null; });
+    }).catch(function () { return null; });
+  }
   function markOpen(code, hymn) { return rpc('mark_open', { p_code: code, p_hymn: hymn }); }
   function students() { return rpc('admin_students', { p_tcode: getCode() }); }
   function grade(code, hymn, g, cm) {
@@ -239,7 +252,7 @@
     getCode: getCode, memCode: memCode, role: role, isAdmin: isAdmin, lastError: function () { return LAST; },
     setCode: setCode, lock: lock,
     settings: settings, setCourseTotal: setCourseTotal, setDuration: setDuration, lockCfg: lockCfg, setLock: setLock,
-    reg: reg, me: me, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone, setPhoto: setPhoto,
+    reg: reg, me: me, meAt: meAt, markOpen: markOpen, doneList: doneList, setDone: setDone, students: students, grade: grade, block: block, deleteStudent: deleteStudent, findStudent: findStudent, findPhone: findPhone, setPhoto: setPhoto,
     videoUrl: videoUrl, issueTicket: ticket, upload: upload, removeObject: removeObject,
     usage: usage, maxMb: MAX_MB, bucket: BUCKET
   };
