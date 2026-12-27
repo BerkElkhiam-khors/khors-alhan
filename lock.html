@@ -86,10 +86,14 @@
     } catch (e) { return ''; }
   }
 
-  var ended = false;
+  var ended = false, armed = false;
   /* الوعد المكتوب «هيرجع لوحده في الميعاد» لازم يتحقق حتى لو الصفحة مفتوحة:
-     مؤقت للوقت المتبقي + فحص كل دقيقة (التابات اللي في الخلفية بتوقف المؤقتات). */
+     مؤقت للوقت المتبقي + فحص كل دقيقة (التابات اللي في الخلفية بتوقف المؤقتات).
+     مرة واحدة بس: لو اتسلّح بالتاريخ الافتراضي وبعدين بإعداد السيرفر الممدود،
+     المؤقت القديم كان بيفتح الصفحة في ميعاده القديم → lock → index → lock … لفة. */
   function armOpen(until) {
+    if (armed || ended) return;
+    armed = true;
     var t = Date.parse(until || DEFAULT_UNTIL);
     if (!t) return;
     var ms = t - Date.now();
@@ -125,8 +129,9 @@
       .then(function (c) { if (c) applyCfg(c); })
       .catch(function () { clearTimeout(t); });
   }
-  armOpen(DEFAULT_UNTIL);
   fetchCfg();
+  /* لو إعداد السيرفر ما وصلش (نت مقطوع أو بطيء) نسّلّح بالميعاد الافتراضي بعد شوية */
+  setTimeout(function () { armOpen(DEFAULT_UNTIL); }, 4500);
 
   var btn = document.getElementById('adm-btn');
   var form = document.getElementById('adm-form');
