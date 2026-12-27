@@ -499,6 +499,11 @@
       function render() {
         var out = shown(), t = $('#act-t');
         while (t.rows.length > 1) t.deleteRow(1);
+        if (!out.length) {
+          var tr0 = t.insertRow(), c0 = tr0.insertCell();
+          c0.colSpan = 4; c0.style.textAlign = 'center'; c0.style.color = '#6d6457'; c0.style.padding = '18px';
+          c0.textContent = 'مفيش حدث مطابق للفلتر — جرّب كلمة تانية أو فضّي التاريخ';
+        }
         out.forEach(function (r) {
           var tr = t.insertRow();
           tr.insertCell().textContent = fd(r.at);
