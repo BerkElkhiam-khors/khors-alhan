@@ -809,7 +809,9 @@
         }
         var o = list[i++];
         send(o).then(function (r) {
-          if (r === true) { /* اتكتب */ }
+          /* السيرفر بيرجّع أحيانًا jsonb مش true — أي حاجة مش false وليست فاضية = اتكتبت.
+             غير كده الحفظ كان بيفضل في الطابور للأبد ويترفع كل 45 ثانية. */
+          if (r !== false && r != null) { /* اتكتب */ }
           else if (r === false) { rejected++; }
           else {
             o.tries = (o.tries || 0) + 1;
@@ -832,7 +834,7 @@
   function run(o) {
     if (!navigator.onLine) { enqueue(o); return Promise.resolve(null); }
     return send(o).then(function (r) {
-      if (r === true) return true;
+      if (r !== false && r != null) return true;   /* اتحفظ فعلًا — مش لازم يتحفظ على الجهاز كمان */
       if (r === false) { toast('مش مقبول — اتأكد من الكود وحاول تاني'); return false; }
       enqueue(o);
       return null;
