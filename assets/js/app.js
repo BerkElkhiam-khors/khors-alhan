@@ -791,6 +791,27 @@
   }
 
   var flushing = false;
+  var QMAX = 200;
+
+  /* جلسة المعلم سارية؟ (لو انتهت، مش هنرمي تعديلاته — بنحتفظ بيها ونطلب دخول تاني) */
+  function sessionOk() {
+    var C = window.KHCloud;
+    if (!C || !C.on() || !C.getCode()) return Promise.resolve(false);
+    if (!C.resume) return Promise.resolve(true);
+    return C.resume().then(function (r) { return !!(r && r.ok); }, function () { return false; });
+  }
+  /* سجل محلي لأي حفظ اترمي فعلاً وليه — بيتعرض في لوحة الأدمن */
+  function noteDrop(o, why) {
+    try {
+      var d = get('khors.dropped.v1', []);
+      if (!Array.isArray(d)) d = [];
+      d.push({ k: o.k, p: o.p, why: why || 'مرفوض', at: Date.now() });
+      while (d.length > 50) d.shift();
+      set('khors.dropped.v1', d);
+    } catch (e) {}
+  }
+  window.KHdropped = function () { return get('khors.dropped.v1', []); };
+
   function flush(manual) {
     if (flushing) return Promise.resolve(false);
     var list = q();
@@ -799,6 +820,18 @@
       if (manual) toast('مفيش نت دلوقتي — الحفظ محفوظ وهيرفع لوحده أول ما النت يرجع');
       return Promise.resolve(false);
     }
+    var hasTeacherOps = list.some(function (o) { return o.k === 'grade'; });
+    if (hasTeacherOps) {
+      return sessionOk().then(function (ok) {
+        if (ok) return doFlush(list, manual);
+        toast('جلسة الدخول انتهت — ادخل تاني والتعديلات المحفوظة هترفع لوحدها');
+        return false;
+      });
+    }
+    return doFlush(list, manual);
+  }
+
+  function doFlush(list, manual) {
     flushing = true;
     var kept = [], rejected = 0, i = 0;
     return new Promise(function (resolve) {
@@ -816,7 +849,7 @@
           /* السيرفر بيرجّع أحيانًا jsonb مش true — أي حاجة مش false وليست فاضية = اتكتبت.
              غير كده الحفظ كان بيفضل في الطابور للأبد ويترفع كل 45 ثانية. */
           if (r !== false && r != null) { /* اتكتب */ }
-          else if (r === false) { rejected++; }
+          else if (r === false) { rejected++; noteDrop(o, 'رفضه الموقع'); }
           else {
             o.tries = (o.tries || 0) + 1;
             kept.push(o);
@@ -831,7 +864,13 @@
   function enqueue(o) {
     var list = q(), k = key(o), hit = false;
     for (var i = 0; i < list.length; i++) if (key(list[i]) === k) { list[i] = o; hit = true; }
-    if (!hit) list.push(o);
+    if (!hit) {
+      if (list.length >= QMAX) {
+        toast('الحفظ على الجهاز بقى مليان — وصّل النت عشان اللي متسجل يترفع الأول');
+        return;
+      }
+      list.push(o);
+    }
     qsave(list);
   }
 
