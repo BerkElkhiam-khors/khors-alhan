@@ -532,6 +532,9 @@ input.file-hidden,.file-hidden{position:absolute;width:1px;height:1px;padding:0;
 .hrow .acts{flex:none;display:flex;gap:6px;flex-wrap:wrap}
 .st-code{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;color:var(--muted)}
 .st-code span{font-weight:800;color:var(--navy);letter-spacing:.6px;font-size:12px}
+.code-line .reveal{margin-inline-start:8px;border:1px solid var(--line);background:#fff;color:var(--wine);
+  font-family:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:0 10px;min-height:40px;cursor:pointer}
+.code-line .reveal:active{background:var(--paper)}
 .mini-copy{border:1px solid var(--line);background:#fff;color:var(--wine);font-family:inherit;font-size:11px;
   font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;line-height:1.7;min-height:26px}
 .mini-copy:active{background:var(--paper)}
