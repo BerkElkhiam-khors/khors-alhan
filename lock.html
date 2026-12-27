@@ -23,14 +23,25 @@
   .when .nw{white-space:nowrap}
   .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
   .adm{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
-  .adm-btn{background:none;border:0;color:#8a8172;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:8px 10px;min-height:40px}
-  .adm-form{display:none;margin-top:10px}
+  .adm-btn{background:#fff;border:1.5px solid #cfc3ab;color:#4a4136;font:inherit;font-size:13.5px;font-weight:800;
+    border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
+  .adm-btn:hover{border-color:#8a6d2f;color:#3a3229}
+  .adm-form{display:none;margin-top:12px;text-align:start}
   .adm-form.on{display:block}
-  .adm-form label{display:block;font-size:12.5px;font-weight:700;color:#6d6457;margin-bottom:6px}
-  .adm-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:18px;
-    text-align:center;direction:ltr;letter-spacing:4px;background:#fff}
-  .adm-form button{margin-top:10px;width:100%;padding:12px;border-radius:12px;border:0;background:var(--wine);color:#fff;
-    font:inherit;font-weight:800;cursor:pointer}
+  .adm-form label{display:block;font-size:12.5px;font-weight:800;color:#4a4136;margin-bottom:6px}
+  .adm-row{display:flex;gap:8px}
+  .adm-form input{flex:1;min-width:0;padding:12px;border:1.5px solid #cfc3ab;border-radius:12px;font:inherit;font-size:18px;
+    text-align:center;direction:ltr;letter-spacing:4px;background:#fff;color:#2b2721}
+  .adm-form input:focus{outline:3px solid #b08a3e;outline-offset:1px;border-color:#8a6d2f}
+  .adm-eye{flex:0 0 auto;min-width:68px;min-height:44px;padding:0 12px;border:1.5px solid #cfc3ab;border-radius:12px;
+    background:#fdfaf3;color:#4a4136;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .adm-acts{display:flex;gap:8px;margin-top:10px}
+  .adm-form #adm-go{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--wine);background:var(--wine);
+    color:#fff;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+  .adm-cancel{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #cfc3ab;
+    background:#fff;color:#4a4136;font:inherit;font-weight:800;cursor:pointer}
+  .adm-btn:focus-visible,.adm-eye:focus-visible,.adm-cancel:focus-visible,.adm-form #adm-go:focus-visible{
+    outline:3px solid #b08a3e;outline-offset:2px}
   .err{display:none;color:#a3273b;font-size:12.5px;font-weight:700;margin-top:8px}
   .err.on{display:block}
   .foot{margin-top:16px;font-size:11.5px;color:#8a8172}
@@ -45,11 +56,17 @@
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
-    <button class="adm-btn" id="adm-btn" type="button">دخول المعلم</button>
+    <button class="adm-btn" id="adm-btn" type="button" aria-expanded="false" aria-controls="adm-form">دخول المعلم</button>
     <form class="adm-form" id="adm-form" autocomplete="off">
       <label for="adm-code">كود المعلم / الأدمن</label>
-      <input id="adm-code" type="password" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="40">
-      <button type="submit" id="adm-go">دخول</button>
+      <div class="adm-row">
+        <input id="adm-code" type="password" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="40">
+        <button type="button" class="adm-eye" id="adm-eye" aria-pressed="false">اظهار</button>
+      </div>
+      <div class="adm-acts">
+        <button type="submit" id="adm-go">دخول</button>
+        <button type="button" class="adm-cancel" id="adm-cancel">إلغاء</button>
+      </div>
       <div class="err" id="adm-err"></div>
     </form>
   </div>
@@ -150,9 +167,27 @@
   var go = document.getElementById('adm-go');
   var inp = document.getElementById('adm-code');
 
-  btn.addEventListener('click', function () {
-    form.classList.toggle('on');
-    if (form.classList.contains('on')) setTimeout(function () { inp.focus(); }, 60);
+  var eye = document.getElementById('adm-eye');
+  var cancel = document.getElementById('adm-cancel');
+  function openForm(open) {
+    form.classList.toggle('on', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setTimeout(function () { inp.focus(); }, 60);
+  }
+  btn.addEventListener('click', function () { openForm(!form.classList.contains('on')); });
+  /* إظهار/إخفاء الكود — نفس اللي في خانة الطالب */
+  eye.addEventListener('click', function () {
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    eye.textContent = show ? 'اخفاء' : 'اظهار';
+    eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+    inp.focus();
+  });
+  /* إلغاء: نقفل الفورم ونفضّي الخانة ونرجّع التركيز للزرار */
+  cancel.addEventListener('click', function () {
+    inp.value = ''; err.classList.remove('on');
+    if (inp.type === 'text') { inp.type = 'password'; eye.textContent = 'اظهار'; eye.setAttribute('aria-pressed','false'); }
+    openForm(false); btn.focus();
   });
 
   function fail(msg) { err.textContent = msg; err.classList.add('on'); go.disabled = false; go.textContent = 'دخول'; }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="khlk">
 <head>
 <base href="/khors-alhan/">
 <meta charset="utf-8">
@@ -8,14 +8,46 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>مش موجود — شمامسة كنيسة العذراء مريم برك الخيام</title>
+<script>/* قفل الموقع — بيقرا آخر إعداد محفوظ على الجهاز؛ لو مفيش إعداد، مقفول افتراضيًا */
+(function(){try{
+  var c=null; try{c=JSON.parse(localStorage.getItem('khors.lockcfg.v1')||'null');}catch(e){}
+  var on = (c && typeof c.on==='boolean') ? c.on : true;
+  var until = (c && c.until) ? Date.parse(c.until) : Date.parse('2027-01-09T00:00:00+02:00');
+  if(!on || Date.now()>=until || localStorage.getItem('khors.lock.v1')) {
+    document.documentElement.classList.remove('khlk');
+    return;
+  }
+  location.replace('lock.html');
+}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/khors-alhan/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/khors-alhan/assets/img/favicon-96.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/khors-alhan/assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="/khors-alhan/assets/img/favicon-180.png">
 <link rel="preload" as="font" type="font/woff2" href="/khors-alhan/assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="/khors-alhan/assets/css/site.css">
+<style>/* قفل بدون جافاسكريبت: المحتوى مخفي من الـHTML نفسه، وشاشة القفل ثابتة */
+html.khlk main{display:none!important}
+html.khlk #khlk{display:flex!important}
+#khlk{display:none;position:fixed;inset:0;z-index:9999;background:#f8f4ea;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#2b2721}
+#khlk .kb{max-width:520px;background:#fffdf8;border:1px solid #e8dfcc;border-radius:22px;padding:24px 20px;box-shadow:0 18px 44px rgba(80,60,20,.10)}
+#khlk h2{margin:0 0 10px;font-size:19px;color:#16233f;line-height:1.5}
+#khlk p{margin:10px 0 0;font-size:16px;font-weight:700;line-height:1.95}
+#khlk .kw{font-size:13px;font-weight:700;color:#16233f;white-space:nowrap}
+#khlk a{display:inline-block;margin-top:14px;color:#7a2130;font-weight:800;text-decoration:underline;font-size:13px;padding:8px}
+/* 404: الفقرة تتوسّط مع العنوان والزرار، والهيدر ياخد مساحة عشان إطار التركيز ما يتقصّش */
+main.wrap{padding-block:12px 28px}
+main .hero .lead{margin-inline:auto}
+main .hero .cta-row{margin-top:22px}
+</style>
 </head>
 <body data-page="course">
+<div id="khlk"><div class="kb">
+  <h2>الموقع مقفول مؤقتًا</h2>
+  <p>🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</p>
+  <p class="kw">هيفتح تاني السبت 9 يناير 2027 الساعة 12:00 ص</p>
+  <a href="lock.html">دخول المعلم</a>
+</div></div>
+
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
 <!-- سبلاش: اللوجو بيظهر مرة واحدة أول ما تفتح الموقع (مش مع كل تنقّل) -->
 <style>
