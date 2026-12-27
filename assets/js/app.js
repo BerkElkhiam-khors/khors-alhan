@@ -798,13 +798,22 @@
   function newerOnServer(o) {
     if (!o || o.k !== 'grade' || !o.at) return Promise.resolve(false);
     var C = window.KHCloud;
-    if (!C || !C.on() || !C.me) return Promise.resolve(false);
+    if (!C || !C.on() || !C.meAt) return Promise.resolve(false);
     var hymn = o.p && o.p.hymn;
-    return C.me(o.p && o.p.code).then(function (d) {
-      var gs = (d && d.grades) || [];
+    /* المدة اللي عدّت من وقت التعديل — من ساعة الجهاز نفسها، فمش متأثرة بفرق الساعة
+       بين الجهاز والسيرفر (لو ساعة الجهاز ورا، الفرق بين اللحظتين لسه صح). */
+    var age = Date.now() - Number(o.at || 0);
+    if (!(age >= 0)) age = 0;
+    return C.meAt(o.p && o.p.code).then(function (res) {
+      /* من غير وقت سيرفر ما نرميش أي حاجة — الحفظ يترفع عادي */
+      if (!res || !res.srv) return false;
+      var lag = res.got ? Math.max(0, Date.now() - res.got) : 0;
+      var mineOnServer = res.srv - age - lag;
+      var gs = (res.d && res.d.grades) || [];
       for (var j = 0; j < gs.length; j++) {
         if (gs[j] && String(gs[j].hymn) === String(hymn)) {
-          return (Date.parse(gs[j].at) || 0) > Number(o.at || 0);
+          /* هامش ٢ ثانية في الاتجاه الآمن: نرمي بس لو الأحدث على السيرفر أحدث بفارق واضح */
+          return (Date.parse(gs[j].at) || 0) > mineOnServer + 2000;
         }
       }
       return false;
