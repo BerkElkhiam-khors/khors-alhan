@@ -7,7 +7,7 @@
    ============================================================ */
 'use strict';
 
-var V = 'khors-v1-2026-12-27T21-40';
+var V = 'khors-v1-2026-12-27T21-50';
 var CORE = [
   './',
   'index.html',
@@ -64,7 +64,9 @@ self.addEventListener('fetch', function (e) {
         caches.open(V).then(function (c) { c.put(req, copy); }).catch(function () {});
         return r;
       }).catch(function () {
-        return caches.match(req).then(function (hit) {
+        /* الروابط فيها باراميتر (hymn.html?h=…) — المطابقة من غير الباراميتر،
+           وإلا الصفحة اللي اتخزنت كـ hymn.html ما تتلاقاش والطالب يشوف index. */
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
           return hit || caches.match('index.html').then(function (ix) {
             return ix || new Response('مفيش نت دلوقتي — افتح الصفحة تاني لما النت يرجع.',
               { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
