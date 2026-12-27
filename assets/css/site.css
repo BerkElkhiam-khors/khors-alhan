@@ -403,6 +403,8 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 /* الساتر بيغطي اسم الفيديو والقناة (لينكات خروج ليوتيوب) في الناحية الشمال،
    وبيسيب أزرار يوتيوب اللي على اليمين (الإعدادات والترجمة) وشريط التحكم كله تحت. */
 .yt-shield.top{top:0;left:0;right:130px;height:52px}
+.verr-actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.verr-actions .btn{min-height:40px}
 .vmissing{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:#e8dfc9;padding:22px;
   background:radial-gradient(120% 120% at 70% 8%,#1d2b45,#0b111c)}
 .vmissing b{display:block;font-size:15px;margin-bottom:6px}
