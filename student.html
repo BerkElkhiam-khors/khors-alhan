@@ -174,8 +174,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (PHOTO_API) KH.$('#ph-btn').style.display = '';
 
     KH.$('#hello').textContent = 'أهلاً ' + st.name;
+    /* الكود مخفي افتراضيًا — اللي واقف جنبك مايشوفهوش، وصاحبه بيفتحه بزرار */
     KH.$('#sub').innerHTML = KH.esc(st.stage) + ' · صفحتك انت بس اللي بتشوفها' +
-      '<span class="code-line">كود الدخول: <b dir="ltr">' + KH.esc(st.code) + '</b></span>';
+      '<span class="code-line">كود الدخول: <b dir="ltr" id="mycode" data-c="' + KH.esc(st.code) + '">••••••</b>' +
+      '<button type="button" class="reveal" id="mycode-t" aria-label="اظهر الكود">اظهر</button></span>';
     if (st.photo) KH.$('#avatar').innerHTML = '<img src="' + KH.esc(st.photo) + '" alt="" onerror="this.parentNode.textContent=\'صورة\'">';
 
     var opened = KH.store.openedBy(st.code);
@@ -363,6 +365,17 @@ document.addEventListener('DOMContentLoaded', function () {
       img.src = rd.result;
     };
     rd.readAsDataURL(f);
+  });
+
+  /* زرار «اظهر/اخفي» كود الدخول — مربوط مرة واحدة على الصفحة كلها */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#mycode-t') : null;
+    if (!b) return;
+    var el = document.getElementById('mycode'); if (!el) return;
+    var hidden = el.textContent.indexOf('\u2022') >= 0;
+    el.textContent = hidden ? (el.getAttribute('data-c') || '') : '\u2022\u2022\u2022\u2022\u2022\u2022';
+    b.textContent = hidden ? 'اخفي' : 'اظهر';
+    b.setAttribute('aria-label', hidden ? 'اخفي الكود' : 'اظهر الكود');
   });
 
   KH.$('#logout').addEventListener('click', function () {
