@@ -23,7 +23,7 @@
   .when .nw{white-space:nowrap}
   .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
   .adm{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
-  .adm-btn{background:none;border:0;color:#8a8172;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:8px 10px}
+  .adm-btn{background:none;border:0;color:#8a8172;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:8px 10px;min-height:40px}
   .adm-form{display:none;margin-top:10px}
   .adm-form.on{display:block}
   .adm-form label{display:block;font-size:12.5px;font-weight:700;color:#6d6457;margin-bottom:6px}
@@ -88,6 +88,16 @@
   }
 
   var ended = false;
+  /* الوعد المكتوب «هيرجع لوحده في الميعاد» لازم يتحقق حتى لو الصفحة مفتوحة:
+     مؤقت للوقت المتبقي + فحص كل دقيقة (التابات اللي في الخلفية بتوقف المؤقتات). */
+  function armOpen(until) {
+    var t = Date.parse(until || DEFAULT_UNTIL);
+    if (!t) return;
+    var ms = t - Date.now();
+    if (ms <= 0) { ended = true; location.replace('index.html'); return; }
+    if (ms < 2147483000) setTimeout(function () { location.replace('index.html'); }, ms + 1500);
+    setInterval(function () { if (Date.now() >= t) location.replace('index.html'); }, 60000);
+  }
   function applyCfg(c) {
     if (!c) return;
     /* بنسجّل الإعداد على الجهاز قبل أي تحويل — الحراسة في الصفحات التانية
@@ -98,7 +108,8 @@
     if (c.text) document.getElementById('msg').textContent = c.text;
     var w = fmtWhen(until);
     if (w) document.getElementById('when').innerHTML = w;
-    if (Date.now() >= Date.parse(until)) { ended = true; location.replace('index.html'); }
+    if (Date.now() >= Date.parse(until)) { ended = true; location.replace('index.html'); return; }
+    armOpen(until);
   }
 
   /* إعداد القفل من السيرفر — لو النت قطع بنكمل بالإعداد الافتراضي */
@@ -115,6 +126,7 @@
       .then(function (c) { if (c) applyCfg(c); })
       .catch(function () { clearTimeout(t); });
   }
+  armOpen(DEFAULT_UNTIL);
   fetchCfg();
 
   var btn = document.getElementById('adm-btn');
