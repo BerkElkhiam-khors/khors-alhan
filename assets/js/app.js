@@ -527,7 +527,7 @@
       function paint(o) {
         if (!o || !o.versionName) return;
         /* الرقم لاتيني — بنعزله LTR عشان ما ينعكسش في RTL */
-        el.innerHTML = 'النسخة&nbsp;<span dir="ltr" style="unicode-bidi:isolate;display:inline-block;margin-inline-start:2px">' +
+        el.innerHTML = 'النسخة <span dir="ltr" style="unicode-bidi:isolate;display:inline-block">' +
           esc(o.versionName) + ' (' + esc(o.versionCode) + ')</span>';
       }
       var cached = null;
