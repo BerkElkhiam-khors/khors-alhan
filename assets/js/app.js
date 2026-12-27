@@ -849,4 +849,16 @@
     if (q().length) setTimeout(function () { flush(false); }, 1200);
   });
   setInterval(function () { if (q().length && navigator.onLine) flush(false); }, 45000);
+
+  /* ---------- عامل الخدمة: الموقع يفتح من غير نت ----------
+     بيتسجل مرة واحدة، وبيخدم الصفحات من الكاش لو النت قطع.
+     بيانات Supabase عمرها ما بتتخزن — القراءة والكتابة بيفضلوا شبكة/طابور. */
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+  } catch (e) {}
+
 })();
