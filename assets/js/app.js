@@ -909,9 +909,37 @@
      بيتسجل مرة واحدة، وبيخدم الصفحات من الكاش لو النت قطع.
      بيانات Supabase عمرها ما بتتخزن — القراءة والكتابة بيفضلوا شبكة/طابور. */
   try {
+    /* شريط «فيه تحديث»: العامل الجديد بياخد السيطرة على الصفحة المفتوحة،
+       فبدل ما المستخدم يفضل على نسخة قديمة لحد ما يقفل كل حاجة، نعرضله زرار تحديث. */
+    function showUpdateBar() {
+      if (document.getElementById('kh-upd')) return;
+      var bar = document.createElement('div');
+      bar.id = 'kh-upd';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;inset-inline:12px;bottom:12px;z-index:9998;display:flex;gap:10px;' +
+        'align-items:center;justify-content:space-between;background:#fffdf8;border:1px solid #e8dfcc;' +
+        'border-radius:14px;padding:10px 14px;box-shadow:0 12px 30px rgba(80,60,20,.18);' +
+        'font:inherit;font-size:13.5px;font-weight:800;color:#2b2721';
+      var t = document.createElement('span');
+      t.textContent = 'فيه نسخة جديدة من الموقع';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'تحديث';
+      b.style.cssText = 'min-height:44px;min-width:76px;padding:0 16px;border-radius:12px;border:1.5px solid #7a2130;' +
+        'background:#7a2130;color:#fff;font:inherit;font-weight:800;cursor:pointer';
+      b.onclick = function () { location.reload(); };
+      bar.appendChild(t); bar.appendChild(b);
+      document.body.appendChild(bar);
+    }
+
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {
+        var hadCtrl = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadCtrl) return;          /* أول تثبيت مش تحديث */
+          showUpdateBar();
+        });
       });
     }
   } catch (e) {}
