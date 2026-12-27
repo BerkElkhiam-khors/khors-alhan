@@ -207,7 +207,7 @@
   /* في حساب بنفس رقم الموبايل؟ true / false، أو null لو الدالة مش متاحة */
   /* تغيير صورة الطالب — محتاجة دالة student_set_photo على السيرفر */
   function setPhoto(code, photo) {
-    return rpc('student_set_photo', { p_code: String(code || ''), p_photo: String(photo || '') });
+    return rpc('student_set_photo2', { p_code: String(code || ''), p_photo: String(photo || '') });
   }
 
   function findPhone(phone) {
