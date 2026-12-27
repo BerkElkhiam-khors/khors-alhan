@@ -465,6 +465,16 @@
           '<button class="btn small primary" id="act-dl" type="button">نزّل المعروض (CSV)</button>' +
           '<span class="act-count" id="act-count"></span>' +
         '</div>' +
+        (function () {
+          var d = (window.KHdropped ? window.KHdropped() : []) || [];
+          if (!d.length) return '';
+          var names = { grade: 'درجة', done: 'خلصت اللحن', open: 'فتح لحن' };
+          var last = d.slice(-3).reverse().map(function (x) {
+            var t = new Date(x.at || 0);
+            return KH.ar(t.getDate()) + '/' + KH.ar(t.getMonth() + 1) + ' — ' + (names[x.k] || 'حفظ') + ' (' + (x.why || 'مرفوض') + ')';
+          }).join(' · ');
+          return '<div class="note" style="background:#fff4f4;border-color:#f0d6d6">فيه ' + KH.ar(d.length) + ' حفظ اترمى وما اترفعش: ' + last + '</div>';
+        })() +
         '<div class="note" style="margin-top:0">الزرار بينزّل اللي ظاهر بعد الفلترة بس — لو عايز كل حاجة، فضّي البحث والتاريخ.</div>' +
         '<div class="tw"><table class="mt" id="act-t"><tr><th>الوقت</th> <th>الحدث</th> <th>مين</th> <th>تفاصيل</th></tr></table></div>';
 
