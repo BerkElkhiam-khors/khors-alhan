@@ -43,6 +43,12 @@
 #splash.out{opacity:0;pointer-events:none}
 @keyframes khSplash{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @keyframes khSplashTxt{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* على الموبايل: أزرار الجداول (⬆ ⬇ تعديل حذف) كانت ٣٠×٣٤px — صغيرة للأصابع،
+   و«حذف» جنبها. بنكبّرها لـ٤٠px على الأقل تحت ٧٦٠px. */
+@media (max-width:760px){
+  .mt button{min-height:40px;min-width:40px;padding:8px 10px;font-size:12.5px}
+  .mt .bx{gap:6px}
+}
 @media (prefers-reduced-motion: reduce){
   #splash,#splash img,#splash .sp-t{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
 }
