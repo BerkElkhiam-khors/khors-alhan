@@ -204,7 +204,7 @@ footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px;font-size:12.5px;color:var(--muted);font-weight:700}
 .facts span{display:inline-flex;align-items:center;gap:7px}
 .facts svg{width:16px;height:16px;flex:0 0 auto;color:var(--gold)}
-.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);margin-top:16px;padding:4px 0}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);margin-top:12px;padding:10px 2px;min-height:44px}
 .back:hover{color:var(--wine)}
 
 /* ---------- صورة الكورس (هيرو) ---------- */
