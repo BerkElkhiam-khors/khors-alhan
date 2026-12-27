@@ -121,7 +121,7 @@ html.khlk #khlk{display:flex!important}
             style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain"></video>
           <div class="yt-shield top"></div>
         </div>
-        <div class="vmissing" id="yterr" style="display:none"><div><b id="yterr-t"></b><span id="yterr-s"></span></div></div>
+        <div class="vmissing" id="yterr" style="display:none"><div><b id="yterr-t"></b><span id="yterr-s"></span><div class="verr-actions"><button type="button" class="btn small ghost" id="yt-retry">جرّب تاني</button><a class="btn small ghost" id="yt-open" href="#" target="_blank" rel="noopener" style="display:none">افتح على يوتيوب</a></div></div></div>
         <div class="vmissing" id="vmissing" style="display:none">
           <div>
             <b>الفيديو لسه ما اترفعش</b>
@@ -514,6 +514,12 @@ document.addEventListener('DOMContentLoaded', function () {
       KH.$('#yterr-t').textContent = t;
       KH.$('#yterr-s').textContent = d;
       KH.$('#yterr').style.display = 'grid';
+      /* زرار «افتح على يوتيوب» — لو صاحب الفيديو مانع التضمين، الطالب يلاقي طريق بديل */
+      var op = KH.$('#yt-open');
+      if (op) {
+        if (ytId) { op.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(ytId); op.style.display = ''; }
+        else { op.style.display = 'none'; }
+      }
       if (code !== 'slow' && code !== 'vslow') KH.$('#ytbox').style.display = 'none';
     }
 
@@ -581,6 +587,10 @@ document.addEventListener('DOMContentLoaded', function () {
          قبل كده الصفحة كانت بتحمّل سكربت يوتيوب والإطار على كل لحن — ده كان
          تقيل جدًا على نت ضعيف، ومع وضع «بدون نت» كان بيفضل يستنى. */
       window.onYouTubeIframeAPIReady = bootPlayer;
+
+      /* «جرّب تاني»: يرجع الصفحة من الأول وبيحاول يشغّل الفيديو تاني */
+      var rt = KH.$('#yt-retry');
+      if (rt) rt.addEventListener('click', function () { location.reload(); });
       var ytLoaded = false, wantPlay = false;
 
       function loadYT() {

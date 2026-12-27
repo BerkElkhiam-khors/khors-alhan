@@ -87,7 +87,7 @@
     </form>
     <div class="banner wine" id="offline-note" style="display:none">
       <span>🔒</span>
-      <div><b>لوحة المعلم محتاجة اتصال بالسيرفر.</b> الكود بيتأكد منه السيرفر،
+      <div><b>لوحة المعلم محتاجة نت.</b> الكود بيتأكد منه الموقع نفسه،
         ومن غير اتصال مفيش طريقة آمنة تفتح اللوحة. اتأكد من النت وحدّث الصفحة.</div>
     </div>
   </section>
@@ -131,7 +131,7 @@
     </div>
     <div id="tag-box"></div>
     <div class="note" id="space-note" style="display:none"></div>
-    <div class="note">الألحان دي محفوظة على السيرفر، وبتظهر لكل الطلبة على أي جهاز.</div>
+    <div class="note">الألحان دي محفوظة على الموقع، وبتظهر لكل الطلبة على أي جهاز.</div>
 
     <div class="cta-row">
       <button class="btn ghost" id="logout">تسجيل خروج</button>
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function bad(msg) { errEl.textContent = msg || 'الكود غلط.'; KH.$('#f-gate').classList.add('err'); }
     var wait = lockWait();
     if (wait > 0) { bad('استنى ' + KH.ar(Math.ceil(wait / 1000)) + ' ثانية وجرّب تاني.'); return; }
-    if (!CLOUD) { bad('لوحة المعلم محتاجة اتصال بالسيرفر.'); return; }
+    if (!CLOUD) { bad('لوحة المعلم محتاجة نت.'); return; }
     // السيرفر هو اللي بيتأكد من الكود — مفيش كود مخزّن في الموقع نفسه
           window.KHCloud.check(v).then(function (ok) {
       if (ok === true) {
@@ -350,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       var e = (window.KHCloud.lastError && window.KHCloud.lastError()) || {};
       if (e.locked) { bad(e.error || 'محاولات كتير — استنى شوية وجرّب تاني.'); return; }
-      if (!e.error || e.error.indexOf('مفيش') === 0) { bad(e.error || 'مفيش اتصال بالسيرفر، جرّب تاني.'); return; }
+      if (!e.error || e.error.indexOf('مفيش') === 0) { bad(e.error || 'مفيش نت، جرّب تاني.'); return; }
       var s = lockFail();
       var left = (e.left != null && e.left > 0) ? (' فاضل ' + KH.ar(e.left) + ' محاولات.') : '';
       bad((s > 0 ? ('الكود غلط. استنى ' + KH.ar(s) + ' ثانية وجرّب تاني.') : 'الكود غلط، جرّب تاني.') + left);
@@ -693,7 +693,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ---------- رفع فيديو جديد ---------- */
     if (vmode === 'up' && chosenFile) {
-      if (!window.KHCloud || !window.KHCloud.on()) { bad('مفيش اتصال بالسيرفر — الفيديو ماترفعش.', '#f-up'); return; }
+      if (!window.KHCloud || !window.KHCloud.on()) { bad('مفيش نت — الفيديو ماترفعش.', '#f-up'); return; }
       var file = chosenFile, oldVid = pendingVid;
       var saveBtn = KH.$('#hm-save');
       saveBtn.disabled = true;
@@ -703,7 +703,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!t || !t.path) {
           saveBtn.disabled = false;
           KH.$('#hm-bar').style.display = 'none';
-          bad('السيرفر رفض الرفع — الكود مش مقبول أو مفيش نت. اطلع وادخل تاني وجرّب.', '#f-up');
+          bad('الموقع رفض الرفع — الكود مش مقبول أو مفيش نت. اطلع وادخل تاني وجرّب.', '#f-up');
           return;
         }
         window.KHCloud.upload(t.path, file, function (pct) {
@@ -875,7 +875,7 @@ document.addEventListener('DOMContentLoaded', function () {
             cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
             var data = cv.toDataURL('image/jpeg', 0.8);
-            if (!(window.KHCloud && KHCloud.setPhoto)) { KH.toast('تغيير الصورة محتاج تفعيل من السيرفر'); return; }
+            if (!(window.KHCloud && KHCloud.setPhoto)) { KH.toast('تغيير الصورة محتاج نت'); return; }
             KHCloud.setPhoto(current.code, data).then(function (res) {
               if (!res || !res.ok) { KH.toast((res && res.error) || 'الصورة ما اتحفظتش — جرّب تاني'); return; }
               current.photo = data;
@@ -935,7 +935,7 @@ document.addEventListener('DOMContentLoaded', function () {
     del.textContent = 'حذف الحساب';
     del.onclick = function (e) {
       e.stopPropagation();
-      if (!window.confirm('حذف حساب ' + s.name + ' نهائياً؟\n\nهيتمسح من السيرفر:\n— بياناته وكود دخوله\n— كل درجاته وتعليقاتك عليها\n— كل تسميعاته\n\nمفيش تراجع بعد الحذف.')) return;
+      if (!window.confirm('حذف حساب ' + s.name + ' نهائياً؟\n\nهيتمسح من الموقع:\n— بياناته وكود دخوله\n— كل درجاته وتعليقاتك عليها\n— كل تسميعاته\n\nمفيش تراجع بعد الحذف.')) return;
       del.disabled = true; del.textContent = 'بيتحذف…';
       window.KHCloud.deleteStudent(s.code).then(function (ok) {
         del.disabled = false; del.textContent = 'حذف الحساب';
@@ -1046,7 +1046,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Array.isArray(rows)) { KH.store.applyAll(rows); doIt(); return; }
         /* السيرفر ماردش: منعملش ملف بيسكات من نسخة قديمة ونقول «اتنزّل» —
            بنقول الحقيقة للمعلم الأول */
-        KH.toast('مش قادرين نجيب آخر نسخة من السيرفر — الملف هيتعمل من آخر نسخة محفوظة على الجهاز');
+        KH.toast('مش قادرين نجيب آخر نسخة من الموقع — الملف هيتعمل من آخر نسخة محفوظة على الجهاز');
         doIt();
       });
       return;
@@ -1106,7 +1106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var okN = n - bad - queued;
         var msg = 'اتحفظت ' + KH.ar(okN) + ' من ' + KH.ar(n) + ' درجة';
         if (queued) msg += ' — ' + KH.ar(queued) + ' مستنية النت وهترفع لوحدها';
-        if (bad) msg += ' — ' + KH.ar(bad) + ' اترفضت من السيرفر';
+        if (bad) msg += ' — ' + KH.ar(bad) + ' اترفضت من الموقع';
         KH.toast(msg);
         loadStudents();
       });

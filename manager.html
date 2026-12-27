@@ -191,7 +191,7 @@
     function unlock(code) {
       return rpc('admin_unlock', { p_pass: code, p_device: DEV }).then(function (r) {
         if (r && r.ok && r.token) { ATOK = r.token; openPanel(); return; }
-        if (!r) { gerr('#f-g1', 'مفيش اتصال بالسيرفر — اتأكد من النت وجرّب تاني.'); return; }
+        if (!r) { gerr('#f-g1', 'مفيش نت — اتأكد من الاتصال وجرّب تاني.'); return; }
         gerr('#f-g1', r.error || 'الكود غلط.');
       });
     }
@@ -233,7 +233,7 @@
       if (!Array.isArray(rows)) {
         /* قبل كده كان بيسيب الشاشة على «بيحمّل…» للأبد مع توست بيختفي */
         KH.toast('مش قادر أجيب البيانات — اتأكد من النت وجرّب تاني');
-        $('#pane').innerHTML = '<div class="note">مش قادر أجيب قايمة الطلبة من السيرفر.<br>' +
+        $('#pane').innerHTML = '<div class="note">مش قادر أجيب قايمة الطلبة من الموقع.<br>' +
           '<button class="btn small" id="p-retry" type="button">جرّب تاني</button></div>';
         var rb = $('#p-retry'); if (rb) rb.onclick = function () { tab('students'); };
         return;
@@ -571,7 +571,7 @@
   }
 
   /* بداية */
-  if (!(window.KHCloud && window.KHCloud.on())) { gate.style.display = 'block'; $('#g-form').style.display = 'none'; $('#g-p').textContent = 'محتاجة اتصال بالسيرفر.'; return; }
+  if (!(window.KHCloud && window.KHCloud.on())) { gate.style.display = 'block'; $('#g-form').style.display = 'none'; $('#g-p').textContent = 'محتاجة نت.'; return; }
   rpc('admin_state').then(function (s) { showGate(!!(s && s.needs_setup)); });
 })();
 </script>
