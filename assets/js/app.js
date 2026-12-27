@@ -575,7 +575,11 @@
       var sc0 = store.session();
       if (sc0) {
         window.KHCloud.me(sc0).then(function (d) {
-          if (!d) { store.purgeLocal(sc0); store.clear(); location.reload(); }
+          if (d) return;
+          /* النت مقطوع ≠ الطالب مش موجود: من غير السطر ده الطالب كان بيتطرد
+             من حسابه أول ما الشبكة تقع، وكان مايقدرش يسجّل «خلصت اللحن» أوفلاين. */
+          if (!navigator.onLine) return;
+          store.purgeLocal(sc0); store.clear(); location.reload();
         });
       }
     }
