@@ -19,7 +19,8 @@
   h1{margin:0 0 6px;font-size:19px;font-weight:800;color:var(--navy);line-height:1.5}
   .msg{margin:14px 0 0;font-size:17px;font-weight:700;color:var(--ink);background:#fdf7e8;border:1px solid #f0e2bf;
     border-radius:16px;padding:14px 14px;line-height:1.95;white-space:pre-line}
-  .when{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--navy)}
+  .when{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--navy);line-height:1.85}
+  .when .nw{white-space:nowrap}
   .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
   .adm{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
   .adm-btn{background:none;border:0;color:#8a8172;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:8px 10px}
@@ -40,7 +41,7 @@
   <img class="mark" src="assets/img/logo-128.webp" alt="" width="74" height="74">
   <h1>الموقع مقفول مؤقتًا</h1>
   <div class="msg" id="msg">🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
-  <p class="when" id="when">هيفتح تاني السبت 9 يناير 2027 الساعة 12:00 ص<br>(أول دقيقة في 9 يناير)</p>
+  <p class="when" id="when"><span class="nw">هيفتح تاني السبت ٩ يناير ٢٠٢٧</span> <span class="nw">الساعة ١٢:٠٠ ص</span><br><span class="nw">(أول دقيقة في ٩ يناير)</span></p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
@@ -76,9 +77,13 @@
       var MO = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو',
                  July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
       var ap = String(g('dayPeriod')).toLowerCase().indexOf('p') >= 0 ? 'م' : 'ص';
-      var day = g('day'), mon = MO[g('month')] || g('month'), yr = g('year');
-      return 'هيفتح تاني ' + (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr +
-        ' الساعة ' + g('hour') + ':' + g('minute') + ' ' + ap + '<br>(أول دقيقة في ' + day + ' ' + mon + ')';
+      var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+      function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+      var day = ar(g('day')), mon = MO[g('month')] || g('month'), yr = ar(g('year'));
+      var hh = ar(g('hour')), mm = ar(g('minute'));
+      return '<span class="nw">هيفتح تاني ' + (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span> ' +
+        '<span class="nw">الساعة ' + hh + ':' + mm + ' ' + ap + '</span>' +
+        '<br><span class="nw">(أول دقيقة في ' + day + ' ' + mon + ')</span>';
     } catch (e) { return ''; }
   }
 

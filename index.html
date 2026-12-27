@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="khlk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,9 +13,10 @@
   var c=null; try{c=JSON.parse(localStorage.getItem('khors.lockcfg.v1')||'null');}catch(e){}
   var on = (c && typeof c.on==='boolean') ? c.on : true;
   var until = (c && c.until) ? Date.parse(c.until) : Date.parse('2027-01-09T00:00:00+02:00');
-  if(!on) return;
-  if(Date.now()>=until) return;
-  if(localStorage.getItem('khors.lock.v1')) return;
+  if(!on || Date.now()>=until || localStorage.getItem('khors.lock.v1')) {
+    document.documentElement.classList.remove('khlk');
+    return;
+  }
   location.replace('lock.html');
 }catch(e){}})();</script>
 <meta property="og:type" content="website">
@@ -34,8 +35,23 @@
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
-</head>
+<style>/* قفل بدون جافاسكريبت: المحتوى مخفي من الـHTML نفسه، وشاشة القفل ثابتة */
+html.khlk main{display:none!important}
+html.khlk #khlk{display:flex!important}
+#khlk{display:none;position:fixed;inset:0;z-index:9999;background:#f8f4ea;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#2b2721}
+#khlk .kb{max-width:520px;background:#fffdf8;border:1px solid #e8dfcc;border-radius:22px;padding:24px 20px;box-shadow:0 18px 44px rgba(80,60,20,.10)}
+#khlk h2{margin:0 0 10px;font-size:19px;color:#16233f;line-height:1.5}
+#khlk p{margin:10px 0 0;font-size:16px;font-weight:700;line-height:1.95}
+#khlk .kw{font-size:13px;font-weight:700;color:#16233f;white-space:nowrap}
+#khlk a{display:inline-block;margin-top:14px;color:#7a2130;font-weight:800;text-decoration:underline;font-size:13px;padding:8px}
+</style></head>
 <body data-page="courses">
+<div id="khlk"><div class="kb">
+  <h2>الموقع مقفول مؤقتًا</h2>
+  <p>🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</p>
+  <p class="kw">هيفتح تاني السبت ٩ يناير ٢٠٢٧ الساعة ١٢:٠٠ ص</p>
+  <a href="lock.html">دخول المعلم</a>
+</div></div>
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
 
 <!-- سبلاش: اللوجو بيظهر مرة واحدة أول ما تفتح الموقع (مش مع كل تنقّل) -->
