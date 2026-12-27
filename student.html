@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
   (function photoProbe() {
     var C = (window.KHORS_CONFIG || {}).cloud || {};
     if (!C.url || !C.key) return;
-    fetch(C.url + '/rest/v1/rpc/student_set_photo', {
+    fetch(C.url + '/rest/v1/rpc/student_set_photo2', {
       method: 'POST',
       headers: { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_code: '', p_photo: '' })
