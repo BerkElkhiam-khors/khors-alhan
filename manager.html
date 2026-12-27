@@ -243,12 +243,12 @@
   }
   function drawStudents(q) {
     var list = STU.filter(function (s) { return !q || (s.name + ' ' + s.code + ' ' + (s.phone || '')).indexOf(q) >= 0; });
-    var h = '<div class="m-tools"><input id="sq" placeholder="دور بالاسم أو الكود أو الموبايل" value="' + esc(q) + '"><button class="btn small" id="sx">تصدير إكسل (CSV)</button><span class="chip">' + STU.length + ' طالب</span></div>' +
+    var h = '<div class="m-tools"><input id="sq" placeholder="دور بالاسم أو الكود أو الموبايل" value="' + esc(q) + '"><button class="btn small" id="sx">تصدير إكسل (CSV)</button><span class="chip">' + (q ? (list.length + ' نتيجة من ' + STU.length) : (STU.length + ' طالب')) + '</span></div>' +
       '<div class="tw"><table class="mt"><tr><th>الاسم</th> <th>المرحلة</th> <th>موبايل</th> <th>الكود</th> <th>فتح</th> <th>درجات</th> <th></th></tr>' +
       list.map(function (s) {
         return '<tr><td>' + esc(s.name) + (s.blocked ? ' <span class="chip wine">محظور</span>' : '') + '</td> <td>' + esc(s.stage || '') + '</td> <td dir="ltr">' + esc(s.phone || '') + '</td> <td dir="ltr">' + esc(s.code) + '</td> <td>' + (s.opens || []).length + '</td> <td>' + (s.grades || []).length + '</td>' +
           '<td><div class="bx" data-c="' + esc(s.code) + '"><button data-a="edit">تعديل</button> <button data-a="blk">' + (s.blocked ? 'فك الحظر' : 'حظر') + '</button> <button class="d" data-a="del">حذف</button></div></td></tr>';
-      }).join('') + '</table></div>';
+      }).join('') + (list.length ? '' : '<tr><td colspan="7" style="text-align:center;color:#6d6457;padding:18px">مفيش طالب مطابق للبحث — جرّب كلمة تانية</td></tr>') + '</table></div>';
     $('#pane').innerHTML = h;
     $('#sq').oninput = function () { var p = this.selectionStart; drawStudents(this.value); var i = $('#sq'); i.focus(); i.setSelectionRange(p, p); };
     $('#sx').onclick = function () {
