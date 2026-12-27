@@ -84,6 +84,7 @@
       .catch(function () { return null; });
   }
 
+
   /* كل الألحان من السيرفر. null = السيرفر مش متاح (نسيب اللي على الجهاز). */
   function list() {
     if (!on()) return Promise.resolve(null);
@@ -98,7 +99,7 @@
     if (String(code || '').length >= 32) return Promise.resolve(false);
     return rpc('teacher_unlock', { p_code: String(code || ''), p_device: devId() }).then(function (r) {
       if (r && r.ok && r.token) { saveTok(r.token, r.role || 'teacher'); LAST = r; return true; }
-      LAST = r || { ok: false, error: 'مفيش اتصال بالسيرفر، جرّب تاني.' };
+      LAST = r || { ok: false, error: 'مفيش نت، جرّب تاني.' };
       return false;
     });
   }

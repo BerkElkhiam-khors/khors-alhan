@@ -285,7 +285,7 @@
     if (!p || !window.KHCloud || !window.KHCloud.on()) return;
     p.then(function (ok) {
       if (ok !== true) {
-        toast(ok === false ? 'الكود مش مقبول، التعديل ماتحفظش. اطلع وادخل تاني' : 'مفيش نت، التعديل ماتحفظش على السيرفر');
+        toast(ok === false ? 'الكود مش مقبول، التعديل ماتحفظش. اطلع وادخل تاني' : 'مفيش نت، التعديل ماتحفظش على الموقع');
       }
       catalog.reload();
     });
@@ -802,7 +802,7 @@
         if (i >= list.length) {
           flushing = false;
           qsave(kept);
-          if (rejected) toast('فيه ' + rejected + ' حفظ اترفض من السيرفر — اتأكد إن كودك صح');
+          if (rejected) toast('فيه ' + rejected + ' حفظ اترفض من الموقع — اتأكد إن كودك صح');
           else if (manual) toast(kept.length ? 'لسه مفيش نت كفاية — هجرّب تاني' : 'كل حاجة اترفعت ✓');
           resolve(true);
           return;
