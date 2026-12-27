@@ -820,15 +820,15 @@
       if (manual) toast('مفيش نت دلوقتي — الحفظ محفوظ وهيرفع لوحده أول ما النت يرجع');
       return Promise.resolve(false);
     }
-    var hasTeacherOps = list.some(function (o) { return o.k === 'grade'; });
-    if (hasTeacherOps) {
-      return sessionOk().then(function (ok) {
-        if (ok) return doFlush(list, manual);
-        toast('جلسة الدخول انتهت — ادخل تاني والتعديلات المحفوظة هترفع لوحدها');
-        return false;
-      });
-    }
     return doFlush(list, manual);
+  }
+
+  /* آخر مرة قلنا للمعلم إن الجلسة انتهت — مانكررش التنبيه كل ٤٥ ثانية */
+  var saidExpiredAt = 0;
+  function sayExpired() {
+    if (Date.now() - saidExpiredAt < 10 * 60 * 1000) return;
+    saidExpiredAt = Date.now();
+    toast('جلسة الدخول انتهت — ادخل تاني والتعديلات المحفوظة هترفع لوحدها');
   }
 
   function doFlush(list, manual) {
@@ -846,15 +846,27 @@
         }
         var o = list[i++];
         send(o).then(function (r) {
-          /* السيرفر بيرجّع أحيانًا jsonb مش true — أي حاجة مش false وليست فاضية = اتكتبت.
-             غير كده الحفظ كان بيفضل في الطابور للأبد ويترفع كل 45 ثانية. */
-          if (r !== false && r != null) { /* اتكتب */ }
-          else if (r === false) { rejected++; noteDrop(o, 'رفضه الموقع'); }
-          else {
-            o.tries = (o.tries || 0) + 1;
-            kept.push(o);
-            if (o.tries === 5) toast('فيه حفظ لسه مش راضي يرفع — اتأكد من النت وسيبه، هيرفع لوحده');
+          /* السيرفر بيرجّع أحيانًا jsonb مش true — أي حاجة مش false وليست فاضية = اتكتبت. */
+          if (r !== false && r != null) { next(); return; }
+          if (r === false) {
+            /* رفض: لو السبب إن جلسة المعلم خلصت، الحفظ يفضل مستني (مش بيترمي).
+               الرفض النهائي بس هو اللي بيترمي وبيتسجل. */
+            sessionOk().then(function (ok) {
+              if (!ok) {
+                kept.push(o);
+                for (var j = i; j < list.length; j++) kept.push(list[j]);
+                i = list.length;
+                sayExpired();
+              } else {
+                rejected++; noteDrop(o, 'رفضه الموقع');
+              }
+              next();
+            }, function () { kept.push(o); next(); });
+            return;
           }
+          o.tries = (o.tries || 0) + 1;
+          kept.push(o);
+          if (o.tries === 5) toast('فيه حفظ لسه مش راضي يرفع — اتأكد من النت وسيبه، هيرفع لوحده');
           next();
         }, function () { o.tries = (o.tries || 0) + 1; kept.push(o); next(); });
       })();
