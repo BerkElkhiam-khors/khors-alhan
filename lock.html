@@ -130,8 +130,15 @@
       .catch(function () { clearTimeout(t); });
   }
   fetchCfg();
-  /* لو إعداد السيرفر ما وصلش (نت مقطوع أو بطيء) نسّلّح بالميعاد الافتراضي بعد شوية */
-  setTimeout(function () { armOpen(DEFAULT_UNTIL); }, 4500);
+  /* لو إعداد السيرفر ما وصلش (نت مقطوع أو بطيء) نسّلّح بآخر إعداد متخزّن على الجهاز
+     — نفس اللي حراسة الصفحات بتقراه — والافتراضي بس لو مفيش حاجة متخزّنة. */
+  setTimeout(function () {
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem('khors.lockcfg.v1') || 'null'); } catch (e) {}
+    var u = (c && c.until) || DEFAULT_UNTIL;
+    if (!armed) { var w = fmtWhen(u); if (w) document.getElementById('when').innerHTML = w; }
+    armOpen(u);
+  }, 4500);
 
   var btn = document.getElementById('adm-btn');
   var form = document.getElementById('adm-form');
