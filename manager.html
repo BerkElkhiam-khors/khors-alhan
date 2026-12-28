@@ -506,7 +506,8 @@
         }
         out.forEach(function (r) {
           var tr = t.insertRow();
-          tr.insertCell().textContent = fd(r.at);
+          var cAt = tr.insertCell();
+          var bAt = document.createElement('bdi'); bAt.dir = 'ltr'; bAt.textContent = fd(r.at); cAt.appendChild(bAt);
           tr.insertCell().textContent = r.kind || '';
           tr.insertCell().textContent = r.who || '';
           tr.insertCell().textContent = r.detail || '';
@@ -562,7 +563,7 @@
           return;
         }
         $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th> <th>المرحلة</th> <th>فتح ألحان (حضور)</th> <th>آخر فتح</th> <th>تسميع</th> <th>المتوسط</th></tr>' +
-          rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td> <td>' + esc(x.stage || '') + '</td> <td>' + x.opens + '</td> <td>' + fd(x.last_open) + '</td> <td>' + x.recited + '</td> <td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
+          rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td> <td>' + esc(x.stage || '') + '</td> <td>' + x.opens + '</td> <td><bdi dir="ltr">' + fd(x.last_open) + '</bdi></td> <td>' + x.recited + '</td> <td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
       });
     }
     $('#r-go').onclick = run;
