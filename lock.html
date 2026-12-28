@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+<link rel="stylesheet" href="assets/css/lockfont.css">
 <title>الموقع مقفول — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <style>
-  @font-face{font-family:Cairo;src:url(assets/fonts/cairo.woff2?v=2) format('woff2');font-weight:200 900;font-display:swap}
   :root{--paper:#f8f4ea;--card:#fffdf8;--ink:#2b2721;--navy:#16233f;--wine:#7a2130;--gold:#b08a2e;--line:#e8dfcc}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -51,13 +51,13 @@
 <body>
 <main class="box">
   <img class="mark" src="assets/img/logo-128.webp" alt="شعار شمامسة كنيسة العذراء مريم برك الخيام" width="74" height="74">
-  <h1>الموقع مقفول مؤقتًا</h1>
-  <div class="msg" id="msg">🤖تعبت منكم ف واخد اجازه. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
-  <p class="when" id="when"><span class="nw">هيفتح تاني السبت 9 يناير 2027</span> <span class="nw">الساعة 12:00 ص</span><br><span class="nw">(أول دقيقة في 9 يناير)</span></p>
+  <h1>الموقع مقفول</h1>
+  <div class="msg" id="msg">أخدت أجازة قصيرة عشان أرتّب الموقع</div>
+  <p class="when" id="when"><span class="nw">هيفتح تاني منتصف الليل بتوقيت مصر،</span><br><span class="nw">يوم السبت ٩ يناير ٢٠٢٧</span></p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
-    <button class="adm-btn" id="adm-btn" type="button" aria-expanded="false" aria-controls="adm-form">دخول المعلم</button>
+    <button class="adm-btn" id="adm-btn" type="button" aria-expanded="false" aria-controls="adm-form">دخول</button>
     <form class="adm-form" id="adm-form" autocomplete="off">
       <label for="adm-code">كود المعلم / الأدمن</label>
       <div class="adm-row">
@@ -71,7 +71,7 @@
       <div class="err" id="adm-err"></div>
     </form>
   </div>
-  <div class="foot">الموقع هيرجع لوحده في الميعاد — مفيش حاجة محتاجة تعملها.</div>
+  <div class="foot">مفيش حاجة محتاج تعملها — ارجع في الميعاد.</div>
 </main>
 
 <script>
@@ -85,22 +85,21 @@
 
   try { if (localStorage.getItem(PASS)) { location.replace('index.html'); return; } } catch (e) {}
 
+  function arNum(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function fmtWhen(iso) {
     try {
       var d = new Date(iso);
       var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric',
-        month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).formatToParts(d);
+        month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
       function g(t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; }
       var WD = { Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت' };
       var MO = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو',
                  July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
-      var ap = String(g('dayPeriod')).toLowerCase().indexOf('p') >= 0 ? 'م' : 'ص';
-      /* أرقام إنجليزية دايماً — دي جملة الموقع مش جملة كيرلس */
-      var day = g('day'), mon = MO[g('month')] || g('month'), yr = g('year');
-      var hh = g('hour'), mm = g('minute');
-      return '<span class="nw">هيفتح تاني ' + (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span> ' +
-        '<span class="nw">الساعة ' + hh + ':' + mm + ' ' + ap + '</span>' +
-        '<br><span class="nw">(أول دقيقة في ' + day + ' ' + mon + ')</span>';
+      var day = arNum(g('day')), mon = MO[g('month')] || g('month'), yr = arNum(g('year'));
+      var hh = arNum(g('hour')), mm = arNum(g('minute'));
+      var when = (hh === '٠٠' && mm === '٠٠') ? 'منتصف الليل' : ('الساعة ' + hh + ':' + mm);
+      return '<span class="nw">هيفتح تاني ' + when + ' بتوقيت مصر،</span><br><span class="nw">يوم ' +
+        (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span>';
     } catch (e) { return ''; }
   }
 
