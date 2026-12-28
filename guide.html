@@ -11,9 +11,9 @@
 <script>/* قفل الموقع — بيقرا آخر إعداد محفوظ على الجهاز؛ لو مفيش إعداد، مقفول افتراضيًا */
 (function(){try{
   var c=null; try{c=JSON.parse(localStorage.getItem('khors.lockcfg.v1')||'null');}catch(e){}
-  var on = (c && typeof c.on==='boolean') ? c.on : true;
-  var until = (c && c.until) ? Date.parse(c.until) : Date.parse('2027-01-09T00:00:00+02:00');
-  if(!on || Date.now()>=until || localStorage.getItem('khors.lock.v1')) {
+  /* القفل ما يتفتحش بقرار جهاز: الموقع يفتح بس لما السيرفر يقول on:false صريح
+     (أو بعد دخول المعلم على الجهاز ده). تاريخ متخزّن عدّى مش سبب للفتح. */
+  if((c && c.on === false) || localStorage.getItem('khors.lock.v1')) {
     document.documentElement.classList.remove('khlk');
     return;
   }
