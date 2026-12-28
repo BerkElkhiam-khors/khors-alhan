@@ -349,7 +349,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
       var e = (window.KHCloud.lastError && window.KHCloud.lastError()) || {};
-      if (e.locked) { bad(e.error || 'محاولات كتير — استنى شوية وجرّب تاني.'); return; }
+      /* العدّاد قافل — الرسالة تفرّق عن «الكود غلط» (السيرفر بيبعت locked من غير نص) */
+      if (e.locked) { bad(e.error || 'محاولات كتير — استنى 10 دقايق وجرّب تاني.'); return; }
       if (!e.error || e.error.indexOf('مفيش') === 0) { bad(e.error || 'مفيش نت، جرّب تاني.'); return; }
       var s = lockFail();
       var left = (e.left != null && e.left > 0) ? (' فاضل ' + KH.ar(e.left) + ' محاولات.') : '';
