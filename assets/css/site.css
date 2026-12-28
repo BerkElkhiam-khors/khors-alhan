@@ -767,7 +767,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .tabs{flex-wrap:wrap;overflow:visible;gap:6px}
   .tabs button{flex:1 1 calc(50% - 6px);justify-content:center;text-align:center;padding:9px 10px}
   .tw{overflow:visible;border:0;background:none;border-radius:0}
-  .atable table,.tw table{display:block;width:100%;border:0;background:none}
+  .atable table,.tw table{display:block;width:100%;min-width:0;border:0;background:none}
   .atable thead,.tw thead{display:none}
   .atable tbody,.tw tbody{display:block;width:100%}
   .atable tr,.tw tr{display:block;border:1px solid var(--line);border-radius:14px;
