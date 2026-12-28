@@ -97,7 +97,9 @@
   function check(code) {
     LAST = null;
     if (String(code || '').length >= 32) return Promise.resolve(false);
-    return rpc('teacher_unlock', { p_code: String(code || ''), p_device: devId() }).then(function (r) {
+    /* لوحة المعلم تقبل كود المعلم (sha256) أو كود الإدارة (bcrypt).
+       التحقق الاتنين على السيرفر في دالة واحدة، فالمحاولة الواحدة بتتحسب مرة واحدة. */
+    return rpc('panel_unlock', { p_code: String(code || ''), p_device: devId() }).then(function (r) {
       if (r && r.ok && r.token) { saveTok(r.token, r.role || 'teacher'); LAST = r; return true; }
       LAST = r || { ok: false, error: 'مفيش نت، جرّب تاني.' };
       return false;
