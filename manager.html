@@ -546,32 +546,48 @@
   /* تقرير شهري */
   function pReport() {
     var d = new Date(), y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0');
-    $('#pane').innerHTML = '<div class="m-tools"><input id="r-m" type="month" value="' + y + '-' + m + '"><button class="btn small primary" id="r-go">اعرض</button> <button class="btn small" id="r-x">تصدير إكسل (CSV)</button></div> <div id="r-out"></div>';
-    var cur = null;
+    $('#pane').innerHTML = '<div class="m-tools"><input id="r-m" type="month" value="' + y + '-' + m + '"><select id="r-s"><option value="">كل المراحل</option></select> <button class="btn small primary" id="r-go">اعرض</button> <button class="btn small" id="r-x">تصدير إكسل (CSV)</button></div> <div id="r-out"></div>';
+    var ALL = null, cur = null;
+    function stOf(x) { return String(x.stage || '').trim(); }
+    function paint() {
+      if (!ALL) return;
+      var sel = $('#r-s'), st = sel ? sel.value : '';
+      var rows = st ? ALL.filter(function (x) { return stOf(x) === st; }) : ALL;
+      /* السيرفر بيرجّع صف لكل طالب حتى لو الشهر فاضي (أصفار) — الشهر الفاضي = كل الأرقام صفر */
+      var empty = !rows.length || rows.every(function (x) { return !x.opens && !x.recited && !x.last_open; });
+      cur = { rows: empty ? [] : rows, stage: st };
+      if (empty) {
+        $('#r-out').innerHTML = '<div class="note">' + (st ? 'مفيش بيانات للمرحلة دي في الشهر ده — مفيش فتح ألحان ولا تسميع مسجل.' : 'مفيش بيانات في الشهر ده — مفيش فتح ألحان ولا تسميع مسجل.') + '</div>';
+        return;
+      }
+      $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th> <th>المرحلة</th> <th>فتح ألحان (حضور)</th> <th>آخر فتح</th> <th>تسميع</th> <th>المتوسط</th></tr>' +
+        rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td> <td>' + esc(x.stage || '') + '</td> <td>' + x.opens + '</td> <td><bdi dir="ltr">' + fd(x.last_open) + '</bdi></td> <td>' + x.recited + '</td> <td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
+    }
+    function fillStages(rows) {
+      var sel = $('#r-s'); if (!sel) return;
+      var keep = sel.value, seen = {}, opts = '<option value="">كل المراحل</option>';
+      rows.forEach(function (x) { var st = stOf(x); if (st && !seen[st]) { seen[st] = 1; opts += '<option value="' + esc(st) + '">' + esc(st) + '</option>'; } });
+      sel.innerHTML = opts;
+      sel.value = seen[keep] ? keep : '';
+    }
     function run() {
       var v = $('#r-m').value; if (!v) return;
       var p = v.split('-'), last = new Date(+p[0], +p[1], 0).getDate();
       rpc('adm_report', { p_atok: ATOK, p_from: v + '-01', p_to: v + '-' + String(last).padStart(2, '0') }).then(function (r) {
         if (r === false) { dead(); return; }
         if (!r) { KH.toast('مش قادر أجيب التقرير — اتأكد من النت وجرّب تاني'); return; }
-        var rows = (r && Array.isArray(r.rows)) ? r.rows : [];
-        /* السيرفر بيرجّع صف لكل طالب حتى لو الشهر فاضي (أصفار) — الشهر الفاضي = كل الأرقام صفر */
-        var empty = !rows.length || rows.every(function (x) { return !x.opens && !x.recited && !x.last_open; });
-        cur = { rows: empty ? [] : rows };
-        if (empty) {
-          $('#r-out').innerHTML = '<div class="note">مفيش بيانات في الشهر ده — مفيش فتح ألحان ولا تسميع مسجل.</div>';
-          return;
-        }
-        $('#r-out').innerHTML = '<div class="tw"><table class="mt"><tr><th>الاسم</th> <th>المرحلة</th> <th>فتح ألحان (حضور)</th> <th>آخر فتح</th> <th>تسميع</th> <th>المتوسط</th></tr>' +
-          rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td> <td>' + esc(x.stage || '') + '</td> <td>' + x.opens + '</td> <td><bdi dir="ltr">' + fd(x.last_open) + '</bdi></td> <td>' + x.recited + '</td> <td>' + (x.avg == null ? '—' : x.avg) + '</td></tr>'; }).join('') + '</table></div>';
+        ALL = (r && Array.isArray(r.rows)) ? r.rows : [];
+        fillStages(ALL);
+        paint();
       });
     }
     $('#r-go').onclick = run;
+    $('#r-s').onchange = paint;
     $('#r-x').onclick = function () {
       if (!cur) { KH.toast('اعرض التقرير الأول'); return; }
       var rows = [['الاسم', 'المرحلة', 'فتح ألحان', 'آخر فتح', 'تسميع', 'المتوسط']];
       (cur.rows || []).forEach(function (x) { rows.push([x.name, x.stage, x.opens, x.last_open, x.recited, x.avg]); });
-      download('khors-report-' + $('#r-m').value + '.csv', csv(rows), 'text/csv;charset=utf-8');
+      download('khors-report-' + $('#r-m').value + (cur.stage ? '-' + cur.stage : '') + '.csv', csv(rows), 'text/csv;charset=utf-8');
     };
     run();
   }
