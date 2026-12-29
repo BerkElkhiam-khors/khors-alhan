@@ -17,6 +17,14 @@
     document.documentElement.classList.remove('khlk');
     return;
   }
+  /* حارس ضد اللفة: لو جاي من تحويل قريب، اعرض شاشة القفل هنا بدل ما تحوّل تاني */
+  var last = 0;
+  try { last = +(sessionStorage.getItem('khors.locknav.v1') || 0); } catch (e) {}
+  if (Date.now() - last < 10000) {
+    try { sessionStorage.removeItem('khors.locknav.v1'); } catch (e) {}
+    return;
+  }
+  try { sessionStorage.setItem('khors.locknav.v1', String(Date.now())); } catch (e) {}
   location.replace('lock.html');
 }catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
