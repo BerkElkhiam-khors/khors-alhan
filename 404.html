@@ -17,15 +17,8 @@
     document.documentElement.classList.remove('khlk');
     return;
   }
-  /* حارس ضد اللفة: لو جاي من تحويل قريب، اعرض شاشة القفل هنا بدل ما تحوّل تاني */
-  var last = 0;
-  try { last = +(sessionStorage.getItem('khors.locknav.v1') || 0); } catch (e) {}
-  if (Date.now() - last < 10000) {
-    try { sessionStorage.removeItem('khors.locknav.v1'); } catch (e) {}
-    return;
-  }
-  try { sessionStorage.setItem('khors.locknav.v1', String(Date.now())); } catch (e) {}
-  location.replace('lock.html');
+  /* بدل التحويل الساكت لصفحة القفل: نعرض شاشة القفل هنا ومعاها سطر قصير
+     إن الصفحة اللي اتطلبت مش موجودة — من غير ما الموقع يتفتح. */
 }catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/khors-alhan/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/khors-alhan/assets/img/favicon-96.png">
@@ -41,6 +34,7 @@ html.khlk #khlk{display:flex!important}
 #khlk h2{margin:0 0 10px;font-size:19px;color:#16233f;line-height:1.5}
 #khlk p{margin:10px 0 0;font-size:16px;font-weight:700;line-height:1.95}
 #khlk .kw{font-size:13px;font-weight:700;color:#16233f}
+#khlk .kf{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#7a2130;line-height:1.7}
 #khlk a{display:inline-block;margin-top:14px;color:#7a2130;font-weight:800;text-decoration:underline;font-size:13px;padding:8px}
 /* 404: الفقرة تتوسّط مع العنوان والزرار، والهيدر ياخد مساحة عشان إطار التركيز ما يتقصّش */
 main.wrap{padding-block:12px 28px}
@@ -51,6 +45,7 @@ main .hero .cta-row{margin-top:22px}
 <body data-page="course">
 <div id="khlk"><div class="kb">
   <h2>الموقع مقفول</h2>
+  <p class="kf">الصفحة اللي فتحتها مش موجودة</p>
   <p>أخدت أجازة قصيرة عشان أرتّب الموقع</p>
   <p class="kw">هيفتح تاني منتصف الليل بتوقيت مصر، يوم السبت ٩ يناير ٢٠٢٧</p>
   <a href="lock.html">دخول</a>
