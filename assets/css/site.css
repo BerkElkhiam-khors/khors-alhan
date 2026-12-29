@@ -128,8 +128,8 @@ footer{
 footer .f-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
 footer .f-brand img{width:32px;height:32px;border-radius:9px;background:#faf6ee;border:1px solid var(--line);padding:0;object-fit:cover}
 footer .f-name{font-size:12.5px;font-weight:800;color:var(--navy)}
-footer .f-line{display:block;color:#8a8071}
-footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#8a8071}
+footer .f-line{display:block;color:#6b6152}
+footer .f-priv{display:inline-block;margin-top:8px;font-size:11px;color:#6b6152}
 .foot-admin{margin-top:12px}
 .foot-admin a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--wine);
   background:#fff;border:1px solid #ecdfd6;border-radius:999px;padding:7px 14px;
@@ -756,7 +756,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .f-origin .fo-k::before,.f-origin .fo-k::after{content:"";width:4px;height:4px;border-radius:1px;
   transform:rotate(45deg);background:#dcc994;flex:0 0 auto}
 .f-origin .fo-g{font-size:14px;font-weight:900;color:var(--navy);line-height:1.55}
-.f-origin .fo-c{font-size:11.5px;font-weight:700;color:#8a8071;line-height:1.7;margin-top:1px}
+.f-origin .fo-c{font-size:11.5px;font-weight:700;color:#6b6152;line-height:1.7;margin-top:1px}
 @media (max-width:420px){
   .f-origin{padding:11px 18px 12px}
   .f-origin .fo-g{font-size:13.5px}
