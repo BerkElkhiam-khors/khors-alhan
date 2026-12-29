@@ -543,6 +543,14 @@
     var f = $('#f-rf'); f.querySelector('.errmsg').textContent = m; f.classList.add('err');
     $('#rplan').innerHTML = '';
   }
+  function arRows(n) {
+    n = +n || 0;
+    if (n === 0) return '0 صف';
+    if (n === 1) return 'صف واحد';
+    if (n === 2) return 'صفين';
+    if (n >= 3 && n <= 10) return n + ' صفوف';
+    return n + ' صف';
+  }
   function renderPlan(r, d) {
     var T = r.tables || {}, rows = '', ti = 0, tu = 0;
     ['students', 'grades', 'opens', 'hymns', 'honor_points'].forEach(function (k) {
@@ -555,12 +563,12 @@
     if (!ti && !tu) {
       html += '<p class="note"><b>مفيش أي فرق</b> — كل حاجة في الموقع زي النسخة دي بالظبط، فمفيش حاجة محتاجة تتعمل.</p>';
     } else {
-      html += '<p class="note">هيتضاف ' + ti + ' صف، وهيتحدّث ' + tu + ' صف. <b>مفيش أي حاجة هتتمسح.</b></p><button class="btn primary" id="r-go">استرجع دلوقتي</button>';
+      html += '<p class="note">هيتضاف ' + arRows(ti) + '، وهيتحدّث ' + arRows(tu) + '. <b>مفيش أي حاجة هتتمسح.</b></p><button class="btn primary" id="r-go">استرجع دلوقتي</button>';
     }
     $('#rplan').innerHTML = html;
     var g = $('#r-go'); if (!g) return;
     g.onclick = function () {
-      confirmBox('استرجاع من نسخة', 'هيتضاف ' + ti + ' صف وهيتحدّث ' + tu + ' صف. مفيش أي بيانات هتتمسح.', 'أيوة، استرجع', function () {
+      confirmBox('استرجاع من نسخة', 'هيتضاف ' + arRows(ti) + ' وهيتحدّث ' + arRows(tu) + '. مفيش أي بيانات هتتمسح.', 'أيوة، استرجع', function () {
         $('#rplan').innerHTML = '<div class="note">بيسترجع…</div>';
         rpc('adm_restore', { p_atok: ATOK, p_data: d, p_dry: false }).then(function (rr) {
           if (!rr || !rr.ok) { KH.toast('الاسترجاع فشل — مفيش حاجة اتغيرت'); renderPlan(r, d); return; }
