@@ -538,9 +538,67 @@
   }
 
   /* نسخة احتياطية */
+  var RTN = { students: 'الطلبة', grades: 'الدرجات', opens: 'الفتحات', hymns: 'الألحان', honor_points: 'نقاط الشرف' };
+  function rerr(m) {
+    var f = $('#f-rf'); f.querySelector('.errmsg').textContent = m; f.classList.add('err');
+    $('#rplan').innerHTML = '';
+  }
+  function renderPlan(r, d) {
+    var T = r.tables || {}, rows = '', ti = 0, tu = 0;
+    ['students', 'grades', 'opens', 'hymns', 'honor_points'].forEach(function (k) {
+      var t = T[k] || {}, i = +t.insert || 0, u = +t.update || 0, s = +t.same || 0, kk = +t.skip || 0;
+      ti += i; tu += u;
+      rows += '<tr><td data-l="الجدول">' + esc(RTN[k]) + '</td> <td data-l="هيتضاف">' + i + '</td> <td data-l="هيتحدّث">' + u + '</td> <td data-l="زي ما هو">' + s + '</td> <td data-l="هيتخطى">' + kk + '</td></tr>';
+    });
+    var html = '<div class="tw"><table class="mt"><tr><th>الجدول</th> <th>هيتضاف</th> <th>هيتحدّث</th> <th>زي ما هو</th> <th>هيتخطى</th></tr>' + rows + '</table></div>';
+    html += '<p class="note">النسخة متاخدة: ' + esc(fd(r.taken_at)) + ' · سجل المحاولات مش بيرجع مع النسخة.</p>';
+    if (!ti && !tu) {
+      html += '<p class="note"><b>مفيش أي فرق</b> — كل حاجة في الموقع زي النسخة دي بالظبط، فمفيش حاجة محتاجة تتعمل.</p>';
+    } else {
+      html += '<p class="note">هيتضاف ' + ti + ' صف، وهيتحدّث ' + tu + ' صف. <b>مفيش أي حاجة هتتمسح.</b></p><button class="btn primary" id="r-go">استرجع دلوقتي</button>';
+    }
+    $('#rplan').innerHTML = html;
+    var g = $('#r-go'); if (!g) return;
+    g.onclick = function () {
+      confirmBox('استرجاع من نسخة', 'هيتضاف ' + ti + ' صف وهيتحدّث ' + tu + ' صف. مفيش أي بيانات هتتمسح.', 'أيوة، استرجع', function () {
+        $('#rplan').innerHTML = '<div class="note">بيسترجع…</div>';
+        rpc('adm_restore', { p_atok: ATOK, p_data: d, p_dry: false }).then(function (rr) {
+          if (!rr || !rr.ok) { KH.toast('الاسترجاع فشل — مفيش حاجة اتغيرت'); renderPlan(r, d); return; }
+          KH.toast('خلص الاسترجاع');
+          rpc('adm_restore', { p_atok: ATOK, p_data: d, p_dry: true }).then(function (chk) {
+            if (chk && chk.ok) {
+              renderPlan(chk, d);
+              $('#rplan').insertAdjacentHTML('afterbegin', '<p class="note"><b>تم الاسترجاع.</b> الفحص اللي تحت اتعمل بعد الاسترجاع.</p>');
+            } else { renderPlan(r, d); }
+          });
+        });
+      });
+    };
+  }
   function pBackup() {
-    $('#pane').innerHTML = '<div class="mbox"><h3>نسخة احتياطية كاملة</h3> <p>ملف واحد فيه الطلبة والدرجات والفتحات والألحان ونقاط الشرف وسجل المحاولات.</p><button class="btn primary" id="bk">تنزيل النسخة</button></div>';
+    $('#pane').innerHTML = '<div class="mbox"><h3>نسخة احتياطية كاملة</h3> <p>ملف واحد فيه الطلبة والدرجات والفتحات والألحان ونقاط الشرف وسجل المحاولات.</p><button class="btn primary" id="bk">تنزيل النسخة</button></div>' +
+      '<div class="mbox"><h3>استرجاع من نسخة</h3> <p>اختار ملف النسخة (JSON). الموقع بيفحصه ويعرض إيه اللي هيتغير قبل ما أي حاجة تتحفظ. الاسترجاع بيضيف الناقص ويحدّث الموجود — ومش بيمسح أي بيانات.</p>' +
+      '<div class="field" id="f-rf"><input id="rf" type="file" accept=".json,application/json"><div class="errmsg"></div></div><div id="rplan"></div></div>';
     $('#bk').onclick = function () { backup('full').then(function (ok) { if (ok) KH.toast('اتنزّلت'); }); };
+    $('#rf').addEventListener('change', function () {
+      $('#f-rf').classList.remove('err'); $('#rplan').innerHTML = '';
+      var f = this.files && this.files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { rerr('الملف كبير أوي — اتأكد إنه ملف النسخة الصح.'); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var d;
+        try { d = JSON.parse(String(fr.result)); } catch (e) { rerr('الملف مش JSON صالح.'); return; }
+        if (!d || typeof d !== 'object' || !d.students || !d.hymns) { rerr('الملف ده مش نسخة احتياطية من الموقع.'); return; }
+        $('#rplan').innerHTML = '<div class="note">بيفحص الملف…</div>';
+        rpc('adm_restore', { p_atok: ATOK, p_data: d, p_dry: true }).then(function (r) {
+          if (!r) { rerr('مش قادر يفحص الملف — اتأكد من النت وجرّب تاني.'); return; }
+          if (!r.ok) { rerr(r.error || 'الملف مش مقبول.'); return; }
+          renderPlan(r, d);
+        });
+      };
+      fr.onerror = function () { rerr('مش قادر يقرا الملف.'); };
+      fr.readAsText(f);
+    });
   }
 
   /* تقرير شهري */
