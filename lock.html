@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://berkelkhiam-khors.github.io/khors-alhan/">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
 <link rel="stylesheet" href="assets/css/lockfont.css">
@@ -24,7 +25,7 @@
   .when .nw{white-space:nowrap}
   .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
   .adm{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
-  .adm-btn{background:#fff;border:1.5px solid #cfc3ab;color:#4a4136;font:inherit;font-size:13.5px;font-weight:800;
+  .adm-btn{background:#fff;border:1.5px solid #8f8168;color:#4a4136;font:inherit;font-size:13.5px;font-weight:800;
     border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
   .adm-btn:hover{border-color:#8a6d2f;color:#3a3229}
   .adm-form{display:none;margin-top:12px;text-align:start}
@@ -53,7 +54,7 @@
   <img class="mark" src="assets/img/logo-128.webp" alt="شعار شمامسة كنيسة العذراء مريم برك الخيام" width="74" height="74">
   <h1>الموقع مقفول</h1>
   <div class="msg" id="msg">🤖تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
-  <p class="when" id="when"><span class="nw">هيفتح تاني منتصف الليل بتوقيت مصر،</span><br><span class="nw">يوم السبت ٩ يناير ٢٠٢٧</span></p>
+  <p class="when" id="when"><span class="nw">هيفتح تاني ١٢:٠٠ ص بتوقيت مصر،</span><br><span class="nw">أول السبت ٩ يناير ٢٠٢٧</span></p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
@@ -94,7 +95,7 @@
               key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhdXlxbHl3Z2xwcXlhbWNzcGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk4MjMsImV4cCI6MjExMTk0NTgyM30.BDQdUxqjvzqiNp2kH32e7JX1UpbAHOka1_ts8P52wV4' };
   var DEFAULT_UNTIL = '2027-01-09T00:00:00+02:00';
 
-  try { if (localStorage.getItem(PASS)) { navOnce('index.html', true); return; } } catch (e) {}
+  try { if (localStorage.getItem(PASS)) { navOnce('./', true); return; } } catch (e) {}
 
   function arNum(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function fmtWhen(iso) {
@@ -108,8 +109,10 @@
                  July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
       var day = arNum(g('day')), mon = MO[g('month')] || g('month'), yr = arNum(g('year'));
       var hh = arNum(g('hour')), mm = arNum(g('minute'));
-      var when = (hh === '٠٠' && mm === '٠٠') ? 'منتصف الليل' : ('الساعة ' + hh + ':' + mm);
-      return '<span class="nw">هيفتح تاني ' + when + ' بتوقيت مصر،</span><br><span class="nw">يوم ' +
+      var h24 = +g('hour') || 0;
+      var ap = h24 < 12 ? 'ص' : 'م';
+      var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+      return '<span class="nw">هيفتح تاني ' + arNum(String(h12)) + ':' + mm + ' ' + ap + ' بتوقيت مصر،</span><br><span class="nw">أول ' +
         (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span>';
     } catch (e) { return ''; }
   }
@@ -136,7 +139,7 @@
     /* بنسجّل الإعداد على الجهاز قبل أي تحويل — الحراسة في الصفحات التانية
        بتقرا النسخة دي، ومن غيرها الصفحة كانت بترجع للقفل تاني (لفة). */
     try { localStorage.setItem('khors.lockcfg.v1', JSON.stringify({ on: c.on !== false, until: c.until || DEFAULT_UNTIL })); } catch (e) {}
-    if (c.on === false) { ended = true; navOnce('index.html', true); return; }
+    if (c.on === false) { ended = true; navOnce('./', true); return; }
     var until = c.until || DEFAULT_UNTIL;
     if (c.text) document.getElementById('msg').textContent = c.text;
     var w = fmtWhen(until);
@@ -221,7 +224,7 @@
       .then(function (res) {
         if (res && res.ok && res.token) {
           try { localStorage.setItem(PASS, res.token); sessionStorage.setItem('khors.ttok.v1', res.token); } catch (e4) {}
-          navOnce('index.html', true);
+          navOnce('./', true);
           return;
         }
         fail((res && res.error) || 'الكود غلط.');
