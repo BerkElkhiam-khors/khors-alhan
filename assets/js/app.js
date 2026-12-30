@@ -385,7 +385,11 @@
       if (!c) return;
       var now = { on: !!c.on, until: c.until || '' };
       try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {}
-      if (prev && (prev.on !== now.on || String(prev.until) !== String(now.until)) && !/lock\.html$/i.test(location.pathname)) {
+      /* مقارنة اللحظة نفسها مش نص التاريخ: السيرفر بيرجّع "+00:00" والنسخة
+         المحفوظة أوفلاين بتكون "...Z" — نفس الميعاد بنص مختلف، وكانت بتسبب
+         reload كامل للصفحة من غير داعي (تحميل مضاعف على نت بطيء). */
+      var sameUntil = prev && (Date.parse(prev.until) || 0) === (Date.parse(now.until) || 0);
+      if (prev && (prev.on !== now.on || !sameUntil) && !/lock\.html$/i.test(location.pathname)) {
         try {
           if (!sessionStorage.getItem('khors.lockreload')) {
             sessionStorage.setItem('khors.lockreload', '1');
