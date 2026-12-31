@@ -7,7 +7,7 @@
    ============================================================ */
 'use strict';
 
-var V = 'khors-v1-2027-01-01T01-20';
+var V = 'khors-v1-2027-01-01T01-40';
 var CORE = [
   './',
   'index.html',
@@ -23,6 +23,7 @@ var CORE = [
   'assets/js/app.js',
   'assets/js/cloud.js',
   'assets/js/data.js',
+  'assets/js/lockcount.js',
   'assets/img/logo-96.webp'
 ];
 
