@@ -49,21 +49,28 @@
      تتوصل بالكيبورد أو قارئ الشاشة (كان التنقل والفوتر بره main فبيفضلوا متاحين). */
 html.khlk body>*:not(#khlk):not(script):not(style):not(link){display:none!important}
 html.khlk #khlk{display:flex!important}
-#khlk{display:none;position:fixed;inset:0;z-index:9999;background:#f8f4ea;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#2b2721}
-#khlk .kb{max-width:520px;background:#fffdf8;border:1px solid #e8dfcc;border-radius:22px;padding:24px 20px;box-shadow:0 18px 44px rgba(80,60,20,.10)}
-#khlk h2{margin:0 0 10px;font-size:19px;color:#16233f;line-height:1.5}
-#khlk p{margin:10px 0 0;font-size:16px;font-weight:700;line-height:1.95}
-#khlk .kw{font-size:13px;font-weight:700;color:#16233f;word-spacing:.08em}
-#khlk .left{font-size:12.5px;font-weight:700;color:#7a6a4f;word-spacing:.06em}
-#khlk a{display:inline-block;margin-top:14px;color:#7a2130;font-weight:800;text-decoration:underline;font-size:13px;padding:8px}
+#khlk{display:none;position:fixed;inset:0;z-index:9999;background:#f8f4ea;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,"Arial",system-ui,sans-serif;color:#2b2721;line-height:1.85}
+#khlk .kb{width:100%;max-width:520px;background:#fffdf8;border:1px solid #e8dfcc;border-radius:22px;padding:26px 22px;box-shadow:0 18px 44px rgba(80,60,20,.10)}
+#khlk .mark{width:74px;height:74px;border-radius:20px;object-fit:cover;border:1px solid #e8dfcc;background:#faf6ee;margin:0 auto 14px;display:block}
+#khlk h2{margin:0 0 6px;font-size:19px;font-weight:800;color:#16233f;line-height:1.5}
+#khlk .kf{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#7a2130;line-height:1.7}
+#khlk .msg{margin:14px 0 0;font-size:17px;font-weight:700;color:#2b2721;background:#fdf7e8;border:1px solid #f0e2bf;border-radius:16px;padding:14px;line-height:1.95;white-space:pre-line}
+#khlk .when{margin:12px 0 0;font-size:14px;font-weight:700;color:#16233f;line-height:1.85;word-spacing:.08em}
+#khlk .when .nw{white-space:nowrap}
+#khlk .left{margin:8px 0 0;font-size:13px;font-weight:700;color:#7a6a4f}
+#khlk .who{margin:6px 0 0;font-size:12.5px;color:#6d6457}
+#khlk .adm{margin-top:18px;border-top:1px dashed #e8dfcc;padding-top:14px}
+#khlk .adm-btn{display:inline-block;background:#fff;border:1.5px solid #8f8168;color:#4a4136;font:inherit;font-size:13.5px;font-weight:800;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;text-decoration:none;line-height:1.6}
 </style></head>
 <body data-page="courses">
 <div id="khlk"><div class="kb">
+  <img class="mark" src="assets/img/logo-128.webp" alt="شعار شمامسة كنيسة العذراء مريم برك الخيام" width="74" height="74">
   <h2>الموقع مقفول</h2>
-  <p><span aria-hidden="true">🤖</span> تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير <span aria-hidden="true">🤍</span></p>
-  <p class="kw">هيفتح تاني&nbsp;١٢:٠٠ ص بتوقيت مصر، أول يوم السبت ٩ يناير ٢٠٢٧</p>
+  <div class="msg"><span aria-hidden="true">🤖</span> تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير <span aria-hidden="true">🤍</span></div>
+  <p class="when"><span class="nw">هيفتح تاني&nbsp;١٢:٠٠ ص بتوقيت مصر،</span><br><span class="nw"> أول يوم السبت ٩ يناير ٢٠٢٧</span></p>
   <p class="left" id="khl-left" aria-hidden="true"></p>
-  <a href="lock.html">دخول المعلم</a>
+  <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
+  <div class="adm"><a class="adm-btn" href="lock.html">دخول المعلم</a></div>
 </div></div>
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
 
