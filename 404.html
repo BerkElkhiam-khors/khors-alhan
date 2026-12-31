@@ -27,7 +27,9 @@
 <link rel="preload" as="font" type="font/woff2" href="/khors-alhan/assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="/khors-alhan/assets/css/site.css">
 <style>/* قفل بدون جافاسكريبت: المحتوى مخفي من الـHTML نفسه، وشاشة القفل ثابتة */
-html.khlk main{display:none!important}
+/* وقت القفل: مفيش أي حاجة غير كارت القفل — لا تنقل ولا فوتر ولا صفحة مخفية
+     تتوصل بالكيبورد أو قارئ الشاشة (كان التنقل والفوتر بره main فبيفضلوا متاحين). */
+html.khlk body>*:not(#khlk):not(script):not(style):not(link){display:none!important}
 html.khlk #khlk{display:flex!important}
 #khlk{display:none;position:fixed;inset:0;z-index:9999;background:#f8f4ea;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:Cairo,"Noto Sans Arabic",system-ui,sans-serif;color:#2b2721}
 #khlk .kb{max-width:520px;background:#fffdf8;border:1px solid #e8dfcc;border-radius:22px;padding:24px 20px;box-shadow:0 18px 44px rgba(80,60,20,.10)}
@@ -46,9 +48,9 @@ main .hero .cta-row{margin-top:22px}
 <div id="khlk"><div class="kb">
   <h2>الموقع مقفول</h2>
   <p class="kf">الصفحة اللي فتحتها مش موجودة</p>
-  <p>🤖تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</p>
+  <p><span aria-hidden="true">🤖</span> تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير <span aria-hidden="true">🤍</span></p>
   <p class="kw">هيفتح تاني ١٢:٠٠ ص بتوقيت مصر، أول يوم السبت ٩ يناير ٢٠٢٧</p>
-  <a href="lock.html">دخول</a>
+  <a href="lock.html">دخول المعلم</a>
 </div></div>
 
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display="none";}}</script>
