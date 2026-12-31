@@ -123,7 +123,7 @@
       var h24 = +g('hour') || 0;
       var ap = h24 < 12 ? 'ص' : 'م';
       var h12 = h24 % 12; if (h12 === 0) h12 = 12;
-      return '<span class="nw">هيفتح تاني ' + arNum(String(h12)) + ':' + mm + ' ' + ap + ' بتوقيت مصر،</span><br><span class="nw"> أول ' +
+      return '<span class="nw">هيفتح تاني ' + arNum(String(h12)) + ':' + mm + ' ' + ap + ' بتوقيت مصر،</span><br><span class="nw"> أول يوم ' +
         (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span>';
     } catch (e) { return ''; }
   }
