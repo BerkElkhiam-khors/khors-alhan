@@ -17,8 +17,13 @@
     document.documentElement.classList.remove('khlk');
     return;
   }
-  /* بدل التحويل الساكت لصفحة القفل: نعرض شاشة القفل هنا ومعاها سطر قصير
-     إن الصفحة اللي اتطلبت مش موجودة — من غير ما الموقع يتفتح. */
+  /* صفحة قفل واحدة لكل المسارات: نحول لـlock.html ونقولها إن الصفحة مش موجودة.
+     حارس اللفة زي باقي الصفحات، والكارت هنا بيظهر بس لو التحويل اتمنع. */
+  var last = 0;
+  try { last = +(sessionStorage.getItem('khors.locknav.v1') || 0); } catch (e) {}
+  if (Date.now() - last < 10000) return;
+  try { sessionStorage.setItem('khors.locknav.v1', String(Date.now())); } catch (e) {}
+  location.replace('lock.html?nf=1');
 }catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/khors-alhan/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/khors-alhan/assets/img/favicon-96.png">
