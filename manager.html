@@ -173,6 +173,16 @@
     return s;
   }
   function csvCell(v) { var x = csvSafe(v); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
+  /* تاريخ للـCSV: قابل للترتيب في إكسل، من غير فاصلة جوه الخانة، وبتوقيت مصر. */
+  function csvDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return String(iso);
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    function g(t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; }
+    return g('year') + '-' + g('month') + '-' + g('day') + ' ' + g('hour') + ':' + g('minute');
+  }
   function csv(rows) { return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
   function fd(s) { if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }); }
 
@@ -263,7 +273,7 @@
       STU.forEach(function (s) {
         var g = (s.grades || []).filter(function (x) { return x.grade != null; });
         var avg = g.length ? (g.reduce(function (a, x) { return a + Number(x.grade); }, 0) / g.length).toFixed(2) : '';
-        rows.push([s.name, s.stage, s.age, s.phone, s.code, s.blocked ? 'نعم' : 'لا', (s.opens || []).length, g.length, avg, s.at]);
+        rows.push([s.name, s.stage, s.age, s.phone, s.code, s.blocked ? 'نعم' : 'لا', (s.opens || []).length, g.length, avg, csvDate(s.at)]);
       });
       download('khors-students-' + stamp() + '.csv', csv(rows), 'text/csv;charset=utf-8');
     };
@@ -652,7 +662,7 @@
     $('#r-x').onclick = function () {
       if (!cur) { KH.toast('اعرض التقرير الأول'); return; }
       var rows = [['الاسم', 'المرحلة', 'فتح ألحان', 'آخر فتح', 'تسميع', 'المتوسط']];
-      (cur.rows || []).forEach(function (x) { rows.push([x.name, x.stage, x.opens, x.last_open, x.recited, x.avg]); });
+      (cur.rows || []).forEach(function (x) { rows.push([x.name, x.stage, x.opens, csvDate(x.last_open), x.recited, x.avg]); });
       download('khors-report-' + $('#r-m').value + (cur.stage ? '-' + cur.stage : '') + '.csv', csv(rows), 'text/csv;charset=utf-8');
     };
     run();
