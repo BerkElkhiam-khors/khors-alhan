@@ -7,6 +7,7 @@
 <link rel="canonical" href="https://berkelkhiam-khors.github.io/khors-alhan/">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/lockfont.css">
 <title>الموقع مقفول — شمامسة كنيسة العذراء مريم برك الخيام</title>
 <style>
@@ -53,12 +54,12 @@
 <main class="box">
   <img class="mark" src="assets/img/logo-128.webp" alt="شعار شمامسة كنيسة العذراء مريم برك الخيام" width="74" height="74">
   <h1>الموقع مقفول</h1>
-  <div class="msg" id="msg">🤖تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير🤍</div>
-  <p class="when" id="when"><span class="nw">هيفتح تاني ١٢:٠٠ ص بتوقيت مصر،</span><br><span class="nw">أول يوم السبت ٩ يناير ٢٠٢٧</span></p>
+  <div class="msg" id="msg"><span aria-hidden="true">🤖</span> تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير <span aria-hidden="true">🤍</span></div>
+  <p class="when" id="when"><span class="nw">هيفتح تاني ١٢:٠٠ ص بتوقيت مصر،</span><br><span class="nw"> أول يوم السبت ٩ يناير ٢٠٢٧</span></p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
 
   <div class="adm">
-    <button class="adm-btn" id="adm-btn" type="button" aria-expanded="false" aria-controls="adm-form">دخول</button>
+    <button class="adm-btn" id="adm-btn" type="button" aria-expanded="false" aria-controls="adm-form">دخول المعلم</button>
     <form class="adm-form" id="adm-form" autocomplete="off">
       <label for="adm-code">كود المعلم / الأدمن</label>
       <div class="adm-row">
@@ -112,7 +113,7 @@
       var h24 = +g('hour') || 0;
       var ap = h24 < 12 ? 'ص' : 'م';
       var h12 = h24 % 12; if (h12 === 0) h12 = 12;
-      return '<span class="nw">هيفتح تاني ' + arNum(String(h12)) + ':' + mm + ' ' + ap + ' بتوقيت مصر،</span><br><span class="nw">أول ' +
+      return '<span class="nw">هيفتح تاني ' + arNum(String(h12)) + ':' + mm + ' ' + ap + ' بتوقيت مصر،</span><br><span class="nw"> أول ' +
         (WD[g('weekday')] || g('weekday')) + ' ' + day + ' ' + mon + ' ' + yr + '</span>';
     } catch (e) { return ''; }
   }
