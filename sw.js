@@ -7,7 +7,7 @@
    ============================================================ */
 'use strict';
 
-var V = 'khors-v1-2026-12-31T21-20';
+var V = 'khors-v1-2027-01-01T01-20';
 var CORE = [
   './',
   'index.html',
@@ -40,7 +40,10 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { return k === V ? null : caches.delete(k); }));
+      /* كاشات الخورس بس — قبل كده كان بيمسح كاشات أي مشروع تاني على نفس الدومين */
+      return Promise.all(keys.map(function (k) {
+        return (k !== V && k.indexOf('khors-') === 0) ? caches.delete(k) : null;
+      }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -60,8 +63,12 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate' || /\.html?(\?|$)/.test(url)) {
     e.respondWith(
       fetch(req).then(function (r) {
-        var copy = r.clone();
-        caches.open(V).then(function (c) { c.put(req, copy); }).catch(function () {});
+        /* بنخزّن الردود الناجحة بس — قبل كده أي رد (حتى ٤٠٤) كان بيتخزن
+           ويفضل يظهر للزائر أوفلاين مكان الصفحة الصح. */
+        if (r && r.ok) {
+          var copy = r.clone();
+          caches.open(V).then(function (c) { c.put(req, copy); }).catch(function () {});
+        }
         return r;
       }).catch(function () {
         /* الروابط فيها باراميتر (hymn.html?h=…) — المطابقة من غير الباراميتر،
