@@ -23,7 +23,7 @@
   try { last = +(sessionStorage.getItem('khors.locknav.v1') || 0); } catch (e) {}
   if (Date.now() - last < 10000) return;
   try { sessionStorage.setItem('khors.locknav.v1', String(Date.now())); } catch (e) {}
-  location.replace('lock.html?nf=1');
+  location.replace('/khors-alhan/lock.html?nf=1');
 }catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/khors-alhan/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/khors-alhan/assets/img/favicon-96.png">
@@ -60,8 +60,8 @@ main .hero .cta-row{margin-top:22px}
   <h2>الموقع مقفول</h2>
   <p class="kf">الصفحة اللي فتحتها مش موجودة</p>
   <div class="msg"><span aria-hidden="true">🤖</span> تعبت منكم ف واخد إجازة. الموقع هيفتح تاني يوم ٩ يناير ودلوقتي مقفول مستريح للإصلاحات والتطوير <span aria-hidden="true">🤍</span></div>
-  <p class="when"><span class="nw">هيفتح تاني&nbsp;١٢:٠٠ ص بتوقيت مصر،</span><br><span class="nw"> أول يوم السبت ٩ يناير ٢٠٢٧</span></p>
-  <p class="left" id="khl-left" aria-hidden="true"></p>
+  <p class="when"><span class="nw">الساعة&nbsp;١٢:٠٠ ص بتوقيت مصر</span><br><span class="nw">أول يوم السبت ٩ يناير ٢٠٢٧</span></p>
+  <p class="left" id="khl-left"></p>
   <p class="who">شمامسة كنيسة العذراء مريم برك الخيام</p>
   <div class="adm"><a class="adm-btn" href="/khors-alhan/lock.html">دخول المعلم</a></div>
 </div></div>
