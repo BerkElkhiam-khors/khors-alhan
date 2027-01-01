@@ -31,7 +31,7 @@
     var parts = [];
     if (d > 0) parts.push(arUnit(d, 'يوم', 'يومين', 'أيام', 'يوم'));
     if (h > 0) parts.push(arUnit(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة'));
-    if (mi > 0 && d === 0) parts.push(arUnit(mi, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة'));
+    if (mi > 0) parts.push(arUnit(mi, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة'));
     return parts.length ? parts.join(' و') : 'أقل من دقيقة';
   }
   function paint() {
@@ -39,5 +39,5 @@
     el.textContent = ms > 0 ? 'فاضل ' + arDur(ms) : '';
   }
   paint();
-  setInterval(paint, 60000);
+  setInterval(paint, 20000);
 })();
