@@ -40,4 +40,16 @@
   }
   paint();
   setInterval(paint, 20000);
+
+  /* سطر نسخة البناء تحت سطر الكنيسة — نفس اللي في lock.html */
+  try {
+    var b = (window.KHORS_CONFIG && window.KHORS_CONFIG.build) || '';
+    var who = document.querySelector('#khlk .who');
+    if (b && who && !document.querySelector('#khlk .ver')) {
+      var ver = document.createElement('p');
+      ver.className = 'ver';
+      ver.innerHTML = 'نسخة الموقع <bdi dir="ltr">' + b.replace(/[<>&]/g, '') + '</bdi>';
+      who.parentNode.insertBefore(ver, who.nextSibling);
+    }
+  } catch (e) {}
 })();
